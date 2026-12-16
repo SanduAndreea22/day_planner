@@ -17,7 +17,7 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.http import Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile
+from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
 
@@ -136,7 +136,10 @@ def register_view(request):
 
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
+        # Account and trial are created together: never an account without its trial dates.
+        with transaction.atomic():
+            user = form.save()
+            Subscription.start_trial(user)
         login(request, user)
         return redirect("home")
 

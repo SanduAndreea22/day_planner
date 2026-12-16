@@ -150,6 +150,9 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Free trial granted when an account is created (days). Override with TRIAL_DAYS.
+TRIAL_DAYS = int(os.getenv("TRIAL_DAYS", "30"))
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"

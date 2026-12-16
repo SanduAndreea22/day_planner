@@ -1,6 +1,10 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F, Q
+from django.utils import timezone
 
 class UserProfile(models.Model):
     user = models.OneToOneField(
@@ -157,3 +161,106 @@ class EveningReflection(models.Model):
 
     def __str__(self):
         return f"Reflection – {self.day.user.email} – {self.day.date}"
+
+
+class Subscription(models.Model):
+    """Where a user stands with the free trial and, later, the paid plan.
+
+    The trial ends on its own date, so nothing has to run on a schedule: every
+    check compares "now" with the stored dates (see `effective_status`).
+    Money-related facts (who paid what, when) will live in their own table so a
+    single flag like `is_paid` is never the only evidence of a payment.
+    """
+
+    class Status(models.TextChoices):
+        TRIALING = "trialing", "Free trial"
+        ACTIVE = "active", "Active"
+        PAST_DUE = "past_due", "Payment failed"
+        CANCELED = "canceled", "Canceled"
+        EXPIRED = "expired", "Expired"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="subscription",
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TRIALING)
+
+    trial_started_at = models.DateTimeField(null=True, blank=True)
+    trial_ends_at = models.DateTimeField(null=True, blank=True)
+
+    # End of the period the user has paid for (set by the payment provider).
+    current_period_end = models.DateTimeField(null=True, blank=True)
+    cancel_at_period_end = models.BooleanField(default=False)
+
+    provider = models.CharField(max_length=20, blank=True)
+    provider_customer_id = models.CharField(max_length=100, blank=True)
+    provider_subscription_id = models.CharField(max_length=100, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(trial_started_at__isnull=True)
+                    | Q(trial_ends_at__isnull=True)
+                    | Q(trial_ends_at__gt=F("trial_started_at"))
+                ),
+                name="subscription_trial_ends_after_start",
+            ),
+            # One provider subscription belongs to exactly one user (blank = not linked yet).
+            models.UniqueConstraint(
+                fields=["provider_subscription_id"],
+                condition=~Q(provider_subscription_id=""),
+                name="subscription_unique_provider_subscription",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Subscription {self.user_id}: {self.status}"
+
+    @classmethod
+    def start_trial(cls, user, now=None, days=None):
+        """Give `user` a trial, once. Calling it again changes nothing."""
+        now = now or timezone.now()
+        days = settings.TRIAL_DAYS if days is None else days
+        subscription, _ = cls.objects.get_or_create(
+            user=user,
+            defaults={
+                "status": cls.Status.TRIALING,
+                "trial_started_at": now,
+                "trial_ends_at": now + timedelta(days=days),
+            },
+        )
+        return subscription
+
+    def effective_status(self, now=None):
+        """The stored status, with a finished trial or paid period counted as expired."""
+        now = now or timezone.now()
+        if self.status == self.Status.TRIALING and not self._before(self.trial_ends_at, now):
+            return self.Status.EXPIRED
+        if self.status in (self.Status.ACTIVE, self.Status.CANCELED) and not self._before(self.current_period_end, now):
+            return self.Status.EXPIRED
+        return self.status
+
+    def has_access(self, now=None):
+        """True while the trial runs, or while a paid (or canceled-but-paid-up) period lasts."""
+        return self.effective_status(now) in (
+            self.Status.TRIALING,
+            self.Status.ACTIVE,
+            self.Status.CANCELED,
+        )
+
+    def trial_days_left(self, now=None):
+        """Whole days left in the trial, counting a started day as a day; 0 once it is over."""
+        now = now or timezone.now()
+        if self.status != self.Status.TRIALING or not self._before(self.trial_ends_at, now):
+            return 0
+        remaining = self.trial_ends_at - now
+        return remaining.days + (1 if remaining.seconds or remaining.microseconds else 0)
+
+    @staticmethod
+    def _before(moment, now):
+        return moment is not None and now < moment

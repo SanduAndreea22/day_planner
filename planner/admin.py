@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -37,3 +37,13 @@ class FeedbackAdmin(admin.ModelAdmin):
     search_fields = ("user__email", "message")
 
 
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("user", "status", "trial_ends_at", "current_period_end", "cancel_at_period_end")
+    list_filter = ("status", "cancel_at_period_end")
+    search_fields = ("user__email",)
+    list_select_related = ("user",)
+    raw_id_fields = ("user",)
+    readonly_fields = ("created_at", "updated_at")
