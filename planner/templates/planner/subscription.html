@@ -2,28 +2,37 @@
 
 {% block title %}Subscription{% endblock %}
 
+{% block extra_head %}{% if refresh_again %}<meta http-equiv="refresh" content="5;url={% url 'subscription' %}?checkout=success&amp;n={{ next_attempt }}">{% endif %}{% endblock %}
+
 {% block content %}
 <div class="legal-card">
     <h1 class="title-gradient">Subscription</h1>
+
+    {% if checkout_return == "canceled" %}
+        <p class="updated-date">Checkout was canceled. Nothing was charged.</p>
+    {% elif confirming %}
+        <p class="updated-date"><strong>Thank you.</strong> We’re confirming your payment with our payment provider. This usually takes a few seconds{% if refresh_again %}, and this page will refresh by itself{% endif %}.</p>
+        {% if not refresh_again %}<p>It’s taking a little longer than usual. Nothing is lost and you won’t be charged twice. <a href="{% url 'subscription' %}">Check again</a> in a minute.</p>{% endif %}
+    {% elif checkout_return == "success" and state.status == "active" %}
+        <p class="updated-date"><strong>Thank you.</strong> Your payment went through and your subscription is active.</p>
+    {% endif %}
 
     {% if state.status == "trialing" %}
         <p class="updated-date">Your free trial is active until <strong>{{ state.trial_ends_at|date:"j F Y" }}</strong>
             ({{ state.trial_days_left }} day{{ state.trial_days_left|pluralize }} left).</p>
         <p>You have full access to everything in Emotional Planner during the trial.</p>
     {% elif state.status == "active" %}
-        <p class="updated-date">Your subscription is active{% if state.current_period_end %} until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>{% endif %}.</p>
+        <p class="updated-date">Your subscription is active{% if state.current_period_end %} and renews on <strong>{{ state.current_period_end|date:"j F Y" }}</strong>{% endif %}.</p>
     {% elif state.status == "canceled" and state.has_access %}
-        <p class="updated-date">Your subscription is canceled. You keep full access until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>.</p>
+        <p class="updated-date">Your subscription is canceled and won’t renew. You keep full access until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>.</p>
     {% elif state.status == "past_due" %}
-        <p class="updated-date">The last payment didn’t go through, so access is paused.</p>
+        <p class="updated-date">The last payment didn’t go through, so access is paused until the payment method is updated.</p>
     {% elif state.status == "none" %}
         <p class="updated-date">This account doesn’t have a trial or a subscription yet.</p>
+    {% elif state.ended == "subscription" %}
+        <p class="updated-date">Your subscription has ended{% if state.current_period_end %} (it was paid until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>){% endif %}. The journal is paused until you subscribe again.</p>
     {% else %}
-        <p class="updated-date">
-            {% if state.trial_ends_at and not state.current_period_end %}Your free trial ended on <strong>{{ state.trial_ends_at|date:"j F Y" }}</strong>.
-            {% else %}Your subscription has ended.{% endif %}
-            The journal is paused until you subscribe.
-        </p>
+        <p class="updated-date">Your free trial ended{% if state.trial_ends_at %} on <strong>{{ state.trial_ends_at|date:"j F Y" }}</strong>{% endif %}. The journal is paused until you subscribe.</p>
     {% endif %}
 
     <h2>Your data is safe</h2>
@@ -42,9 +51,16 @@
         <form method="post" action="{% url 'checkout' %}">{% csrf_token %}
             <button type="submit" class="btn btn-primary">Subscribe</button>
         </form>
+        <p class="muted">You’ll pay on Stripe’s secure page. We never see or store your card.</p>
     {% else %}
         <p class="muted">Subscribing isn’t available yet. When it is, you’ll be able to start at any time{% if state.status == "trialing" %}, including during your free trial{% endif %}.</p>
     {% endif %}
+    {% elif state.can_manage %}
+    <h2>Manage your subscription</h2>
+    <form method="post" action="{% url 'billing_portal' %}">{% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% if state.status == "past_due" %}Update payment method{% elif state.status == "canceled" %}Renew or manage{% else %}Manage subscription{% endif %}</button>
+    </form>
+    <p class="muted">Update your card, cancel, or renew on Stripe’s secure page.</p>
     {% endif %}
 </div>
 {% endblock %}

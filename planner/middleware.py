@@ -25,7 +25,7 @@ class SubscriptionAccessMiddleware:
             # Lazy: the subscription is only looked up if something asks for it.
             request.billing = SimpleLazyObject(lambda: billing.get_state(user))
             if settings.BILLING_ENFORCED and request.billing.locked and not self._allowed(request):
-                return self._blocked(request)
+                return self._blocked(request, request.billing)
         return self.get_response(request)
 
     @staticmethod
@@ -39,8 +39,16 @@ class SubscriptionAccessMiddleware:
         return match.url_name in billing.ALWAYS_ALLOWED_URL_NAMES
 
     @staticmethod
-    def _blocked(request):
+    def _reason(state):
+        if state.status == "past_due":
+            return "Your last payment didn’t go through, so the journal is paused."
+        if state.ended == "subscription":
+            return "Your subscription has ended, so the journal is paused."
+        return "Your free trial has ended, so the journal is paused."
+
+    @classmethod
+    def _blocked(cls, request, state):
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse({"ok": False, "error": "subscription_required"}, status=402)
-        messages.info(request, "Your free trial has ended, so the journal is paused. Nothing has been deleted.")
+        messages.info(request, f"{cls._reason(state)} Nothing has been deleted.")
         return redirect(reverse("subscription"))

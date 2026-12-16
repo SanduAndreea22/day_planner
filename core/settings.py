@@ -166,6 +166,12 @@ BILLING_ENFORCED = parse_bool("BILLING_ENFORCED", os.getenv("BILLING_ENFORCED"))
 # Whether the Subscribe button may start a real checkout. Stays off until payments exist.
 BILLING_CHECKOUT_ENABLED = parse_bool("BILLING_CHECKOUT_ENABLED", os.getenv("BILLING_CHECKOUT_ENABLED"))
 
+# Stripe. Secrets come from the environment only (never from the repository).
+# STRIPE_PRICE_ID is the id of the recurring Price created in the Stripe dashboard.
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
+STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "").strip()
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"

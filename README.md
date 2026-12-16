@@ -83,6 +83,18 @@ Accounts get a free trial (30 days, `TRIAL_DAYS`) when they register. After it e
 - **Switches** (`BILLING_ENFORCED`, `BILLING_CHECKOUT_ENABLED`) take true/false, 1/0, yes/no, on/off in any letter case. A typo (for example `tru`) stops the app at startup with an explanation instead of silently leaving the paywall off. `BILLING_CHECKOUT_ENABLED` is checked at startup too: it requires a `checkout` page, which does not exist yet, so keep it off.
 - The logic lives in `planner/billing.py` and `planner/middleware.py`; the model is `Subscription`.
 
+## Payments (Stripe)
+
+Built, switched off (`BILLING_CHECKOUT_ENABLED` and `BILLING_ENFORCED` both default to off).
+
+- **Subscribe** (`POST /subscription/checkout/`) sends the user to Stripe Checkout. Our server never sees card data and **grants nothing** at that point.
+- **Access follows signed webhooks only** (`POST /stripe/webhook/`, signature verified with `STRIPE_WEBHOOK_SECRET`; anything unsigned is rejected). `customer.subscription.created/updated/deleted` set the state; `checkout.session.completed` only links the Stripe customer; invoice events are recorded. The page Stripe sends people back to (`?checkout=success`) changes wording only.
+- **Idempotent and order-proof:** every Stripe event id is stored once (`BillingEvent`); a repeat is skipped. Each event is applied as "the state is now this", and an event older than the last one applied for the same subscription is ignored.
+- **Manage** (`POST /subscription/portal/`) opens Stripe's billing portal: update the card, cancel (access lasts until the paid period ends), renew.
+- **Deleting an account** first cancels its Stripe plan; if Stripe cannot be reached the account is kept and the user is asked to try again.
+- **Starting up refuses an unworkable setup:** `BILLING_CHECKOUT_ENABLED` needs all three Stripe settings, and `BILLING_ENFORCED` needs checkout enabled (otherwise people whose trial ended could not pay). These are system checks, so `migrate` (run on every deploy) stops with a clear message.
+- **Going live** (not done yet): create the Price and the webhook endpoint in Stripe (test mode first), set the three variables on the host, deploy, try a test-card purchase, a failed card, a cancel and a renewal, then enable checkout, then `launch_subscriptions`, then enforcement.
+
 ## Tests on PostgreSQL
 
 The suite runs on SQLite by default. Production uses PostgreSQL, so CI also runs everything on PostgreSQL 16 (job `postgres`), including tests that only make sense there: the database `CHECK` constraint, the partial unique index, simultaneous trial creation and migration 0022 on a database that already holds data. To run them locally against a throwaway PostgreSQL (never the real database; the settings file refuses any non-local host):

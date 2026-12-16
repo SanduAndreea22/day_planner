@@ -24,6 +24,9 @@ from .views import (
     feedback_view,
     delete_account_view,
     subscription_view,
+    checkout_view,
+    billing_portal_view,
+    stripe_webhook_view,
     search_view,
     export_data_view,
 )
@@ -55,6 +58,9 @@ urlpatterns = [
     path('search/', search_view, name='search'),
     path('export-data/', export_data_view, name='export_data'),
     path('subscription/', subscription_view, name='subscription'),
+    path('subscription/checkout/', checkout_view, name='checkout'),
+    path('subscription/portal/', billing_portal_view, name='billing_portal'),
+    path('stripe/webhook/', stripe_webhook_view, name='stripe_webhook'),
 
     path('how-it-works/', TemplateView.as_view(
         template_name='planner/guide.html',

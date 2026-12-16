@@ -17,7 +17,8 @@ from .models import Subscription
 ALWAYS_ALLOWED_URL_NAMES = frozenset({
     "login", "register", "logout",
     "profile", "delete_account", "export_data", "feedback",
-    "subscription",
+    # A locked user must be able to pay (checkout), fix a card or renew (portal).
+    "subscription", "checkout", "billing_portal", "stripe_webhook",
     "guide", "privacy_policy", "terms", "demo",
 })
 # Not served by the app's own URL names: the Django admin.
@@ -34,15 +35,26 @@ class BillingState:
     current_period_end: datetime | None
     cancel_at_period_end: bool
     checkout_enabled: bool = False   # the Subscribe button may start a real checkout
+    ended: str = ""                  # "trial" / "subscription" / "" : what ran out, once access is gone
+    has_customer: bool = False       # linked to a Stripe customer (the billing portal can be opened)
 
     @property
     def can_subscribe(self):
-        """True when starting (or restarting) a paid plan makes sense for this account.
+        """True when starting a new paid plan makes sense: during the free trial (nobody has
+        to wait for it to end), or after the trial or a paid plan has ended.
 
-        Also true during the free trial: nobody has to wait for it to end. It does not
-        say whether checkout exists yet; `checkout_enabled` does.
+        Never while a paid plan still exists at the provider (active, canceled-but-paid-up,
+        payment failed): those are managed in the billing portal, because a second checkout
+        would create a second subscription and charge twice.
         """
-        return self.status != Subscription.Status.ACTIVE
+        return self.status in (Subscription.Status.TRIALING, Subscription.Status.EXPIRED, "none")
+
+    @property
+    def can_manage(self):
+        """True when there is a paid plan to change: update the card, cancel, or renew."""
+        return self.has_customer and self.status in (
+            Subscription.Status.ACTIVE, Subscription.Status.CANCELED, Subscription.Status.PAST_DUE,
+        )
 
     @property
     def locked(self):
@@ -80,4 +92,6 @@ def get_state(user, now=None):
         current_period_end=subscription.current_period_end,
         cancel_at_period_end=subscription.cancel_at_period_end,
         checkout_enabled=settings.BILLING_CHECKOUT_ENABLED,
+        ended=subscription.ended_kind(now),
+        has_customer=bool(subscription.provider_customer_id),
     )

@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from django.core.checks import run_checks
 from django.urls import reverse
 from django.utils import timezone
 
@@ -64,11 +63,16 @@ def test_active_subscriber_gets_no_subscribe_section(client, user):
 @pytest.mark.parametrize("fields,expected", [
     ({}, True),
     ({"status": S.ACTIVE, "current_period_end": "future"}, False),
-    ({"status": S.CANCELED, "current_period_end": "future"}, True),
-    ({"status": S.PAST_DUE}, True),
+    # A paid plan that still exists at Stripe is managed in the portal; a second checkout would charge twice.
+    ({"status": S.CANCELED, "current_period_end": "future"}, False),
+    ({"status": S.PAST_DUE}, False),
+    ({"status": S.TRIALING, "trial_ends_at": "past"}, True),
 ])
 def test_can_subscribe_by_status(user, fields, expected):
-    fields = {k: (timezone.now() + timedelta(days=5) if v == "future" else v) for k, v in fields.items()}
+    fields = {k: (timezone.now() + timedelta(days=5) if v == "future" else timezone.now() - timedelta(days=1) if v == "past" else v)
+              for k, v in fields.items()}
+    if fields.get("trial_ends_at") and fields["trial_ends_at"] < timezone.now():
+        fields["trial_started_at"] = timezone.now() - timedelta(days=31)
     make(user, **fields)
     assert get_state(user).can_subscribe is expected
 
@@ -83,22 +87,8 @@ def test_checkout_enabled_follows_the_setting(user, settings):
 
 @pytest.mark.django_db
 def test_button_posts_to_checkout_when_the_switch_is_on(client, user, settings):
-    settings.ROOT_URLCONF = "planner.tests.checkout_test_urls"
     settings.BILLING_CHECKOUT_ENABLED = True
     make(user)
     html = page(client, user)
-    assert 'action="/checkout-stub/"' in html and ">Subscribe</button>" in html
+    assert 'action="/subscription/checkout/"' in html and ">Subscribe</button>" in html
     assert "isn’t available yet" not in html
-
-
-def test_switch_on_without_a_checkout_page_is_a_system_error(settings):
-    settings.BILLING_CHECKOUT_ENABLED = True
-    assert "planner.E001" in [e.id for e in run_checks()]
-    settings.BILLING_CHECKOUT_ENABLED = False
-    assert "planner.E001" not in [e.id for e in run_checks()]
-
-
-def test_switch_on_with_a_checkout_page_passes_the_check(settings):
-    settings.ROOT_URLCONF = "planner.tests.checkout_test_urls"
-    settings.BILLING_CHECKOUT_ENABLED = True
-    assert "planner.E001" not in [e.id for e in run_checks()]
