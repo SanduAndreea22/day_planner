@@ -99,3 +99,25 @@ def test_rolling_back_removes_only_the_new_table_and_keeps_the_data(restore_late
     assert back.get_model("planner", "Day").objects.filter(notes="keep me").count() == 1
     migrate(AFTER)                                              # and forward again works
     assert "planner_subscription" in tables()
+
+
+def test_0023_adds_the_event_clock_and_history_without_touching_subscriptions(restore_latest):
+    """0023 on a database that already holds subscriptions created by 0022."""
+    from datetime import timedelta
+    from django.utils import timezone
+    old = migrate(AFTER)
+    User, Sub = old.get_model("auth", "User"), old.get_model("planner", "Subscription")
+    me = User.objects.create(username="m", email="m@example.com", password="x")
+    now = timezone.now()
+    Sub.objects.create(user=me, status="trialing", trial_started_at=now, trial_ends_at=now + timedelta(days=30),
+                       cancel_at_period_end=False, provider="", provider_customer_id="", provider_subscription_id="")
+    assert "planner_billingevent" not in tables()
+
+    new = migrate([("planner", "0023_billing_events_and_event_clock")])
+
+    assert "planner_billingevent" in tables()
+    kept = new.get_model("planner", "Subscription").objects.get(user_id=me.pk)
+    assert kept.status == "trialing" and kept.last_provider_event_at is None
+    assert kept.trial_ends_at - kept.trial_started_at == timedelta(days=30)
+    migrate(AFTER)                                                    # and back: only the new things go
+    assert "planner_billingevent" not in tables() and "planner_subscription" in tables()

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -46,4 +46,20 @@ class SubscriptionAdmin(admin.ModelAdmin):
     search_fields = ("user__email",)
     list_select_related = ("user",)
     raw_id_fields = ("user",)
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "last_provider_event_at")
+
+
+@admin.register(BillingEvent)
+class BillingEventAdmin(admin.ModelAdmin):
+    """A read-only history of what Stripe told us."""
+    list_display = ("provider_created_at", "event_type", "outcome", "user", "object_id")
+    list_filter = ("outcome", "event_type")
+    search_fields = ("event_id", "object_id", "user__email")
+    list_select_related = ("user",)
+    raw_id_fields = ("user",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

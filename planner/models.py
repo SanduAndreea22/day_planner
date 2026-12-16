@@ -196,6 +196,9 @@ class Subscription(models.Model):
     provider = models.CharField(max_length=20, blank=True)
     provider_customer_id = models.CharField(max_length=100, blank=True)
     provider_subscription_id = models.CharField(max_length=100, blank=True)
+    # When the provider event that last changed this row was created. A late, older
+    # event (webhooks can arrive out of order) must never undo a newer one.
+    last_provider_event_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -253,6 +256,17 @@ class Subscription(models.Model):
             self.Status.CANCELED,
         )
 
+    @property
+    def has_subscribed(self):
+        """True once a paid plan was ever linked to this account (as opposed to trial only)."""
+        return bool(self.provider_subscription_id) or self.current_period_end is not None
+
+    def ended_kind(self, now=None):
+        """Why access ended: "trial" (the free trial ran out), "subscription" (a paid plan ended), or ""."""
+        if self.effective_status(now) != self.Status.EXPIRED:
+            return ""
+        return "subscription" if self.has_subscribed else "trial"
+
     def trial_days_left(self, now=None):
         """Whole days left in the trial, counting a started day as a day; 0 once it is over."""
         now = now or timezone.now()
@@ -264,3 +278,36 @@ class Subscription(models.Model):
     @staticmethod
     def _before(moment, now):
         return moment is not None and now < moment
+
+
+class BillingEvent(models.Model):
+    """One row per provider (Stripe) webhook event we received.
+
+    The unique `event_id` is what makes webhook handling idempotent: the same event
+    delivered twice is recognised and not applied again. It doubles as a plain
+    history of what the provider told us (no card data, no personal data).
+    """
+
+    class Outcome(models.TextChoices):
+        APPLIED = "applied", "Applied"
+        IGNORED = "ignored", "Ignored (not relevant)"
+        STALE = "stale", "Ignored (older than what we already know)"
+        UNKNOWN_USER = "unknown_user", "No matching account"
+        DUPLICATE_SUBSCRIPTION = "duplicate_subscription", "Second live subscription for one account (needs a look)"
+
+    event_id = models.CharField(max_length=255, unique=True)
+    event_type = models.CharField(max_length=100)
+    provider_created_at = models.DateTimeField()
+    object_id = models.CharField(max_length=255, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="billing_events"
+    )
+    outcome = models.CharField(max_length=30, choices=Outcome.choices, blank=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-provider_created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.event_type} {self.event_id} ({self.outcome or 'pending'})"
