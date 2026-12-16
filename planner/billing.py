@@ -33,6 +33,16 @@ class BillingState:
     trial_days_left: int
     current_period_end: datetime | None
     cancel_at_period_end: bool
+    checkout_enabled: bool = False   # the Subscribe button may start a real checkout
+
+    @property
+    def can_subscribe(self):
+        """True when starting (or restarting) a paid plan makes sense for this account.
+
+        Also true during the free trial: nobody has to wait for it to end. It does not
+        say whether checkout exists yet; `checkout_enabled` does.
+        """
+        return self.status != Subscription.Status.ACTIVE
 
     @property
     def locked(self):
@@ -58,7 +68,7 @@ def get_state(user, now=None):
 
     if subscription is None:
         if not enforced:
-            return BillingState(False, True, "none", None, 0, None, False)
+            return BillingState(False, True, "none", None, 0, None, False, settings.BILLING_CHECKOUT_ENABLED)
         subscription = Subscription.start_trial(user, now=now)
 
     return BillingState(
@@ -69,4 +79,5 @@ def get_state(user, now=None):
         trial_days_left=subscription.trial_days_left(now),
         current_period_end=subscription.current_period_end,
         cancel_at_period_end=subscription.cancel_at_period_end,
+        checkout_enabled=settings.BILLING_CHECKOUT_ENABLED,
     )

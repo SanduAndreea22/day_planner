@@ -36,9 +36,15 @@
         <li><a href="{% url 'delete_account' %}">Delete your account</a></li>
     </ul>
 
-    {% if not state.has_access %}
+    {% if state.can_subscribe %}
     <h2>Subscribe</h2>
-    <p class="muted">Subscribing isn’t available yet.</p>
+    {% if state.checkout_enabled %}
+        <form method="post" action="{% url 'checkout' %}">{% csrf_token %}
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+    {% else %}
+        <p class="muted">Subscribing isn’t available yet. When it is, you’ll be able to start at any time{% if state.status == "trialing" %}, including during your free trial{% endif %}.</p>
+    {% endif %}
     {% endif %}
 </div>
 {% endblock %}
