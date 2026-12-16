@@ -38,3 +38,58 @@ jobs:
       run: |
         coverage run -m pytest -v
         coverage report -m
+
+  postgres:
+    # The same tests again on PostgreSQL 16, the database production uses, plus the
+    # tests that only make sense there (constraints, partial index, concurrency, migration 0022).
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: day_planner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SETTINGS_MODULE: core.settings_test_postgres
+      TEST_PG_HOST: 127.0.0.1
+      TEST_PG_PORT: 5432
+      TEST_PG_PASSWORD: test-only-password
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+        cache: pip
+        cache-dependency-path: requirements-dev.txt
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+
+    - name: Migrations apply on PostgreSQL
+      run: python manage.py migrate --noinput
+
+    - name: Migrations are up to date
+      run: python manage.py makemigrations --check --dry-run
+
+    - name: Run tests on PostgreSQL
+      run: pytest -v --ds=core.settings_test_postgres -p no:cacheprovider
+
+    - name: Confirm the PostgreSQL-only tests really ran
+      run: |
+        pytest -q --ds=core.settings_test_postgres -m postgres -rs > postgres-only.txt
+        cat postgres-only.txt
+        ! grep -qi skipped postgres-only.txt
