@@ -72,6 +72,16 @@ migrate` against the production database (Neon Postgres, via `DATABASE_URL`):
 3. Keep the backup until you've confirmed the app works correctly after the
    migration.
 
+## Subscriptions (built, switched off)
+
+Accounts get a free trial (30 days, `TRIAL_DAYS`) when they register. After it ends, the journal pauses until the user subscribes. The paywall is behind a master switch that is **off by default**: while `BILLING_ENFORCED` is not `True` nobody is ever blocked and pages behave exactly as before.
+
+- **Never locked, even after the trial:** the subscription page, export of the user's data, profile (account administration), account deletion, feedback, login/logout and the public pages. Data is never deleted when a trial ends.
+- **Existing accounts** get no trial while the switch is off. At the official launch, run once on the server:
+  `python manage.py launch_subscriptions --dry-run` (look at the list), then `python manage.py launch_subscriptions`. The 30 days count from the moment it runs. If the switch is turned on first, an account without a record starts its trial at its next request.
+- **Order for going live:** deploy with the switch off → run `launch_subscriptions` → check everything → turn `BILLING_ENFORCED=True` on only once payments work, so a user whose trial ended can actually subscribe.
+- The logic lives in `planner/billing.py` and `planner/middleware.py`; the model is `Subscription`.
+
 ## Dependencies
 
 - `requirements.txt` — what runs in production (this is what the host and the Docker image install).

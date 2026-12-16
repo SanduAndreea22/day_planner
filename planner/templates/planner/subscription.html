@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription{% endblock %}
+
+{% block content %}
+<div class="legal-card">
+    <h1 class="title-gradient">Subscription</h1>
+
+    {% if state.status == "trialing" %}
+        <p class="updated-date">Your free trial is active until <strong>{{ state.trial_ends_at|date:"j F Y" }}</strong>
+            ({{ state.trial_days_left }} day{{ state.trial_days_left|pluralize }} left).</p>
+        <p>You have full access to everything in Emotional Planner during the trial.</p>
+    {% elif state.status == "active" %}
+        <p class="updated-date">Your subscription is active{% if state.current_period_end %} until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>{% endif %}.</p>
+    {% elif state.status == "canceled" and state.has_access %}
+        <p class="updated-date">Your subscription is canceled. You keep full access until <strong>{{ state.current_period_end|date:"j F Y" }}</strong>.</p>
+    {% elif state.status == "past_due" %}
+        <p class="updated-date">The last payment didn’t go through, so access is paused.</p>
+    {% elif state.status == "none" %}
+        <p class="updated-date">This account doesn’t have a trial or a subscription yet.</p>
+    {% else %}
+        <p class="updated-date">
+            {% if state.trial_ends_at and not state.current_period_end %}Your free trial ended on <strong>{{ state.trial_ends_at|date:"j F Y" }}</strong>.
+            {% else %}Your subscription has ended.{% endif %}
+            The journal is paused until you subscribe.
+        </p>
+    {% endif %}
+
+    <h2>Your data is safe</h2>
+    <p>Nothing is deleted when a trial or subscription ends. Your days, entries and schedule stay exactly as you left them.</p>
+
+    <h2>Always available</h2>
+    <ul>
+        <li><a href="{% url 'export_data' %}">Download your data</a> (spreadsheet files)</li>
+        <li><a href="{% url 'profile' %}">Manage your account</a></li>
+        <li><a href="{% url 'delete_account' %}">Delete your account</a></li>
+    </ul>
+
+    {% if not state.has_access %}
+    <h2>Subscribe</h2>
+    <p class="muted">Subscribing isn’t available yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

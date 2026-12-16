@@ -79,7 +79,7 @@
 
     {% block extra_head %}{% endblock %}
 </head>
-<body{% if user.is_authenticated %} class="has-tabbar"{% endif %}>
+<body{% if user.is_authenticated and not billing_locked %} class="has-tabbar"{% endif %}>
     <a href="#main" class="skip-link">Skip to content</a>
     <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');}catch(e){}</script>
     {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'weekly_score' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}
@@ -92,7 +92,11 @@
             {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Create account</a>{% endif %}
             <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-menu"><span class="hb-icon" aria-hidden="true">☰</span><span class="hb-label"> Menu</span></button>
             <nav class="nav-menu" id="nav-menu" aria-label="Main">
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and billing_locked %}
+                    <a href="{% url 'subscription' %}" class="nav-item" {% if request.path == '/subscription/' %}aria-current="page"{% endif %}>Subscription</a>
+                    <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profile</a>
+                    <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Log out</button></form>
+                {% elif user.is_authenticated %}
                     <a href="{% url 'home' %}" class="nav-item" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
                     <a href="{{ today_url }}" class="nav-item" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>My day</a>
                     <a href="{{ calendar_url }}" class="nav-item" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Calendar</a>
@@ -120,7 +124,7 @@
         </div>
     </header>
 
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and not billing_locked %}
     <nav class="tabbar" aria-label="Quick navigation">
         <a href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
         <a href="{{ today_url }}" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>My day</a>
@@ -128,6 +132,10 @@
         <a href="{{ week_url }}" {% if request.path == week_url %}aria-current="page"{% endif %}>Your week</a>
         <a href="{{ search_url }}" {% if request.path == search_url %}aria-current="page"{% endif %}>Search</a>
     </nav>
+    {% endif %}
+
+    {% if billing.show_trial_warning %}
+    <div class="trial-banner" role="status">Your free trial ends in {{ billing.trial_days_left }} day{{ billing.trial_days_left|pluralize }}. <a href="{% url 'subscription' %}">See your subscription</a></div>
     {% endif %}
 
     <main class="app-main" id="main">

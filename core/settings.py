@@ -44,6 +44,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.ContentSecurityPolicyMiddleware",
     "core.middleware.PrivatePagesNoStoreMiddleware",
+    # Innermost on purpose: its redirects still get the security headers above.
+    "planner.middleware.SubscriptionAccessMiddleware",
 ]
 
 ROOT_URLCONF = "core.urls"
@@ -60,6 +62,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "planner.context_processors.billing",
             ],
         },
     },
@@ -152,6 +155,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Free trial granted when an account is created (days). Override with TRIAL_DAYS.
 TRIAL_DAYS = int(os.getenv("TRIAL_DAYS", "30"))
+
+# Master switch for the paywall. OFF by default: while it is off the app behaves
+# exactly as before and nobody is ever blocked. Turn it on (BILLING_ENFORCED=True)
+# only after payments work, so a user whose trial ended has a way to subscribe.
+BILLING_ENFORCED = os.getenv("BILLING_ENFORCED", "False") == "True"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

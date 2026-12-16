@@ -1,0 +1,14 @@
+from django.conf import settings
+
+
+def billing(request):
+    """Template variables for the trial banner and the reduced menu.
+
+    Empty while billing is not enforced, so templates render exactly as before.
+    """
+    if not settings.BILLING_ENFORCED:
+        return {}
+    state = getattr(request, "billing", None)
+    if state is None:
+        return {}
+    return {"billing": state, "billing_locked": state.locked}

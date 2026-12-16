@@ -17,6 +17,7 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.http import Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from . import billing
 from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
@@ -806,3 +807,9 @@ def export_data_view(request):
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
     return response
+
+
+@login_required
+def subscription_view(request):
+    """Where the user sees the state of their trial/subscription (always reachable)."""
+    return render(request, "planner/subscription.html", {"state": billing.get_state(request.user)})

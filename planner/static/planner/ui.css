@@ -121,3 +121,7 @@ body .form-error-global, body .field-error { font-weight: 500; }
 /* Calendar: comfortable touch targets */
 body .calendar-links a { display: inline-flex; align-items: center; min-height: 44px; }
 body .calendar-day { min-height: 44px; }
+
+/* Trial reminder (only rendered while billing is enforced) */
+.trial-banner { text-align: center; padding: 0.6rem 1rem; background: var(--bg-soft); border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+.trial-banner a { font-weight: 500; }
