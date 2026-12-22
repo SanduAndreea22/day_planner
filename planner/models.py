@@ -1022,3 +1022,43 @@ class Person(models.Model):
         if not self.contact_every:
             return None
         return (self.last_contact or timezone.localdate(self.created_at)) + timedelta(days=self.contact_every)
+
+
+class MonthIncome(models.Model):
+    """What she expects to have in a given month (typed by hand)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="month_incomes")
+    month = models.DateField()                                   # always the first day of the month
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "month"], name="one_income_per_month"),
+            models.CheckConstraint(condition=models.Q(amount__gte=0), name="income_not_negative"),
+            models.CheckConstraint(condition=models.Q(month__day=1), name="income_month_is_first_day"),
+        ]
+
+
+class BudgetLine(models.Model):
+    """A monthly ceiling for one category; it carries over to every month until she changes it."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="budget_lines")
+    category = models.CharField(max_length=10)
+    limit = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "category"], name="one_budget_line_per_category"),
+            models.CheckConstraint(condition=models.Q(limit__gt=0), name="budget_limit_positive"),
+        ]
+
+
+class Expense(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="expenses")
+    date = models.DateField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    category = models.CharField(max_length=10, default="other")
+    note = models.CharField(max_length=80, blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["user", "date"])]
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="expense_amount_positive")]

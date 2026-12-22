@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Bani{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/money.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="mo-page">
+    <p class="mo-kicker">Cât intră, cât pleacă</p>
+    <h1>Banii <em>tăi</em></h1>
+
+    <nav class="mo-months" aria-label="Luna">
+        {% if prev %}<a href="?luna={{ prev }}" aria-label="Luna dinainte">‹</a>{% else %}<span></span>{% endif %}
+        <strong>{{ first|data_ro:"luna" }}</strong>
+        {% if next %}<a href="?luna={{ next }}" aria-label="Luna următoare">›</a>{% else %}<span></span>{% endif %}
+    </nav>
+
+    <section class="mo-card mo-top">
+        <dl>
+            <div><dt>Venit estimat</dt><dd>{% if summary.income is not None %}{{ summary.income|lei }}{% else %}–{% endif %}</dd></div>
+            <div><dt>Cheltuit</dt><dd>{{ summary.total|lei }}</dd></div>
+            <div><dt>{% if summary.left is not None and summary.left < 0 %}Peste venit cu{% else %}Rămas{% endif %}</dt>
+                <dd>{% if summary.left is None %}–{% elif summary.left < 0 %}{{ summary.left|lei|cut:"-" }}{% else %}{{ summary.left|lei }}{% endif %}</dd></div>
+        </dl>
+        <form method="post" action="{% url 'income_save' %}" class="mo-inline">{% csrf_token %}
+            <input type="hidden" name="month" value="{{ month }}">
+            <label for="inc">Venitul acestei luni (lei)</label>
+            <input id="inc" name="amount" inputmode="decimal" autocomplete="off" value="{% if summary.income is not None %}{{ summary.income|floatformat:"-2" }}{% endif %}" placeholder="ex. 4500">
+            <button type="submit" class="btn btn-rose">Salvează</button>
+        </form>
+    </section>
+
+    <section class="mo-card" aria-labelledby="cat-h">
+        <h2 id="cat-h">Pe categorii</h2>
+        <ul class="mo-cats">{% for r in summary.rows %}
+            <li><div class="mo-row"><span>{{ r.label }}</span>
+                <span class="mo-amt">{{ r.spent|lei }}{% if r.limit %} <small>din {{ r.limit|lei }}</small>{% endif %}</span></div>
+                {% if r.limit %}<div class="mo-bar" role="img" aria-label="{{ r.label }}: {{ r.pct }}% din plafon"><span style="width: {{ r.pct }}%"></span></div>
+                <p class="mo-note">{% if r.over %}Peste plan cu {{ r.over|lei }}. Se întâmplă, luna viitoare o iei de la capăt.{% else %}Mai ai {{ r.left|lei }}.{% endif %}</p>{% endif %}</li>
+        {% endfor %}</ul>
+        <p><a href="{% url 'money_limits' %}">Setează plafoanele lunare</a></p>
+    </section>
+
+    <section class="mo-card" aria-labelledby="add-h">
+        <h2 id="add-h">Notează o cheltuială</h2>
+        <form method="post" action="{% url 'expense_add' %}" class="mo-form">{% csrf_token %}
+            <label for="e-amount">Suma (lei)</label><input id="e-amount" name="amount" inputmode="decimal" required autocomplete="off" placeholder="ex. 45,50">
+            <label for="e-cat">Categoria</label><select id="e-cat" name="category">{% for key, label in categories %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+            <label for="e-date">Data</label><input id="e-date" type="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+            <label for="e-note">Notă (opțional)</label><input id="e-note" name="note" maxlength="80" autocomplete="off">
+            <button type="submit" class="btn btn-primary">Adaugă</button>
+        </form>
+    </section>
+
+    <section class="mo-card" aria-labelledby="list-h">
+        <h2 id="list-h">Cheltuielile lunii</h2>
+        {% if expenses %}<ul class="mo-list">{% for e in expenses %}
+            <li><span class="mo-what"><span><strong>{{ e.amount|lei }}</strong> · {{ e.category_label }}</span><small>{{ e.date|data_ro:"scurt" }}{% if e.note %} · {{ e.note }}{% endif %}</small></span>
+                <form method="post" action="{% url 'expense_delete' e.id %}">{% csrf_token %}<button type="submit" class="del" aria-label="Șterge cheltuiala de {{ e.amount|lei }}">×</button></form></li>
+        {% endfor %}</ul>{% else %}<p class="mo-note">Nicio cheltuială notată luna asta.</p>{% endif %}
+    </section>
+    <p class="mo-privacy">Sumele le scrii tu. Nu cerem conturi bancare și nu ne conectăm la nicio bancă. Datele nu apar în căutare.</p>
+</div>
+{% endblock %}

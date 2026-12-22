@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Plafoane lunare{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/money.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="mo-page narrow">
+    <p class="mo-kicker"><a href="{% url 'money' %}">‹ Înapoi la bani</a></p>
+    <h1>Plafoane <em>lunare</em></h1>
+    <p class="mo-note">Cât vrei să cheltui cel mult pe lună la fiecare categorie. Rămân la fel în fiecare lună, până le schimbi. Lasă gol unde nu vrei plafon.</p>
+    <form method="post" class="mo-card mo-form">{% csrf_token %}
+        {% for key, label, limit in rows %}
+        <label for="l-{{ key }}">{{ label }} (lei)</label>
+        <input id="l-{{ key }}" name="limit_{{ key }}" inputmode="decimal" autocomplete="off" value="{% if limit %}{{ limit|floatformat:"-2" }}{% endif %}">
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Salvează</button>
+    </form>
+</div>
+{% endblock %}

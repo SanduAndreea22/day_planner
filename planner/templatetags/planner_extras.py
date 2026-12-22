@@ -61,3 +61,12 @@ def data_ro(value, style=""):
         return text if style == "scurt" else f"{text} {value.year}"
     except AttributeError:
         return ""
+
+
+@register.filter
+def lei(value):
+    """1234.5 -> '1.234,50 lei' (Romanian grouping)."""
+    if value is None or value == "":
+        return ""
+    text = f"{value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{text} lei"

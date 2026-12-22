@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem, Person,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem, Person, MonthIncome, BudgetLine, Expense,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -33,6 +33,7 @@ from .routines import routines_for_day, MAX_ROUTINES, MAX_STEPS, MAX_MINUTES
 from .body import parse_hours, sleep_overview
 from .week import monday_of, clamp_week, habits_done_per_day
 from .challenges import DURATIONS, PRESETS, preset as challenge_preset
+from . import money
 from .ro import date_ro, WEEKDAYS, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
@@ -929,6 +930,17 @@ def export_data_view(request):
         ),
     )
 
+    expenses_csv = _rows_to_csv(
+        ["date", "amount", "category", "note"],
+        ([e.date, e.amount, e.category, e.note] for e in Expense.objects.filter(user=user).order_by("date", "id")),
+    )
+
+    budget_csv = _rows_to_csv(
+        ["kind", "month_or_category", "amount"],
+        [["income", i.month, i.amount] for i in MonthIncome.objects.filter(user=user).order_by("month")]
+        + [["limit", b.category, b.limit] for b in BudgetLine.objects.filter(user=user).order_by("category")],
+    )
+
     people_csv = _rows_to_csv(
         ["name", "relation", "birth_day", "birth_month", "birth_year", "contact_every_days", "last_contact", "gift_ideas", "note"],
         ([p.name, p.relation, p.birth_day, p.birth_month, p.birth_year, p.contact_every, p.last_contact, p.gift_ideas, p.note]
@@ -983,6 +995,8 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("money_expenses.csv", expenses_csv)
+        zf.writestr("money_budget.csv", budget_csv)
         zf.writestr("people.csv", people_csv)
         zf.writestr("shopping.csv", shopping_csv)
         zf.writestr("chores.csv", chores_csv)
@@ -1460,6 +1474,108 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Money
+
+def _money_back(first):
+    return redirect(f"{reverse('money')}?luna={first:%Y-%m}")
+
+
+@login_required
+def money_view(request):
+    today = date.today()
+    first = money.parse_month(request.GET.get("luna", ""), today)
+    nxt = money.shift_month(first, 1)
+    expenses = list(Expense.objects.filter(user=request.user, date__gte=first, date__lt=nxt)[:300])
+    labels = dict(money.CATEGORIES)
+    for e in expenses:
+        e.category_label = labels.get(e.category, "Altele")
+    summary = money.month_summary(request.user, first)
+    return render(request, "planner/money.html", {
+        "first": first, "month": f"{first:%Y-%m}", "summary": summary, "expenses": expenses,
+        "categories": money.CATEGORIES, "today": today,
+        "prev": f"{money.shift_month(first, -1):%Y-%m}" if first > date(2000, 1, 1) else "",
+        "next": f"{nxt:%Y-%m}" if nxt <= today.replace(day=1) else "",
+    })
+
+
+@login_required
+@require_POST
+def expense_add(request):
+    today = date.today()
+    amount = money.parse_amount(request.POST.get("amount", ""))
+    category = request.POST.get("category", "other")
+    when = _date_or_none(request.POST.get("date", "")) or today
+    first = when.replace(day=1) if date(2000, 1, 1) <= when <= today else today.replace(day=1)
+    if amount is None:
+        messages.error(request, "Scrie o sumă validă, de exemplu 45,50.")
+    elif category not in dict(money.CATEGORIES):
+        messages.error(request, "Alege categoria din listă.")
+    elif not date(2000, 1, 1) <= when <= today:
+        messages.error(request, "Data nu e validă: o cheltuială nu poate fi în viitor.")
+    else:
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Expense.objects.filter(user=request.user).count() >= money.MAX_EXPENSES:
+                messages.error(request, f"Ai {money.MAX_EXPENSES} de cheltuieli notate, limita. Șterge cele vechi.")
+            else:
+                Expense.objects.create(user=request.user, date=when, amount=amount, category=category,
+                                       note=" ".join(request.POST.get("note", "").split())[:money.NOTE_MAX])
+                messages.success(request, "Notat.")
+    return _money_back(first)
+
+
+@login_required
+@require_POST
+def expense_delete(request, expense_id):
+    expense = get_object_or_404(Expense, id=expense_id, user=request.user)
+    first = expense.date.replace(day=1)
+    expense.delete()
+    return _money_back(first)
+
+
+@login_required
+@require_POST
+def income_save(request):
+    today = date.today()
+    first = money.parse_month(request.POST.get("month", ""), today)
+    raw = request.POST.get("amount", "").strip()
+    if not raw:
+        MonthIncome.objects.filter(user=request.user, month=first).delete()
+        return _money_back(first)
+    amount = money.parse_amount(raw)
+    if amount is None:
+        messages.error(request, "Scrie o sumă validă, de exemplu 4500.")
+    else:
+        MonthIncome.objects.update_or_create(user=request.user, month=first, defaults={"amount": amount})
+        messages.success(request, "Salvat.")
+    return _money_back(first)
+
+
+@login_required
+def money_limits_view(request):
+    if request.method == "POST":
+        lines, bad = {}, False
+        for key, _ in money.CATEGORIES:
+            raw = request.POST.get(f"limit_{key}", "").strip()
+            if not raw:
+                continue
+            amount = money.parse_amount(raw)
+            if amount is None:
+                bad = True
+            else:
+                lines[key] = amount
+        if bad:
+            messages.error(request, "Una dintre sume nu e validă. Lasă gol dacă nu vrei un plafon la categoria respectivă.")
+            return redirect("money_limits")
+        with transaction.atomic():
+            BudgetLine.objects.filter(user=request.user).delete()
+            BudgetLine.objects.bulk_create([BudgetLine(user=request.user, category=k, limit=v) for k, v in lines.items()])
+        messages.success(request, "Plafoanele au fost salvate.")
+        return redirect("money")
+    limits = dict(BudgetLine.objects.filter(user=request.user).values_list("category", "limit"))
+    return render(request, "planner/money_limits.html", {"rows": [(k, label, limits.get(k)) for k, label in money.CATEGORIES]})
 
 
 # ---------------------------------------------------------------- People
