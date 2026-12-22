@@ -1,11 +1,14 @@
 import csv
 import io
+import logging
+import time
 import zipfile
 from collections import Counter
 from datetime import date, timedelta
 from calendar import monthrange
 from secrets import choice
 from types import SimpleNamespace
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
@@ -15,12 +18,20 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.http import Http404, HttpResponse, JsonResponse
+from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile, Habit, HabitLog, BrainDumpItem
+from . import billing, stripe_gateway, webhooks
+from .models import (
+    Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
+    Habit, HabitLog, BrainDumpItem,
+)
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
+
+logger = logging.getLogger(__name__)
 
 HOME_PREVIEW_CARDS = [
     {"title": "Today", "description": "Pick a mood, write a journal entry, and plan the day in time blocks: slots like 09:00 – 10:00 · Study."},
@@ -137,7 +148,10 @@ def register_view(request):
 
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
+        # Account and trial are created together: never an account without its trial dates.
+        with transaction.atomic():
+            user = form.save()
+            Subscription.start_trial(user)
         login(request, user)
         return redirect("home")
 
@@ -204,6 +218,24 @@ def feedback_view(request):
         form = FeedbackForm()
     return render(request, "planner/feedback.html", {"form": form})
 
+def _cancel_paid_plan_for_deletion(request, user):
+    """Stop the paid plan at Stripe before the account goes, so nobody keeps being charged.
+
+    Returns False (and tells the user) if Stripe could not be reached: better to ask them
+    to try again in a minute than to delete the account and leave a live subscription behind.
+    """
+    sub = getattr(user, "subscription", None)
+    if sub is None or not sub.provider_subscription_id or sub.effective_status() == Subscription.Status.EXPIRED:
+        return True
+    try:
+        stripe_gateway.cancel_subscription(sub.provider_subscription_id)
+    except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
+        logger.exception("Could not cancel the Stripe plan while deleting user %s", user.pk)
+        messages.error(request, "We couldn’t cancel your subscription with our payment provider just now, so your account was not deleted. Please try again in a few minutes.")
+        return False
+    return True
+
+
 @login_required
 @ratelimit_post('delete_account', limit=5, period_seconds=3600)
 def delete_account_view(request):
@@ -215,6 +247,8 @@ def delete_account_view(request):
             return redirect("delete_account")
         if request.user.check_password(password):
             user = request.user
+            if not _cancel_paid_plan_for_deletion(request, user):
+                return redirect("delete_account")
             logout(request)
             user.delete()
             messages.success(request, "Your account and all your data have been permanently deleted.")
@@ -1003,7 +1037,103 @@ def brain_dump_item_action(request, item_id):
 
 
 @login_required
+def subscription_view(request):
+    """Where the user sees the state of their trial/subscription (always reachable).
+
+    `?checkout=success|canceled` is only the page Stripe sends people back to. It can be
+    typed by anyone, so it changes wording only, never access.
+    """
+    state = billing.get_state(request.user)
+    returned = request.GET.get("checkout")
+    try:
+        attempt = max(0, min(int(request.GET.get("n", "0")), MAX_CONFIRM_REFRESHES))
+    except ValueError:
+        attempt = 0
+    confirming = returned == "success" and state.can_subscribe          # paid, but Stripe's webhook has not arrived yet
+    return render(request, "planner/subscription.html", {
+        "state": state,
+        "checkout_return": returned if returned in ("success", "canceled") else "",
+        "confirming": confirming,
+        "refresh_again": confirming and attempt < MAX_CONFIRM_REFRESHES,
+        "next_attempt": attempt + 1,
+    })
+
+
+# ---------------------------------------------------------------- payments (Stripe)
+MAX_CONFIRM_REFRESHES = 6        # about 30 seconds of waiting for the webhook, then stop refreshing
+STRIPE_CHECKOUT_PREFIX = "https://checkout.stripe.com/"
+STRIPE_PORTAL_PREFIX = "https://billing.stripe.com/"
+
+
+@login_required
 @require_POST
 def brain_dump_clear_done(request):
     BrainDumpItem.objects.filter(user=request.user, done=True).delete()
     return redirect("brain_dump")
+
+
+@login_required
+@require_POST
+def checkout_view(request):
+    """Send the user to Stripe's payment page. Grants nothing: only the webhook does."""
+    state = billing.get_state(request.user)
+    if not settings.BILLING_CHECKOUT_ENABLED:
+        messages.info(request, "Subscribing isn’t available yet.")
+        return redirect("subscription")
+    if not state.can_subscribe:
+        messages.info(request, "You already have a subscription. You can manage it below.")
+        return redirect("subscription")
+
+    customer = getattr(getattr(request.user, "subscription", None), "provider_customer_id", "") or "new"
+    # Same account + same moment (double click) -> Stripe hands back the same session, not a second one.
+    key = f"checkout-{request.user.pk}-{customer}-{int(time.time() // 600)}"
+    try:
+        url = stripe_gateway.create_checkout_session(
+            request.user,
+            success_url=request.build_absolute_uri(reverse("subscription")) + "?checkout=success",
+            cancel_url=request.build_absolute_uri(reverse("subscription")) + "?checkout=canceled",
+            idempotency_key=key,
+        )
+        if not url.startswith(STRIPE_CHECKOUT_PREFIX):
+            raise stripe_gateway.GatewayError("unexpected checkout url")
+    except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
+        logger.exception("Could not start checkout for user %s", request.user.pk)
+        messages.error(request, "We couldn’t open the payment page just now. Nothing was charged. Please try again in a moment.")
+        return redirect("subscription")
+    return redirect(url)
+
+
+@login_required
+@require_POST
+def billing_portal_view(request):
+    """Stripe's hosted page to update the card, cancel or renew."""
+    state = billing.get_state(request.user)
+    if not state.can_manage:
+        messages.info(request, "There is no paid subscription to manage.")
+        return redirect("subscription")
+    try:
+        url = stripe_gateway.create_portal_session(
+            request.user.subscription.provider_customer_id,
+            return_url=request.build_absolute_uri(reverse("subscription")),
+        )
+        if not url.startswith(STRIPE_PORTAL_PREFIX):
+            raise stripe_gateway.GatewayError("unexpected portal url")
+    except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
+        logger.exception("Could not open the billing portal for user %s", request.user.pk)
+        messages.error(request, "We couldn’t open the billing page just now. Please try again in a moment.")
+        return redirect("subscription")
+    return redirect(url)
+
+
+@csrf_exempt
+@require_POST
+def stripe_webhook_view(request):
+    """Stripe tells us what happened. Only correctly signed events are believed."""
+    try:
+        event = webhooks.verify(request.body, request.META.get("HTTP_STRIPE_SIGNATURE"))
+    except webhooks.InvalidWebhook as exc:
+        logger.warning("Rejected a Stripe webhook: %s", exc)
+        status = 503 if not settings.STRIPE_WEBHOOK_SECRET else 400
+        return HttpResponse(status=status)
+    outcome = webhooks.handle_event(event)       # an unexpected error -> 500 -> Stripe retries later
+    return HttpResponse(outcome, content_type="text/plain")

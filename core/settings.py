@@ -3,6 +3,8 @@ import os
 from dotenv import load_dotenv
 import dj_database_url
 
+from core.envparse import parse_bool, parse_int
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv()  # pentru .env local
 
@@ -44,6 +46,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.ContentSecurityPolicyMiddleware",
     "core.middleware.PrivatePagesNoStoreMiddleware",
+    # Innermost on purpose: its redirects still get the security headers above.
+    "planner.middleware.SubscriptionAccessMiddleware",
 ]
 
 ROOT_URLCONF = "core.urls"
@@ -60,6 +64,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "planner.context_processors.billing",
             ],
         },
     },
@@ -155,6 +160,23 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Free trial granted when an account is created (days). Override with TRIAL_DAYS.
+TRIAL_DAYS = parse_int("TRIAL_DAYS", os.getenv("TRIAL_DAYS"), default=30, minimum=1, maximum=365)
+
+# Master switch for the paywall. OFF by default: while it is off the app behaves
+# exactly as before and nobody is ever blocked. Turn it on (BILLING_ENFORCED=True)
+# only after payments work, so a user whose trial ended has a way to subscribe.
+BILLING_ENFORCED = parse_bool("BILLING_ENFORCED", os.getenv("BILLING_ENFORCED"))
+
+# Whether the Subscribe button may start a real checkout. Stays off until payments exist.
+BILLING_CHECKOUT_ENABLED = parse_bool("BILLING_CHECKOUT_ENABLED", os.getenv("BILLING_CHECKOUT_ENABLED"))
+
+# Stripe. Secrets come from the environment only (never from the repository).
+# STRIPE_PRICE_ID is the id of the recurring Price created in the Stripe dashboard.
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
+STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "").strip()
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

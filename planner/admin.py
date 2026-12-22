@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Habit, BrainDumpItem
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent, Habit, BrainDumpItem
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -47,3 +47,29 @@ class HabitAdmin(admin.ModelAdmin):
 class BrainDumpItemAdmin(admin.ModelAdmin):
     list_display = ("text", "user", "kind", "done")
     list_filter = ("kind", "done")
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("user", "status", "trial_ends_at", "current_period_end", "cancel_at_period_end")
+    list_filter = ("status", "cancel_at_period_end")
+    search_fields = ("user__email",)
+    list_select_related = ("user",)
+    raw_id_fields = ("user",)
+    readonly_fields = ("created_at", "updated_at", "last_provider_event_at")
+
+
+@admin.register(BillingEvent)
+class BillingEventAdmin(admin.ModelAdmin):
+    """A read-only history of what Stripe told us."""
+    list_display = ("provider_created_at", "event_type", "outcome", "user", "object_id")
+    list_filter = ("outcome", "event_type")
+    search_fields = ("event_id", "object_id", "user__email")
+    list_select_related = ("user",)
+    raw_id_fields = ("user",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

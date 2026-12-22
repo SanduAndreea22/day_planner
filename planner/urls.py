@@ -23,6 +23,10 @@ from .views import (
     profile_view,
     feedback_view,
     delete_account_view,
+    subscription_view,
+    checkout_view,
+    billing_portal_view,
+    stripe_webhook_view,
     search_view,
     export_data_view,
     habits_view,
@@ -69,6 +73,10 @@ urlpatterns = [
     path('brain-dump/', brain_dump_view, name='brain_dump'),
     path('brain-dump/clear-done/', brain_dump_clear_done, name='brain_dump_clear_done'),
     path('brain-dump/<int:item_id>/', brain_dump_item_action, name='brain_dump_item'),
+    path('subscription/', subscription_view, name='subscription'),
+    path('subscription/checkout/', checkout_view, name='checkout'),
+    path('subscription/portal/', billing_portal_view, name='billing_portal'),
+    path('stripe/webhook/', stripe_webhook_view, name='stripe_webhook'),
 
     path('how-it-works/', TemplateView.as_view(
         template_name='planner/guide.html',

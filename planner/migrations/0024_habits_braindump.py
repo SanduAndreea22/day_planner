@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('planner', '0021_day_color_label_steady'),
+        ('planner', '0023_billing_events_and_event_clock'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

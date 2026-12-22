@@ -1,7 +1,11 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
+from django.db.models import F, Q
+from django.utils import timezone
 
 class UserProfile(models.Model):
     user = models.OneToOneField(
@@ -158,6 +162,156 @@ class EveningReflection(models.Model):
 
     def __str__(self):
         return f"Reflection – {self.day.user.email} – {self.day.date}"
+
+
+class Subscription(models.Model):
+    """Where a user stands with the free trial and, later, the paid plan.
+
+    The trial ends on its own date, so nothing has to run on a schedule: every
+    check compares "now" with the stored dates (see `effective_status`).
+    Money-related facts (who paid what, when) will live in their own table so a
+    single flag like `is_paid` is never the only evidence of a payment.
+    """
+
+    class Status(models.TextChoices):
+        TRIALING = "trialing", "Free trial"
+        ACTIVE = "active", "Active"
+        PAST_DUE = "past_due", "Payment failed"
+        CANCELED = "canceled", "Canceled"
+        EXPIRED = "expired", "Expired"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="subscription",
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TRIALING)
+
+    trial_started_at = models.DateTimeField(null=True, blank=True)
+    trial_ends_at = models.DateTimeField(null=True, blank=True)
+
+    # End of the period the user has paid for (set by the payment provider).
+    current_period_end = models.DateTimeField(null=True, blank=True)
+    cancel_at_period_end = models.BooleanField(default=False)
+
+    provider = models.CharField(max_length=20, blank=True)
+    provider_customer_id = models.CharField(max_length=100, blank=True)
+    provider_subscription_id = models.CharField(max_length=100, blank=True)
+    # When the provider event that last changed this row was created. A late, older
+    # event (webhooks can arrive out of order) must never undo a newer one.
+    last_provider_event_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(trial_started_at__isnull=True)
+                    | Q(trial_ends_at__isnull=True)
+                    | Q(trial_ends_at__gt=F("trial_started_at"))
+                ),
+                name="subscription_trial_ends_after_start",
+            ),
+            # One provider subscription belongs to exactly one user (blank = not linked yet).
+            models.UniqueConstraint(
+                fields=["provider_subscription_id"],
+                condition=~Q(provider_subscription_id=""),
+                name="subscription_unique_provider_subscription",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Subscription {self.user_id}: {self.status}"
+
+    @classmethod
+    def start_trial(cls, user, now=None, days=None):
+        """Give `user` a trial, once. Calling it again changes nothing."""
+        now = now or timezone.now()
+        days = settings.TRIAL_DAYS if days is None else days
+        subscription, _ = cls.objects.get_or_create(
+            user=user,
+            defaults={
+                "status": cls.Status.TRIALING,
+                "trial_started_at": now,
+                "trial_ends_at": now + timedelta(days=days),
+            },
+        )
+        return subscription
+
+    def effective_status(self, now=None):
+        """The stored status, with a finished trial or paid period counted as expired."""
+        now = now or timezone.now()
+        if self.status == self.Status.TRIALING and not self._before(self.trial_ends_at, now):
+            return self.Status.EXPIRED
+        if self.status in (self.Status.ACTIVE, self.Status.CANCELED) and not self._before(self.current_period_end, now):
+            return self.Status.EXPIRED
+        return self.status
+
+    def has_access(self, now=None):
+        """True while the trial runs, or while a paid (or canceled-but-paid-up) period lasts."""
+        return self.effective_status(now) in (
+            self.Status.TRIALING,
+            self.Status.ACTIVE,
+            self.Status.CANCELED,
+        )
+
+    @property
+    def has_subscribed(self):
+        """True once a paid plan was ever linked to this account (as opposed to trial only)."""
+        return bool(self.provider_subscription_id) or self.current_period_end is not None
+
+    def ended_kind(self, now=None):
+        """Why access ended: "trial" (the free trial ran out), "subscription" (a paid plan ended), or ""."""
+        if self.effective_status(now) != self.Status.EXPIRED:
+            return ""
+        return "subscription" if self.has_subscribed else "trial"
+
+    def trial_days_left(self, now=None):
+        """Whole days left in the trial, counting a started day as a day; 0 once it is over."""
+        now = now or timezone.now()
+        if self.status != self.Status.TRIALING or not self._before(self.trial_ends_at, now):
+            return 0
+        remaining = self.trial_ends_at - now
+        return remaining.days + (1 if remaining.seconds or remaining.microseconds else 0)
+
+    @staticmethod
+    def _before(moment, now):
+        return moment is not None and now < moment
+
+
+class BillingEvent(models.Model):
+    """One row per provider (Stripe) webhook event we received.
+
+    The unique `event_id` is what makes webhook handling idempotent: the same event
+    delivered twice is recognised and not applied again. It doubles as a plain
+    history of what the provider told us (no card data, no personal data).
+    """
+
+    class Outcome(models.TextChoices):
+        APPLIED = "applied", "Applied"
+        IGNORED = "ignored", "Ignored (not relevant)"
+        STALE = "stale", "Ignored (older than what we already know)"
+        UNKNOWN_USER = "unknown_user", "No matching account"
+        DUPLICATE_SUBSCRIPTION = "duplicate_subscription", "Second live subscription for one account (needs a look)"
+
+    event_id = models.CharField(max_length=255, unique=True)
+    event_type = models.CharField(max_length=100)
+    provider_created_at = models.DateTimeField()
+    object_id = models.CharField(max_length=255, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="billing_events"
+    )
+    outcome = models.CharField(max_length=30, choices=Outcome.choices, blank=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-provider_created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.event_type} {self.event_id} ({self.outcome or 'pending'})"
 
 
 class Habit(models.Model):
