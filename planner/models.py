@@ -381,9 +381,9 @@ class BrainDumpItem(models.Model):
     KIND_WISH = "wish"
     KIND_NOTE = "note"
     KIND_CHOICES = [
-        (KIND_TASK, "Things to do"),
-        (KIND_WISH, "Wishes and goals"),
-        (KIND_NOTE, "Notes and ideas"),
+        (KIND_TASK, "De făcut"),
+        (KIND_WISH, "Dorințe și obiective"),
+        (KIND_NOTE, "Note și idei"),
     ]
 
     user = models.ForeignKey(
@@ -401,3 +401,30 @@ class BrainDumpItem(models.Model):
 
     def __str__(self):
         return self.text[:60]
+
+
+class JournalEntry(models.Model):
+    """One journal entry per user per day: a mood, free writing, and the
+    "question of the day" that was shown (kept as written, so changing the
+    question list later never rewrites old entries)."""
+    MOOD_CHOICES = [
+        ("calm", "Liniștită"),
+        ("energetic", "Energică"),
+        ("tired", "Obosită"),
+        ("grateful", "Recunoscătoare"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="journal_entries")
+    date = models.DateField()
+    question = models.CharField(max_length=200, blank=True)
+    mood = models.CharField(max_length=12, choices=MOOD_CHOICES, blank=True)
+    text = models.TextField(blank=True, max_length=10000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="one_journal_entry_per_user_per_day"),
+        ]
+
+    def __str__(self):
+        return f"Jurnal {self.date}"

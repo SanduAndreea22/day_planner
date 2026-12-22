@@ -6,8 +6,18 @@ from planner.models import BrainDumpItem
 
 
 def test_split_dump_handles_bullets_blank_lines_and_semicolons():
-    raw = "- call the dentist\n\n2. buy milk; pilates at 8\n   \n* idea: movie night"
-    assert split_dump(raw) == ["call the dentist", "buy milk", "pilates at 8", "idea: movie night"]
+    raw = "- sun dentistul\n\n2. cumpăr lapte; pilates la 8\n   \n* idee: seară de film"
+    assert split_dump(raw) == ["sun dentistul", "cumpăr lapte", "pilates la 8", "idee: seară de film"]
+
+
+def test_a_single_run_on_line_is_split_on_commas():
+    raw = "mâine pilates la 8, trebuie să iau un cadou pentru mama, vreau să citesc 20 de cărți anul ăsta, sun dentistul, idee: o seară de film cu fetele"
+    assert len(split_dump(raw)) == 5
+
+
+def test_commas_inside_separate_lines_are_left_alone():
+    assert split_dump("lapte, ouă\npâine") == ["lapte, ouă", "pâine"]
+    assert split_dump("doar o propoziție, cu o virgulă") == ["doar o propoziție, cu o virgulă"]
 
 
 def test_split_dump_caps_items_and_length():
@@ -16,12 +26,19 @@ def test_split_dump_caps_items_and_length():
 
 
 @pytest.mark.parametrize("text,kind", [
-    ("pilates at 8", "task"),
-    ("Call the dentist", "task"),
-    ("a gift for mom tomorrow", "task"),
-    ("I want to read 20 books this year", "wish"),
-    ("someday learn to sail", "wish"),
-    ("idea: movie night with the girls", "note"),
+    ("mâine pilates la 8", "task"),
+    ("pilates la 8", "task"),
+    ("Sună dentistul", "task"),
+    ("suna dentistul", "task"),              # typed without diacritics
+    ("trebuie să iau un cadou pentru mama", "task"),
+    ("trebuie sa platesc chiria", "task"),
+    ("vineri cina cu fetele", "task"),
+    ("vreau să citesc 20 de cărți anul ăsta", "wish"),
+    ("vreau sa citesc 20 de carti anul asta", "wish"),
+    ("Aș vrea să învăț să înot", "wish"),
+    ("într-o zi o să merg în Japonia", "wish"),
+    ("idee: o seară de film cu fetele", "note"),
+    ("lapte", "note"),
 ])
 def test_classify(text, kind):
     assert classify(text) == kind
@@ -40,12 +57,12 @@ def test_requires_login(client):
 @pytest.mark.django_db
 def test_dump_creates_sorted_items(client, user):
     client.force_login(user)
-    client.post(reverse("brain_dump"), {"dump": "pilates at 8\nI want to read 20 books this year\nmovie night idea"})
+    client.post(reverse("brain_dump"), {"dump": "pilates la 8\nvreau să citesc 20 de cărți anul ăsta\no seară de film"})
     kinds = dict(BrainDumpItem.objects.filter(user=user).values_list("text", "kind"))
     assert kinds == {
-        "pilates at 8": "task",
-        "I want to read 20 books this year": "wish",
-        "movie night idea": "note",
+        "pilates la 8": "task",
+        "vreau să citesc 20 de cărți anul ăsta": "wish",
+        "o seară de film": "note",
     }
 
 
@@ -111,5 +128,15 @@ def test_page_shows_only_first_items_until_show_all(client, user):
     BrainDumpItem.objects.bulk_create([BrainDumpItem(user=user, text=f"task {n}", kind="task") for n in range(60)])
     page = client.get(reverse("brain_dump")).content.decode()
     assert page.count('class="dump-item') == 25
-    assert "Show all 60" in page
+    assert "Arată toate cele 60" in page
     assert client.get(reverse("brain_dump") + "?all=task").content.decode().count('class="dump-item') == 60
+
+
+@pytest.mark.django_db
+def test_page_is_in_romanian_with_the_three_lists(client, user):
+    client.force_login(user)
+    BrainDumpItem.objects.create(user=user, text="x", kind="task")
+    page = client.get(reverse("brain_dump")).content.decode()
+    for label in ("Golește-ți", "Sortează-mi gândurile", "De făcut", "Dorințe și obiective", "Note și idei"):
+        assert label in page
+    assert client.post(reverse("brain_dump"), {"dump": ""}, follow=True).content.decode().count("Scrie ceva mai întâi") == 1

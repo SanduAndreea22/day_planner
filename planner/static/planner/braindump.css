@@ -1,0 +1,25 @@
+.dump-page { max-width: 1040px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.dump-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.dump-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 0.6rem; }
+.dump-intro { color: var(--text-muted); max-width: 40rem; margin: 0 0 1.6rem; }
+.dump-form { background: #fff; border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 2rem; }
+.dump-form label { display: block; font-weight: 600; margin-bottom: 0.6rem; }
+.dump-form textarea { width: 100%; box-sizing: border-box; min-height: 9rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 18px; padding: 1.1rem; font: inherit; font-size: 1.1rem; line-height: 1.6; color: var(--text-main); resize: vertical; }
+.dump-form-foot { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.dump-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; margin-bottom: 1.2rem; align-items: start; }
+.dump-col { background: #fff; border-radius: var(--radius-lg); padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+.dump-col h2 { font-size: 1.15rem; margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.55rem; }
+.dump-col h2 small { color: var(--text-muted); font-family: var(--font-sans); font-weight: 400; margin-left: auto; }
+.dump-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); flex: none; }
+.dump-wish .dump-dot { background: var(--rose); }
+.dump-note .dump-dot { background: var(--sage); }
+.dump-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; }
+.dump-item + .dump-item { border-top: 1px solid var(--border); }
+.dump-item .text { flex: 1; overflow-wrap: anywhere; }
+.dump-item.done .text { text-decoration: line-through; color: var(--text-muted); }
+.dump-check { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--sage); background: #fff; color: #fff; font: inherit; line-height: 1; cursor: pointer; padding: 0; flex: none; }
+.dump-item.done .dump-check { background: var(--primary); border-color: var(--primary); }
+.dump-move select { max-width: 8.5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); color: var(--text-muted); font: inherit; font-size: 0.8rem; padding: 0.3rem 0.5rem; }
+.dump-empty { color: var(--text-muted); margin: 0.3rem 0; }
+.dump-page .btn-text { background: none; border: 0; min-height: 36px; padding: 0 0.4rem; font: inherit; color: var(--text-muted); cursor: pointer; }
+.dump-page .btn-text.danger { color: var(--danger); }

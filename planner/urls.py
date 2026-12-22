@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    journal_view,
     home_view,
     demo_view,
     today_view,
@@ -73,6 +74,8 @@ urlpatterns = [
     path('brain-dump/', brain_dump_view, name='brain_dump'),
     path('brain-dump/clear-done/', brain_dump_clear_done, name='brain_dump_clear_done'),
     path('brain-dump/<int:item_id>/', brain_dump_item_action, name='brain_dump_item'),
+    path('jurnal/', journal_view, name='journal'),
+    path('jurnal/<int:year>/<int:month>/<int:day>/', journal_view, name='journal_day'),
     path('subscription/', subscription_view, name='subscription'),
     path('subscription/checkout/', checkout_view, name='checkout'),
     path('subscription/portal/', billing_portal_view, name='billing_portal'),

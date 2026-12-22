@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Jurnal{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/journal.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="journal-page">
+    <p class="journal-kicker">{% if is_today %}Întrebarea zilei{% else %}Întrebarea din acea zi{% endif %} · {{ day_label }}</p>
+    <h1>{{ question }}</h1>
+
+    <div class="journal-grid">
+        <form method="post" class="journal-write">
+            {% csrf_token %}
+            <fieldset class="moods">
+                <legend>Cum te simți?</legend>
+                {% for value, label in moods %}
+                <label class="mood"><input type="radio" name="mood" value="{{ value }}"{% if entry and entry.mood == value %} checked{% endif %}><span>{{ label }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <label for="journal-text" class="visually-hidden">Scrie aici</label>
+            <textarea id="journal-text" name="text" maxlength="{{ text_max }}" placeholder="Scrie liber. Nu-l citește nimeni în afară de tine.">{% if entry %}{{ entry.text }}{% endif %}</textarea>
+            <div class="journal-foot">
+                <span>Se poate edita oricând{% if not is_today %}. Te uiți la o zi din trecut{% endif %}.</span>
+                <button type="submit" class="btn btn-primary">Salvează</button>
+            </div>
+        </form>
+
+        <aside class="journal-past">
+            {% if past %}
+            <h2>Zilele trecute</h2>
+            {% for old in past %}
+            <a class="past-card" href="{% url 'journal_day' old.date.year old.date.month old.date.day %}">
+                <small>{{ old.date|date:"j F Y" }}</small>
+                <span>{{ old.question }}</span>
+            </a>
+            {% endfor %}
+            {% endif %}
+            {% if streak %}
+            <div class="journal-streak rises"><strong>{{ streak|zile }} la rând</strong> de jurnal</div>
+            {% endif %}
+            {% if not is_today %}<a class="btn-text" href="{% url 'journal' %}">Înapoi la azi</a>{% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

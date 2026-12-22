@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent, Habit, BrainDumpItem
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent, Habit, BrainDumpItem, JournalEntry
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -73,3 +73,10 @@ class BillingEventAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(JournalEntry)
+class JournalEntryAdmin(admin.ModelAdmin):
+    # Personal writing: the admin shows that an entry exists, never its text.
+    list_display = ("user", "date", "mood")
+    exclude = ("text", "question")

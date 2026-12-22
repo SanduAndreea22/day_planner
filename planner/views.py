@@ -25,11 +25,12 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem,
+    Habit, HabitLog, BrainDumpItem, JournalEntry,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
+from .journal_questions import question_for
 from .ro import date_ro, greeting, MONTHS
-from .habit_stats import today_overview, month_grid, parse_month, previous_month, next_month
+from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
 
@@ -764,6 +765,14 @@ def export_data_view(request):
         ),
     )
 
+    journal_csv = _rows_to_csv(
+        ["date", "question", "mood", "text"],
+        (
+            [e.date, e.question, e.get_mood_display(), e.text]
+            for e in JournalEntry.objects.filter(user=user).order_by("date")
+        ),
+    )
+
     brain_dump_csv = _rows_to_csv(
         ["text", "list", "done", "created_at"],
         (
@@ -779,6 +788,7 @@ def export_data_view(request):
         zf.writestr("reflections.csv", reflections_csv)
         zf.writestr("habits.csv", habits_csv)
         zf.writestr("brain_dump.csv", brain_dump_csv)
+        zf.writestr("journal.csv", journal_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -946,20 +956,20 @@ def brain_dump_view(request):
     if request.method == "POST":
         lines = split_dump(request.POST.get("dump", ""))
         if not lines:
-            messages.error(request, "Write something first, anything at all.")
+            messages.error(request, "Scrie ceva mai întâi, orice îți trece prin cap.")
             return redirect("brain_dump")
         with transaction.atomic():
             # Lock the user's row so two simultaneous dumps can't both pass the limit.
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             room = MAX_ITEMS_PER_USER - BrainDumpItem.objects.filter(user=request.user).count()
             if room <= 0:
-                messages.error(request, "Your brain dump is full. Clear a few finished items first.")
+                messages.error(request, "Brain dump-ul tău e plin. Șterge mai întâi câteva lucruri terminate.")
                 return redirect("brain_dump")
             BrainDumpItem.objects.bulk_create([
                 BrainDumpItem(user=request.user, text=text, kind=classify(text))
                 for text in lines[:room]
             ])
-        messages.success(request, "Sorted. Move anything that landed in the wrong place.")
+        messages.success(request, "Gata, le-am sortat. Mută ce a ajuns în locul greșit.")
         return redirect("brain_dump")
 
     items = list(BrainDumpItem.objects.filter(user=request.user))
@@ -1019,6 +1029,57 @@ def subscription_view(request):
         "confirming": confirming,
         "refresh_again": confirming and attempt < MAX_CONFIRM_REFRESHES,
         "next_attempt": attempt + 1,
+    })
+
+
+# ---------------------------------------------------------------- Journal
+
+JOURNAL_TEXT_MAX = 10000
+JOURNAL_PAST_SHOWN = 8
+
+
+@login_required
+def journal_view(request, year=None, month=None, day=None):
+    """Today's page (or an earlier day) with the question of the day, a mood
+    and room to write. Future days do not exist yet."""
+    today = date.today()
+    try:
+        current = date(year, month, day) if year else today
+    except ValueError:
+        raise Http404
+    if current > today or current < today - timedelta(days=366 * 3):
+        raise Http404
+
+    entry = JournalEntry.objects.filter(user=request.user, date=current).first()
+    if request.method == "POST":
+        text = request.POST.get("text", "").strip()[:JOURNAL_TEXT_MAX]
+        mood = request.POST.get("mood", "")
+        if mood not in dict(JournalEntry.MOOD_CHOICES):
+            mood = ""
+        if not text and not mood:
+            if entry:
+                entry.delete()
+            return redirect(request.path)
+        JournalEntry.objects.update_or_create(
+            user=request.user, date=current,
+            defaults={"text": text, "mood": mood, "question": entry.question if entry and entry.question else question_for(current)},
+        )
+        messages.success(request, "Salvat.")
+        return redirect(request.path)
+
+    written = set(JournalEntry.objects.filter(user=request.user, date__gte=today - timedelta(days=400)).values_list("date", flat=True))
+    streak, best = streak_numbers({d: 1 for d in written}, 1, today)
+    past = list(JournalEntry.objects.filter(user=request.user, date__lt=current).exclude(text="")[:JOURNAL_PAST_SHOWN])
+    return render(request, "planner/journal.html", {
+        "entry": entry,
+        "day": current,
+        "is_today": current == today,
+        "day_label": date_ro(current),
+        "question": entry.question if entry and entry.question else question_for(current),
+        "moods": JournalEntry.MOOD_CHOICES,
+        "past": past,
+        "streak": streak,
+        "text_max": JOURNAL_TEXT_MAX,
     })
 
 
