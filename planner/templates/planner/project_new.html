@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Proiect nou{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/projects.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="projects-page narrow">
+    <p class="projects-kicker"><a href="{% url 'projects' %}">‹ Toate proiectele</a></p>
+    <h1>Un proiect <em>nou</em></h1>
+    <p class="projects-lead">Începe cu ceva ce îți tot dai în cap: o schimbare, o lansare, o mutare. Îl poți schimba oricând.</p>
+    <form method="post" class="project-form flat">
+        {% csrf_token %}
+        {% include "planner/partials/project_fields.html" with project=None %}
+        <button type="submit" class="btn btn-primary">Creează proiectul</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    projects_view, project_new_view, project_edit_view, project_detail_view, project_step_add, project_step_action, project_progress,
     routines_view, routine_action, routine_step_action,
     sleep_save,
     week_view, week_priority_add, week_priority_action, week_block_add, week_block_action, plan_dump_item,
@@ -85,6 +86,13 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('proiecte/', projects_view, name='projects'),
+    path('proiecte/nou/', project_new_view, name='project_new'),
+    path('proiecte/<int:project_id>/', project_detail_view, name='project'),
+    path('proiecte/<int:project_id>/editeaza/', project_edit_view, name='project_edit'),
+    path('proiecte/<int:project_id>/pasi/', project_step_add, name='project_step_add'),
+    path('proiecte/pas/<int:step_id>/', project_step_action, name='project_step'),
+    path('proiecte/<int:project_id>/progres/', project_progress, name='project_progress'),
     path('rutine/', routines_view, name='routines'),
     path('rutine/<int:routine_id>/', routine_action, name='routine'),
     path('rutine/pas/<int:step_id>/', routine_step_action, name='routine_step'),

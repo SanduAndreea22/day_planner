@@ -527,3 +527,74 @@ class RoutineStepLog(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["step", "date"], name="one_log_per_step_per_day"),
         ]
+
+
+class Project(models.Model):
+    """Something bigger than a to-do: a name, where it stands, and how far along it is."""
+    STATUS_CHOICES = [
+        ("planning", "Planificare"),
+        ("in_progress", "În lucru"),
+        ("paused", "În pauză"),
+        ("done", "Terminat"),
+    ]
+    CATEGORY_CHOICES = [
+        ("life", "Viață"),
+        ("money", "Bani"),
+        ("growth", "Creștere"),
+        ("career", "Carieră"),
+        ("home", "Casă"),
+        ("relations", "Relații"),
+        ("health", "Sănătate"),
+    ]
+    # Cover colours come from the Zori palette only.
+    COLOR_CHOICES = [
+        ("rose", "Roz"),
+        ("sage", "Salvie"),
+        ("terracotta", "Terracotta"),
+        ("sand", "Nisip"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="projects")
+    name = models.CharField(max_length=60)
+    description = models.CharField(max_length=160, blank=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="planning")
+    category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, default="life")
+    color = models.CharField(max_length=10, choices=COLOR_CHOICES, default="rose")
+    progress = models.PositiveSmallIntegerField(default=0)
+    deadline = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True, max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["status", "-created_at", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(progress__lte=100), name="project_progress_at_most_100"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def apply_progress(self, value):
+        """Set progress and keep the status honest: 100% means done, and a
+        finished project that drops below 100% is back in progress."""
+        self.progress = max(0, min(100, value))
+        if self.progress == 100:
+            self.status = "done"
+        elif self.status == "done":
+            self.status = "in_progress"
+        elif self.status == "planning" and self.progress > 0:
+            self.status = "in_progress"
+
+
+class ProjectStep(models.Model):
+    """A piece of a project. Once a project has steps, its progress is worked
+    out from how many are done."""
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="steps")
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return self.text

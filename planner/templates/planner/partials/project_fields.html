@@ -1,0 +1,28 @@
+<div class="field wide">
+    <label for="pf-name">Cum se numește</label>
+    <input id="pf-name" name="name" maxlength="60" required autocomplete="off" placeholder="ex. Mă mut în casa nouă" value="{{ project.name|default:'' }}">
+</div>
+<div class="field wide">
+    <label for="pf-desc">Pe scurt, despre ce e</label>
+    <input id="pf-desc" name="description" maxlength="160" autocomplete="off" placeholder="o propoziție" value="{{ project.description|default:'' }}">
+</div>
+<div class="field">
+    <label for="pf-status">Starea</label>
+    <select id="pf-status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if project.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</div>
+<div class="field">
+    <label for="pf-cat">Categoria</label>
+    <select id="pf-cat" name="category">{% for value, label in categories %}<option value="{{ value }}"{% if project.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</div>
+<div class="field">
+    <label for="pf-deadline">Termen (opțional)</label>
+    <input id="pf-deadline" type="date" name="deadline" value="{{ project.deadline|date:'Y-m-d' }}">
+</div>
+<fieldset class="field colors">
+    <legend>Culoarea copertei</legend>
+    <div class="swatches">
+    {% for value, label in colors %}
+    <label class="swatch"><input type="radio" name="color" value="{{ value }}"{% if project.color == value or not project and forloop.first %} checked{% endif %}><span class="cover-{{ value }}" title="{{ label }}"><i class="visually-hidden">{{ label }}</i></span></label>
+    {% endfor %}
+    </div>
+</fieldset>

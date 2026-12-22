@@ -15,7 +15,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.http import Http404, HttpResponse, JsonResponse
 from django.urls import reverse
@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -794,6 +794,14 @@ def export_data_view(request):
         ),
     )
 
+    projects_csv = _rows_to_csv(
+        ["name", "description", "status", "category", "progress_percent", "deadline", "notes"],
+        (
+            [p.name, p.description, p.get_status_display(), p.get_category_display(), p.progress, p.deadline or "", p.notes]
+            for p in Project.objects.filter(user=user).order_by("created_at", "id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -821,6 +829,7 @@ def export_data_view(request):
         zf.writestr("week_priorities.csv", priorities_csv)
         zf.writestr("sleep.csv", sleep_csv)
         zf.writestr("routines.csv", routines_csv)
+        zf.writestr("projects.csv", projects_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -1286,6 +1295,189 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Projects
+
+MAX_PROJECTS = 50
+MAX_PROJECT_STEPS = 30
+PROJECT_STEP = 10
+
+
+def _sync_project_progress(project):
+    """With steps, progress is the share that is done (the status follows)."""
+    steps = list(project.steps.values_list("done", flat=True))
+    if steps:
+        project.apply_progress(round(100 * sum(steps) / len(steps)))
+        project.save(update_fields=["progress", "status"])
+
+
+def _project_fields(post):
+    """Cleaned values from the create/edit form, or (None, error message)."""
+    name = " ".join(post.get("name", "").split())[:60]
+    if not name:
+        return None, "Dă proiectului un nume."
+    status = post.get("status", "planning")
+    category = post.get("category", "life")
+    color = post.get("color", "rose")
+    if status not in dict(Project.STATUS_CHOICES) or category not in dict(Project.CATEGORY_CHOICES) or color not in dict(Project.COLOR_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    raw_deadline = post.get("deadline", "").strip()
+    deadline = None
+    if raw_deadline:
+        deadline = _date_or_none(raw_deadline)
+        if deadline is None or not date(2000, 1, 1) <= deadline <= date(2100, 1, 1):
+            return None, "Termenul nu e o dată validă."
+    return {
+        "name": name,
+        "description": " ".join(post.get("description", "").split())[:160],
+        "status": status, "category": category, "color": color, "deadline": deadline,
+    }, None
+
+
+@login_required
+def project_new_view(request):
+    if request.method == "POST":
+        fields, error = _project_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("project_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Project.objects.filter(user=request.user).count() >= MAX_PROJECTS:
+                messages.error(request, f"Sunt destule proiecte: cel mult {MAX_PROJECTS}. Șterge unul terminat.")
+                return redirect("projects")
+            project = Project(user=request.user, **fields)
+            if project.status == "done":
+                project.progress = 100
+            project.save()
+        messages.success(request, "Proiectul a fost creat.")
+        return redirect("projects")
+    return render(request, "planner/project_new.html", {
+        "statuses": Project.STATUS_CHOICES,
+        "categories": Project.CATEGORY_CHOICES,
+        "colors": Project.COLOR_CHOICES,
+    })
+
+
+@login_required
+def projects_view(request):
+    shown = request.GET.get("stare", "")
+    rank = {"in_progress": 0, "planning": 1, "paused": 2, "done": 3}
+    annotated = Project.objects.filter(user=request.user).annotate(
+        steps_total=Count("steps"), steps_done=Count("steps", filter=Q(steps__done=True)))
+    projects = sorted(annotated, key=lambda p: (rank[p.status], -p.created_at.timestamp()))
+    counts = {value: sum(1 for p in projects if p.status == value) for value, _ in Project.STATUS_CHOICES}
+    if shown in dict(Project.STATUS_CHOICES):
+        projects = [p for p in projects if p.status == shown]
+    else:
+        shown = ""
+    return render(request, "planner/projects.html", {
+        "projects": projects,
+        "shown": shown,
+        "statuses": Project.STATUS_CHOICES,
+        "counts": counts,
+        "total": sum(counts.values()),
+        "categories": Project.CATEGORY_CHOICES,
+        "colors": Project.COLOR_CHOICES,
+        "today": date.today(),
+        "step": PROJECT_STEP,
+    })
+
+
+@login_required
+def project_edit_view(request, project_id):
+    project = get_object_or_404(Project, id=project_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            project.delete()
+            messages.success(request, "Proiectul a fost șters.")
+            return redirect("projects")
+        fields, error = _project_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("project_edit", project_id=project.id)
+        for key, value in fields.items():
+            setattr(project, key, value)
+        if project.status == "done":
+            project.progress = 100
+        elif project.status == "planning" and project.progress == 100:
+            project.progress = 0
+        elif project.progress == 100:
+            project.progress = 90
+        project.save()
+        if project.status != "done":
+            _sync_project_progress(project)
+        return redirect("projects")
+    return render(request, "planner/project_edit.html", {
+        "project": project,
+        "statuses": Project.STATUS_CHOICES,
+        "categories": Project.CATEGORY_CHOICES,
+        "colors": Project.COLOR_CHOICES,
+    })
+
+
+@login_required
+def project_detail_view(request, project_id):
+    project = get_object_or_404(Project, id=project_id, user=request.user)
+    if request.method == "POST":
+        project.notes = request.POST.get("notes", "").strip()[:5000]
+        project.save(update_fields=["notes"])
+        messages.success(request, "Notițele au fost salvate.")
+        return redirect("project", project_id=project.id)
+    steps = list(project.steps.all())
+    return render(request, "planner/project_detail.html", {
+        "project": project,
+        "steps": steps,
+        "steps_done": sum(1 for step in steps if step.done),
+        "today": date.today(),
+        "max_steps": MAX_PROJECT_STEPS,
+    })
+
+
+@login_required
+@require_POST
+def project_step_add(request, project_id):
+    project = get_object_or_404(Project, id=project_id, user=request.user)
+    text = " ".join(request.POST.get("text", "").split())[:100]
+    if not text:
+        messages.error(request, "Scrie pasul.")
+    else:
+        with transaction.atomic():
+            Project.objects.select_for_update().get(pk=project.pk)
+            count = project.steps.count()
+            if count >= MAX_PROJECT_STEPS:
+                messages.error(request, f"Cel mult {MAX_PROJECT_STEPS} pași într-un proiect. Poate merită împărțit în două proiecte.")
+            else:
+                ProjectStep.objects.create(project=project, text=text, position=count)
+        _sync_project_progress(project)
+    return redirect("project", project_id=project.id)
+
+
+@login_required
+@require_POST
+def project_step_action(request, step_id):
+    step = get_object_or_404(ProjectStep, id=step_id, project__user=request.user)
+    project = step.project
+    action = request.POST.get("action")
+    if action == "toggle":
+        step.done = not step.done
+        step.save(update_fields=["done"])
+    elif action == "delete":
+        step.delete()
+    _sync_project_progress(project)
+    return redirect("project", project_id=project.id)
+
+
+@login_required
+@require_POST
+def project_progress(request, project_id):
+    project = get_object_or_404(Project, id=project_id, user=request.user)
+    direction = -1 if request.POST.get("direction") == "down" else 1
+    project.apply_progress(project.progress + direction * PROJECT_STEP)
+    project.save(update_fields=["progress", "status"])
+    back = request.POST.get("stare", "")
+    return redirect(f"{reverse('projects')}?stare={back}" if back in dict(Project.STATUS_CHOICES) else "projects")
 
 
 # ---------------------------------------------------------------- Routines

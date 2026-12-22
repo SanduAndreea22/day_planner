@@ -20,7 +20,7 @@
             <div class="sleep-field">
                 <label for="sleep-date">Noaptea de</label>
                 <select id="sleep-date" name="date">
-                    {% for d in sleep.form_days %}<option value="{{ d|date:'Y-m-d' }}"{% if forloop.first %} selected{% endif %}>{% if forloop.first %}azi dimineață{% elif forloop.counter == 2 %}ieri{% else %}{{ d|date:"l, j F" }}{% endif %}</option>{% endfor %}
+                    {% for d in sleep.form_days %}<option value="{{ d|date:'Y-m-d' }}"{% if forloop.first %} selected{% endif %}>{% if forloop.first %}azi dimineață{% elif forloop.counter == 2 %}ieri{% else %}{{ d|data_ro:"zi" }}{% endif %}</option>{% endfor %}
                 </select>
             </div>
             <div class="sleep-field">
@@ -44,7 +44,7 @@
 
         <div class="sleep-chart" role="img" aria-label="Orele de somn din ultimele 14 zile">
             {% for bar in sleep.bars %}
-            <div class="bar-col{% if bar.is_today %} today{% endif %}" title="{{ bar.date|date:'j F' }}{% if bar.hours is not None %}: {{ bar.hours|floatformat:'-1' }} ore{% endif %}">
+            <div class="bar-col{% if bar.is_today %} today{% endif %}" title="{{ bar.date|data_ro:'scurt' }}{% if bar.hours is not None %}: {{ bar.hours|floatformat:'-1' }} ore{% endif %}">
                 <div class="bar-track"><div class="bar" style="height: {{ bar.height }}%"></div></div>
                 <span>{{ bar.date|date:"j" }}</span>
             </div>

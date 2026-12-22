@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{{ project.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/projects.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="projects-page detail">
+    <p class="projects-kicker"><a href="{% url 'projects' %}">‹ Toate proiectele</a></p>
+    <div class="detail-head">
+        <div class="cover cover-{{ project.color }} cover-small" aria-hidden="true"><span>{{ project.name|slice:":1" }}</span></div>
+        <div>
+            <h1>{{ project.name }}</h1>
+            {% if project.description %}<p class="project-desc">{{ project.description }}</p>{% endif %}
+            <p class="chips"><span class="chip status-{{ project.status }}">{{ project.get_status_display }}</span><span class="chip">{{ project.get_category_display }}</span></p>
+            {% if project.deadline %}<p class="project-deadline{% if project.deadline < today and project.status != 'done' %} passed{% endif %}">Termen: {{ project.deadline|data_ro }}{% if project.deadline < today and project.status != 'done' %} · a trecut{% endif %}</p>{% endif %}
+            <a href="{% url 'project_edit' project.id %}" class="edit-link">Editează detaliile</a>
+        </div>
+    </div>
+
+    <div class="progress big" role="progressbar" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres"><div style="width: {{ project.progress }}%"></div></div>
+    <p class="detail-progress"><strong>{{ project.progress }}%</strong>{% if steps %} · {{ steps_done }} din {{ steps|length }} pași{% endif %}</p>
+
+    <section class="detail-card" aria-labelledby="steps-title">
+        <h2 id="steps-title">Pașii</h2>
+        {% for step in steps %}
+        <div class="step{% if step.done %} done{% endif %}">
+            <form method="post" action="{% url 'project_step' step.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                <button type="submit" class="check" aria-pressed="{% if step.done %}true{% else %}false{% endif %}" aria-label="{% if step.done %}Marchează ca nefăcut{% else %}Marchează ca făcut{% endif %}: {{ step.text }}">{% if step.done %}✓{% endif %}</button></form>
+            <span class="step-text">{{ step.text }}</span>
+            <form method="post" action="{% url 'project_step' step.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                <button type="submit" class="tool danger" aria-label="Șterge: {{ step.text }}">✕</button></form>
+        </div>
+        {% empty %}
+        <p class="projects-empty">Împarte proiectul în pași mici. Progresul se calculează singur din ce bifezi.</p>
+        {% endfor %}
+        <form method="post" action="{% url 'project_step_add' project.id %}" class="step-add">
+            {% csrf_token %}
+            <label class="visually-hidden" for="new-step">Pas nou</label>
+            <input id="new-step" name="text" maxlength="100" placeholder="ex. Cer oferte de la firmele de mutări" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary">Adaugă</button>
+        </form>
+    </section>
+
+    <section class="detail-card" aria-labelledby="notes-title">
+        <h2 id="notes-title">Notițe</h2>
+        <form method="post">
+            {% csrf_token %}
+            <label class="visually-hidden" for="notes">Notițe</label>
+            <textarea id="notes" name="notes" maxlength="5000" placeholder="Idei, linkuri, numere de telefon, ce vrei să-ți amintești…">{{ project.notes }}</textarea>
+            <button type="submit" class="btn btn-primary">Salvează notițele</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

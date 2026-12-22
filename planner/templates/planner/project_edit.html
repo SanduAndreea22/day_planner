@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editează proiectul{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/projects.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="projects-page narrow">
+    <p class="projects-kicker"><a href="{% url 'projects' %}">‹ Toate proiectele</a></p>
+    <h1>Editează <em>proiectul</em></h1>
+    <form method="post" class="project-form flat">
+        {% csrf_token %}
+        {% include "planner/partials/project_fields.html" %}
+        <button type="submit" class="btn btn-primary">Salvează</button>
+    </form>
+    <form method="post" class="project-delete">
+        {% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge proiectul</button>
+    </form>
+</div>
+{% endblock %}

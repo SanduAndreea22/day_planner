@@ -44,3 +44,18 @@ def zile(n):
     if n == 0 or 1 <= n % 100 <= 19:
         return f"{n} zile"
     return f"{n} de zile"
+
+
+@register.filter
+def data_ro(value, style=""):
+    """15 martie 2027 | ("scurt") 15 martie | ("zi") luni, 15 martie.
+    Django's own Romanian month names start with a capital letter, which looks
+    odd in the middle of a sentence."""
+    from planner.ro import MONTHS, WEEKDAYS
+    try:
+        text = f"{value.day} {MONTHS[value.month - 1]}"
+        if style == "zi":
+            return f"{WEEKDAYS[value.weekday()]}, {text}"
+        return text if style == "scurt" else f"{text} {value.year}"
+    except AttributeError:
+        return ""

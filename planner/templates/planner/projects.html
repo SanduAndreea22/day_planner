@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Proiecte{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/projects.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="projects-page">
+    <p class="projects-kicker">Lucrurile mari, pe bucăți</p>
+    <h1>Proiectele <em>tale</em></h1>
+
+    <p class="project-new"><a href="{% url 'project_new' %}" class="btn btn-primary">Proiect nou</a></p>
+
+    {% if total %}
+    <nav class="project-filters" aria-label="Filtrează după stare">
+        <a href="{% url 'projects' %}"{% if not shown %} aria-current="true"{% endif %}>Toate <small>{{ total }}</small></a>
+        {% for value, label in statuses %}<a href="?stare={{ value }}"{% if shown == value %} aria-current="true"{% endif %}>{{ label }} <small>{% for k, n in counts.items %}{% if k == value %}{{ n }}{% endif %}{% endfor %}</small></a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <div class="project-grid">
+        {% for p in projects %}
+        <article class="project-card" aria-labelledby="p-{{ p.id }}">
+            <a href="{% url 'project' p.id %}" class="cover cover-{{ p.color }}" aria-hidden="true" tabindex="-1"><span>{{ p.name|slice:":1" }}</span></a>
+            <div class="project-body">
+                <h2 id="p-{{ p.id }}"><a href="{% url 'project' p.id %}">{{ p.name }}</a></h2>
+                {% if p.description %}<p class="project-desc">{{ p.description }}</p>{% endif %}
+                <p class="chips"><span class="chip status-{{ p.status }}">{{ p.get_status_display }}</span><span class="chip">{{ p.get_category_display }}</span></p>
+                {% if p.deadline %}<p class="project-deadline{% if p.deadline < today and p.status != 'done' %} passed{% endif %}">Termen: {{ p.deadline|data_ro }}{% if p.deadline < today and p.status != 'done' %} · a trecut{% endif %}</p>{% endif %}
+                <div class="progress" role="progressbar" aria-valuenow="{{ p.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres {{ p.name }}"><div style="width: {{ p.progress }}%"></div></div>
+                <div class="project-foot">
+                    <strong>{{ p.progress }}%{% if p.steps_total %} <small>· {{ p.steps_done }} din {{ p.steps_total }} pași</small>{% endif %}</strong>
+                    <span class="project-actions">
+                        {% if not p.steps_total %}
+                        <form method="post" action="{% url 'project_progress' p.id %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><input type="hidden" name="stare" value="{{ shown }}"><button type="submit" class="step-btn"{% if not p.progress %} disabled{% endif %} aria-label="Mai puțin progres: {{ p.name }}">−{{ step }}%</button></form>
+                        <form method="post" action="{% url 'project_progress' p.id %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><input type="hidden" name="stare" value="{{ shown }}"><button type="submit" class="step-btn plus"{% if p.progress >= 100 %} disabled{% endif %} aria-label="Mai mult progres: {{ p.name }}">+{{ step }}%</button></form>
+                        {% endif %}
+                        <a href="{% url 'project' p.id %}" class="edit-link">Deschide</a>
+                    </span>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        {% if total %}<p class="projects-empty">Niciun proiect în starea asta.</p>{% else %}<p class="projects-empty">Începe cu ceva ce îți tot dai în cap: o schimbare, o lansare, o mutare. Îl împarți pe bucăți mai târziu.</p>{% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

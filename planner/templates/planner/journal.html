@@ -32,7 +32,7 @@
             <h2>Zilele trecute</h2>
             {% for old in past %}
             <a class="past-card" href="{% url 'journal_day' old.date.year old.date.month old.date.day %}">
-                <small>{{ old.date|date:"j F Y" }}</small>
+                <small>{{ old.date|data_ro }}</small>
                 <span>{{ old.question }}</span>
             </a>
             {% endfor %}
