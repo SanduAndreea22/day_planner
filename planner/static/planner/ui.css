@@ -96,10 +96,10 @@ body.dark .btn-danger { color: #1f2421; }
 .tabbar { display: none; }
 @media (max-width: 960px) {
     body.has-tabbar { padding-bottom: 68px; }
-    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
         background: color-mix(in srgb, var(--bg-main) 94%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
         border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
-    .tabbar a { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 0.2rem; font-size: 0.8125rem; font-weight: 500; text-align: center; color: var(--text-muted); text-decoration: none; position: relative; }
+    .tabbar a { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 0.1rem; font-size: 0.7rem; font-weight: 500; text-align: center; color: var(--text-muted); text-decoration: none; position: relative; }
     .tabbar a[aria-current="page"] { color: var(--heading); }
     .tabbar a[aria-current="page"]::before { content: ''; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--secondary); }
 }

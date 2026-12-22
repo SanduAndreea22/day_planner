@@ -1,0 +1,44 @@
+.week-page { max-width: 1300px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.week-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.week-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; }
+.week-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.week-nav a { color: var(--text-main); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
+.week-nav strong { font-family: var(--font-serif); font-size: 1.25rem; }
+.week-back { margin: 0 0 1rem; }
+.week-priorities { background: #fff; border-radius: var(--radius-lg); padding: 1.3rem 1.5rem; box-shadow: var(--shadow); margin: 1rem 0 1.4rem; }
+.week-priorities h2 { font-size: 1.3rem; margin: 0 0 0.7rem; }
+.week-hint, .day-empty { color: var(--text-muted); margin: 0.2rem 0 0.8rem; }
+.prio, .block { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; }
+.prio + .prio { border-top: 1px solid var(--border); }
+.prio.done span, .block.done .block-text { text-decoration: line-through; color: var(--text-muted); }
+.prio span { flex: 1; }
+.check { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--sage); background: #fff; color: #fff; font: inherit; line-height: 1; cursor: pointer; padding: 0; flex: none; }
+.check.small { width: 24px; height: 24px; font-size: 0.8rem; }
+.prio.done .check, .block.done .check { background: var(--primary); border-color: var(--primary); }
+.x { background: none; border: 0; color: var(--text-muted); cursor: pointer; min-width: 36px; min-height: 36px; font: inherit; }
+.x:hover { color: var(--danger); }
+.prio-add { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
+.prio-add input { flex: 1 1 220px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); }
+
+.week-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+@media (min-width: 720px) { .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1900px) { .week-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.day-col { background: #fff; border-radius: 20px; padding: 1rem 1.1rem; box-shadow: var(--shadow); min-width: 0; }
+.day-col.past { opacity: 0.85; }
+.day-col.today { outline: 2px solid var(--primary); }
+.day-col h3 { margin: 0 0 0.3rem; font-size: 1.15rem; display: flex; align-items: baseline; gap: 0.4rem; }
+.weekday { text-transform: capitalize; }
+.daynum { color: var(--primary); font-style: italic; }
+.day-habits { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.4rem; }
+.block-text { flex: 1; overflow-wrap: anywhere; font-size: 0.95rem; }
+.block time { color: var(--text-muted); font-size: 0.85rem; margin-right: 0.25rem; }
+.block.planned .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; margin: 0 8px; }
+.day-add { margin-top: 0.4rem; }
+.day-add summary { cursor: pointer; color: var(--text-muted); min-height: 36px; display: flex; align-items: center; }
+.add-block { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.add-block label { font-size: 0.85rem; font-weight: 500; }
+.add-block input, .add-block select { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-main); padding: 0.5rem 0.7rem; font: inherit; color: var(--text-main); }
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.plan-from-dump { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--border); }
+@media (max-width: 640px) { .week-page { padding: 1.4rem 1rem 1rem; } }

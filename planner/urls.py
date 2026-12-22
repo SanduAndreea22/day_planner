@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    week_view, week_priority_add, week_priority_action, week_block_add, week_block_action, plan_dump_item,
     journal_view,
     home_view,
     demo_view,
@@ -74,6 +75,13 @@ urlpatterns = [
     path('brain-dump/', brain_dump_view, name='brain_dump'),
     path('brain-dump/clear-done/', brain_dump_clear_done, name='brain_dump_clear_done'),
     path('brain-dump/<int:item_id>/', brain_dump_item_action, name='brain_dump_item'),
+    path('saptamana/', week_view, name='week'),
+    path('saptamana/<int:year>/<int:month>/<int:day>/', week_view, name='week_of'),
+    path('saptamana/prioritati/', week_priority_add, name='week_priority_add'),
+    path('saptamana/prioritati/<int:priority_id>/', week_priority_action, name='week_priority'),
+    path('saptamana/program/', week_block_add, name='week_block_add'),
+    path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
+    path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
     path('jurnal/', journal_view, name='journal'),
     path('jurnal/<int:year>/<int:month>/<int:day>/', journal_view, name='journal_day'),
     path('subscription/', subscription_view, name='subscription'),

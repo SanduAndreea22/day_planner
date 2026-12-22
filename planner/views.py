@@ -4,7 +4,7 @@ import logging
 import time
 import zipfile
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, timedelta, time as time_of_day
 from calendar import monthrange
 from secrets import choice
 from types import SimpleNamespace
@@ -25,11 +25,12 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
-from .ro import date_ro, greeting, MONTHS
+from .week import monday_of, clamp_week, habits_done_per_day
+from .ro import date_ro, WEEKDAYS, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
@@ -294,6 +295,7 @@ def _azi_context(user, today):
         "habits_total": len(rows),
         "day_complete": bool(rows) and done_count == len(rows),
         "blocks": blocks,
+        "planned_today": list(BrainDumpItem.objects.filter(user=user, planned_date=today)),
     }
 
 
@@ -773,10 +775,18 @@ def export_data_view(request):
         ),
     )
 
-    brain_dump_csv = _rows_to_csv(
-        ["text", "list", "done", "created_at"],
+    priorities_csv = _rows_to_csv(
+        ["week_starting", "priority", "done"],
         (
-            [i.text, i.get_kind_display(), i.done, i.created_at]
+            [p.week_start, p.text, p.done]
+            for p in WeekPriority.objects.filter(user=user).order_by("week_start", "id")
+        ),
+    )
+
+    brain_dump_csv = _rows_to_csv(
+        ["text", "list", "done", "planned_for", "created_at"],
+        (
+            [i.text, i.get_kind_display(), i.done, i.planned_date or "", i.created_at]
             for i in BrainDumpItem.objects.filter(user=user).order_by("created_at", "id")
         ),
     )
@@ -789,6 +799,7 @@ def export_data_view(request):
         zf.writestr("habits.csv", habits_csv)
         zf.writestr("brain_dump.csv", brain_dump_csv)
         zf.writestr("journal.csv", journal_csv)
+        zf.writestr("week_priorities.csv", priorities_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -1030,6 +1041,192 @@ def subscription_view(request):
         "refresh_again": confirming and attempt < MAX_CONFIRM_REFRESHES,
         "next_attempt": attempt + 1,
     })
+
+
+# ---------------------------------------------------------------- Week
+
+MAX_WEEK_PRIORITIES = 3
+MAX_BLOCKS_PER_DAY = 30
+PLANNABLE_SHOWN = 40
+
+
+def _date_or_none(raw):
+    try:
+        return date.fromisoformat(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _time_or_none(raw):
+    try:
+        hours, minutes = (int(part) for part in raw.split(":"))
+        return time_of_day(hours, minutes)
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def _week_url(day):
+    monday = monday_of(day)
+    return reverse("week_of", args=[monday.year, monday.month, monday.day])
+
+
+@login_required
+def week_view(request, year=None, month=None, day=None):
+    today = date.today()
+    try:
+        anchor = date(year, month, day) if year else today
+    except ValueError:
+        raise Http404
+    start = clamp_week(anchor, today)
+    if start is None:
+        raise Http404
+    days = [start + timedelta(days=n) for n in range(7)]
+
+    blocks = {}
+    for block in TimeBlock.objects.filter(day__user=request.user, day__date__range=(days[0], days[-1])).select_related("day").order_by("start_time"):
+        blocks.setdefault(block.day.date, []).append(block)
+    planned = {}
+    for item in BrainDumpItem.objects.filter(user=request.user, planned_date__range=(days[0], days[-1])):
+        planned.setdefault(item.planned_date, []).append(item)
+    habit_numbers = habits_done_per_day(request.user, days)
+
+    columns = []
+    for d in days:
+        done, total = habit_numbers.get(d, (0, 0))
+        columns.append({
+            "date": d,
+            "weekday": WEEKDAYS[d.weekday()],
+            "is_today": d == today,
+            "is_past": d < today,
+            "blocks": blocks.get(d, []),
+            "planned": planned.get(d, []),
+            "habits_done": done,
+            "habits_total": total,
+            "show_habits": total > 0 and d <= today,
+        })
+
+    plannable = list(
+        BrainDumpItem.objects.filter(user=request.user, kind=BrainDumpItem.KIND_TASK, done=False, planned_date__isnull=True)[:PLANNABLE_SHOWN]
+    )
+    priorities = list(WeekPriority.objects.filter(user=request.user, week_start=start))
+    last = days[-1]
+    return render(request, "planner/week.html", {
+        "columns": columns,
+        "priorities": priorities,
+        "can_add_priority": len(priorities) < MAX_WEEK_PRIORITIES,
+        "plannable": plannable,
+        "range_label": f"{start.day} {MONTHS[start.month - 1]} – {last.day} {MONTHS[last.month - 1]} {last.year}",
+        "week_key": start.isoformat(),
+        "is_this_week": start == monday_of(today),
+        "prev_url": _week_url(start - timedelta(days=7)) if clamp_week(start - timedelta(days=7), today) else "",
+        "next_url": _week_url(start + timedelta(days=7)) if clamp_week(start + timedelta(days=7), today) else "",
+    })
+
+
+def _back_to_week(request, fallback_day):
+    """Back to the week the user was looking at (a date inside it), else the
+    week of `fallback_day`."""
+    shown = _date_or_none(request.POST.get("week", ""))
+    return redirect(_week_url(shown or fallback_day))
+
+
+@login_required
+@require_POST
+def week_priority_add(request):
+    today = date.today()
+    start = _date_or_none(request.POST.get("week", ""))
+    start = clamp_week(start, today) if start else None
+    text = " ".join(request.POST.get("text", "").split())[:100]
+    if start is None or not text:
+        messages.error(request, "Scrie ce e important în săptămâna asta.")
+        return redirect("week")
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if WeekPriority.objects.filter(user=request.user, week_start=start).count() >= MAX_WEEK_PRIORITIES:
+            messages.error(request, f"Trei priorități sunt de ajuns pentru o săptămână.")
+        else:
+            WeekPriority.objects.create(user=request.user, week_start=start, text=text)
+    return redirect(_week_url(start))
+
+
+@login_required
+@require_POST
+def week_priority_action(request, priority_id):
+    item = get_object_or_404(WeekPriority, id=priority_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "toggle":
+        item.done = not item.done
+        item.save(update_fields=["done"])
+    elif action == "delete":
+        item.delete()
+    return redirect(_week_url(item.week_start))
+
+
+@login_required
+@require_POST
+def week_block_add(request):
+    today = date.today()
+    day_date = _date_or_none(request.POST.get("date", ""))
+    if day_date is None or clamp_week(day_date, today) is None:
+        raise Http404
+    title = " ".join(request.POST.get("title", "").split())[:100]
+    start_time = _time_or_none(request.POST.get("start_time", ""))
+    end_time = _time_or_none(request.POST.get("end_time", ""))
+    back = _back_to_week(request, day_date)
+    if not title or start_time is None or end_time is None:
+        messages.error(request, "Completează titlul, ora de început și ora de sfârșit.")
+        return back
+    if end_time <= start_time:
+        messages.error(request, "Ora de sfârșit trebuie să vină după ora de început.")
+        return back
+    with transaction.atomic():
+        day_obj, _ = Day.objects.get_or_create(user=request.user, date=day_date)
+        Day.objects.select_for_update().get(pk=day_obj.pk)
+        if day_obj.is_closed:
+            messages.error(request, "Ziua asta e închisă și nu se mai poate modifica.")
+        elif day_obj.time_blocks.count() >= MAX_BLOCKS_PER_DAY:
+            messages.error(request, "Sunt destule lucruri programate într-o singură zi.")
+        elif day_obj.time_blocks.filter(start_time__lt=end_time, end_time__gt=start_time).exists():
+            messages.error(request, "Se suprapune cu altceva din ziua aceea.")
+        else:
+            TimeBlock.objects.create(day=day_obj, title=title, start_time=start_time, end_time=end_time)
+    return back
+
+
+@login_required
+@require_POST
+def week_block_action(request, block_id):
+    block = get_object_or_404(TimeBlock, id=block_id, day__user=request.user)
+    back = _back_to_week(request, block.day.date)
+    if block.day.is_closed:
+        messages.error(request, "Ziua asta e închisă și nu se mai poate modifica.")
+        return back
+    action = request.POST.get("action")
+    if action == "toggle":
+        block.completed = not block.completed
+        block.save(update_fields=["completed"])
+    elif action == "delete":
+        block.delete()
+    return back
+
+
+@login_required
+@require_POST
+def plan_dump_item(request, item_id):
+    """Put a to-do from the brain dump on a day (or take it off again)."""
+    item = get_object_or_404(BrainDumpItem, id=item_id, user=request.user)
+    raw = request.POST.get("date", "")
+    if raw == "":
+        item.planned_date = None
+        back_day = date.today()
+    else:
+        chosen = _date_or_none(raw)
+        if chosen is None or clamp_week(chosen, date.today()) is None:
+            raise Http404
+        item.planned_date = chosen
+        back_day = chosen
+    item.save(update_fields=["planned_date"])
+    return _back_to_week(request, back_day)
 
 
 # ---------------------------------------------------------------- Journal

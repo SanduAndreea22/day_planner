@@ -394,6 +394,8 @@ class BrainDumpItem(models.Model):
     text = models.CharField(max_length=300)
     kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_NOTE)
     done = models.BooleanField(default=False)
+    # The day this was scheduled for on the week page (empty = not scheduled).
+    planned_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -428,3 +430,20 @@ class JournalEntry(models.Model):
 
     def __str__(self):
         return f"Jurnal {self.date}"
+
+
+class WeekPriority(models.Model):
+    """One of the (at most three) things that matter most in a given week.
+    `week_start` is always the Monday of that week."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="week_priorities")
+    week_start = models.DateField()
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["user", "week_start"])]
+
+    def __str__(self):
+        return self.text

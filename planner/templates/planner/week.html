@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Săptămâna{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/week.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="week-page">
+    <p class="week-kicker">Planul tău</p>
+    <h1>Săptămâna <em>asta</em></h1>
+
+    <nav class="week-nav" aria-label="Săptămâna afișată">
+        {% if prev_url %}<a href="{{ prev_url }}" rel="prev">‹ Săptămâna dinainte</a>{% else %}<span></span>{% endif %}
+        <strong>{{ range_label }}</strong>
+        {% if next_url %}<a href="{{ next_url }}" rel="next">Săptămâna următoare ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% if not is_this_week %}<p class="week-back"><a href="{% url 'week' %}">Înapoi la săptămâna curentă</a></p>{% endif %}
+
+    <section class="week-priorities" aria-labelledby="prio-title">
+        <h2 id="prio-title">Ce contează cel mai mult</h2>
+        {% for p in priorities %}
+        <div class="prio{% if p.done %} done{% endif %}">
+            <form method="post" action="{% url 'week_priority' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                <button type="submit" class="check" aria-pressed="{% if p.done %}true{% else %}false{% endif %}" aria-label="{% if p.done %}Marchează ca nefăcut{% else %}Marchează ca făcut{% endif %}: {{ p.text }}">{% if p.done %}✓{% endif %}</button></form>
+            <span>{{ p.text }}</span>
+            <form method="post" action="{% url 'week_priority' p.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                <button type="submit" class="x" aria-label="Șterge: {{ p.text }}">✕</button></form>
+        </div>
+        {% empty %}
+        <p class="week-hint">Alege până la trei lucruri care chiar contează săptămâna asta.</p>
+        {% endfor %}
+        {% if can_add_priority %}
+        <form method="post" action="{% url 'week_priority_add' %}" class="prio-add">
+            {% csrf_token %}<input type="hidden" name="week" value="{{ week_key }}">
+            <label for="prio-text" class="visually-hidden">Prioritate nouă</label>
+            <input id="prio-text" name="text" maxlength="100" placeholder="ex. Să trimit oferta către client" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary">Adaugă</button>
+        </form>
+        {% endif %}
+    </section>
+
+    <div class="week-grid">
+        {% for col in columns %}
+        <section class="day-col{% if col.is_today %} today{% endif %}{% if col.is_past %} past{% endif %}" aria-labelledby="day-{{ col.date|date:'Ymd' }}">
+            <h3 id="day-{{ col.date|date:'Ymd' }}"><span class="weekday">{{ col.weekday }}</span> <span class="daynum">{{ col.date|date:"j" }}</span></h3>
+            {% if col.show_habits %}<p class="day-habits">Obiceiuri: {{ col.habits_done }} din {{ col.habits_total }}</p>{% endif %}
+
+            {% for b in col.blocks %}
+            <div class="block{% if b.completed %} done{% endif %}">
+                <form method="post" action="{% url 'week_block' b.id %}">{% csrf_token %}<input type="hidden" name="week" value="{{ week_key }}"><input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="check small" aria-pressed="{% if b.completed %}true{% else %}false{% endif %}" aria-label="{% if b.completed %}Marchează ca nefăcut{% else %}Marchează ca făcut{% endif %}: {{ b.title }}">{% if b.completed %}✓{% endif %}</button></form>
+                <span class="block-text"><time>{{ b.start_time|time:"H:i" }}</time> {{ b.title }}</span>
+                <form method="post" action="{% url 'week_block' b.id %}">{% csrf_token %}<input type="hidden" name="week" value="{{ week_key }}"><input type="hidden" name="action" value="delete">
+                    <button type="submit" class="x" aria-label="Șterge: {{ b.title }}">✕</button></form>
+            </div>
+            {% endfor %}
+
+            {% for item in col.planned %}
+            <div class="block planned{% if item.done %} done{% endif %}">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="block-text">{{ item.text }}</span>
+                <form method="post" action="{% url 'plan_dump_item' item.id %}">{% csrf_token %}<input type="hidden" name="week" value="{{ week_key }}"><input type="hidden" name="date" value="">
+                    <button type="submit" class="x" aria-label="Scoate din zi: {{ item.text }}" title="Scoate din zi">↺</button></form>
+            </div>
+            {% endfor %}
+
+            {% if not col.blocks and not col.planned %}<p class="day-empty">Liber.</p>{% endif %}
+
+            <details class="day-add">
+                <summary>Adaugă</summary>
+                <form method="post" action="{% url 'week_block_add' %}" class="add-block">
+                    {% csrf_token %}<input type="hidden" name="date" value="{{ col.date|date:'Y-m-d' }}"><input type="hidden" name="week" value="{{ week_key }}">
+                    <label for="t-{{ col.date|date:'Ymd' }}">Ce faci</label>
+                    <input id="t-{{ col.date|date:'Ymd' }}" name="title" maxlength="100" required autocomplete="off">
+                    <div class="times">
+                        <label>De la <input type="time" name="start_time" required></label>
+                        <label>Până la <input type="time" name="end_time" required></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Programează</button>
+                </form>
+                {% if plannable %}
+                <form method="post" class="add-block plan-from-dump" data-date="{{ col.date|date:'Y-m-d' }}">
+                    <label for="p-{{ col.date|date:'Ymd' }}">Sau din brain dump</label>
+                    <select id="p-{{ col.date|date:'Ymd' }}" class="plan-select" data-date="{{ col.date|date:'Y-m-d' }}" data-week="{{ week_key }}">
+                        <option value="">Alege un „de făcut”…</option>
+                        {% for item in plannable %}<option value="{{ item.id }}">{{ item.text|truncatechars:50 }}</option>{% endfor %}
+                    </select>
+                </form>
+                {% endif %}
+            </details>
+        </section>
+        {% endfor %}
+    </div>
+</div>
+
+{% if plannable %}
+{# The brain-dump picker posts through hidden per-item forms so it also works as a normal form submit. #}
+<div hidden>
+    {% for item in plannable %}
+    <form method="post" action="{% url 'plan_dump_item' item.id %}" id="plan-{{ item.id }}">{% csrf_token %}<input type="hidden" name="week" value="{{ week_key }}"><input type="hidden" name="date" value=""></form>
+    {% endfor %}
+</div>
+<script>
+document.querySelectorAll('.plan-select').forEach(function (select) {
+    select.addEventListener('change', function () {
+        if (!select.value) return;
+        var form = document.getElementById('plan-' + select.value);
+        form.elements['date'].value = select.dataset.date;
+        form.submit();
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

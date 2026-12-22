@@ -58,10 +58,15 @@
           <span class="program-time">{{ block.start_time|time:"H:i" }}</span>
           <span>{{ block.title }}</span>
         </div>
-      {% empty %}
-        <p class="azi-empty">Nimic programat pentru azi.</p>
       {% endfor %}
-      <a href="{% url 'today' %}" class="azi-link">Deschide ziua</a>
+      {% for item in planned_today %}
+        <div class="program-line{% if item.done %} done{% endif %}">
+          <span class="program-time">·</span>
+          <span>{{ item.text }}</span>
+        </div>
+      {% endfor %}
+      {% if not blocks and not planned_today %}<p class="azi-empty">Nimic programat pentru azi.</p>{% endif %}
+      <a href="{% url 'week' %}" class="azi-link">Vezi săptămâna</a>
     </section>
   </div>
 

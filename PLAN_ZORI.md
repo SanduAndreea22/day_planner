@@ -7,12 +7,13 @@ Fișier scris pentru Andreea și pentru orice sesiune viitoare. Citește-l la î
 ## Reguli de lucru (stabilite de Andreea)
 
 1. **Un pas pe rând, apoi te oprești.** După fiecare pagină: arată ce s-a făcut, spune ce nu e făcut, întreabă înainte de următoarea. Nu înlănțui pagini.
-2. **Totul în română**, natural și cald. Răspunsurile către ea tot în română. Feedback sincer, argumentat, nu doar aprobare.
-3. **Brandul Zori**: crem `#FBF4EC`, roz pudră `#E8A5A0`, terracotta `#C8654A`, salvie `#A9B8A0`, maro închis `#3B2A26`. Titluri Fraunces cu cuvântul-cheie în italic, text Inter. Soarele care răsare din marginea de jos a cardurilor e elementul semnătură. Fără alte culori, fără poze stock, emoji rar. Ton încurajator („un streak pierdut nu e un eșec").
-4. **Fiecare pagină are teste** (inclusiv: datele unui utilizator nu apar la altul, text escapat, limite). Suita trebuie să treacă înainte de commit. `makemigrations --check` curat.
-5. **Git**: lucrează pe `claude/nice-einstein-bjx893`. Pe `main` se pune **doar când Andreea cere explicit**, fiindcă Render face deploy automat de acolo. Fast-forward, fără force-push. Fără PR dacă nu cere.
-6. **Nimic inventat**: prețuri, zile de retur, texte legale rămân `[de completat]` până decide ea.
-7. **Auditul final** cu skill-ul `audit-cod-django` e obligatoriu înainte să spui „gata". Nu e făcut încă.
+2. **Dacă nu știi ce trebuie să cuprindă un modul, o întrebi pe Andreea** înainte de cod (cerință directă de la ea). Nu ghici și nu copia heyglowly: pune întrebări scurte, cu variante, apoi construiește.
+3. **Totul în română**, natural și cald. Răspunsurile către ea tot în română. Feedback sincer, argumentat, nu doar aprobare.
+4. **Brandul Zori**: crem `#FBF4EC`, roz pudră `#E8A5A0`, terracotta `#C8654A`, salvie `#A9B8A0`, maro închis `#3B2A26`. Titluri Fraunces cu cuvântul-cheie în italic, text Inter. Soarele care răsare din marginea de jos a cardurilor e elementul semnătură. Fără alte culori, fără poze stock, emoji rar. Ton încurajator („un streak pierdut nu e un eșec").
+5. **Fiecare pagină are teste** (inclusiv: datele unui utilizator nu apar la altul, text escapat, limite). Suita trebuie să treacă înainte de commit. `makemigrations --check` curat.
+6. **Git**: lucrează pe `claude/nice-einstein-bjx893`. Pe `main` se pune **doar când Andreea cere explicit**, fiindcă Render face deploy automat de acolo. Fast-forward, fără force-push. Fără PR dacă nu cere.
+7. **Nimic inventat**: prețuri, zile de retur, texte legale rămân `[de completat]` până decide ea.
+8. **Auditul final** cu skill-ul `audit-cod-django` e obligatoriu înainte să spui „gata". Nu e făcut încă.
 
 ## Ordinea paginilor (cea din captura heyglowly, aleasă de Andreea)
 
@@ -21,7 +22,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | # | Pagină | Stare | Note |
 |---|--------|-------|------|
 | 1 | **Azi** | ✅ | obiceiuri de azi, program, brain dump, starea „zi completă" |
-| 2 | **Săptămâna** (Week plan) | ⬜ | **urmează**. Vedere pe 7 zile: program pe zile, obiective ale săptămânii, obiceiuri. Refolosește `TimeBlock`/`Day`. Pagina veche „weekly score" e în engleză și se înlocuiește |
+| 2 | **Săptămâna** (Week plan) | ✅ | luni–duminică, 3 priorități pe săptămână, program pe ore pe orice zi (refolosește `TimeBlock`/`Day`), obiceiuri făcute pe zi, „de făcut" din brain dump mutate pe o zi (apar și în Azi). Andreea a lăsat alegerea formatului la noi. Pagina veche `weekly_score` e orfană (engleză), de curățat |
 | 3 | **Obiceiuri și corp** | 🟡 | obiceiuri gata (țintă pe zi, rețea lunară, streak blând). Lipsește partea „corp": greutate/măsurători opționale, apă, somn. De decis cu Andreea ce vrea |
 | 4 | **Rutine** | ⬜ | rutină de dimineață/seară = listă ordonată de pași bifabili zilnic; se leagă de „Azi" |
 | 5 | **Proiecte** | ⬜ | proiect cu nume, descriere, pași, stare; fără poze stock (culoare sau emoji ales de ea) |
@@ -56,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română.
-- Gata: Azi, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Săptămâna e doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna.
 
 ## Următorul pas
 
-**Pagina 2: Săptămâna.** Înainte de cod: propune-i Andreei structura (ce arată fiecare zi, ce se poate face din pagină), așteaptă confirmarea, apoi construiește, testează, arată capturi, oprește-te.
+**Pagina 3: partea „corp" a Obiceiurilor.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (măsurători, apă, somn, greutate?). Dacă preferă, sari la **4 Rutine**.
 
-Apoi, în ordine: 3 (partea „corp", după ce decide ce vrea), 4 Rutine, 5 Proiecte, 6 Note, 8 Anul tău, 9 Obiective, 10 Bucket list, ...
+Apoi, în ordine: 4 Rutine, 5 Proiecte, 6 Note, 8 Anul tău, 9 Obiective, 10 Bucket list, ...
