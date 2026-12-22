@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    shopping_view, shopping_add, shopping_item_action, shopping_clear, recipe_to_shopping,
     home_care_view, chore_new_view, chore_edit_view, chore_done, repair_add, repair_action,
     trips_view, trip_new_view, trip_detail_view, trip_edit_view, packing_add, packing_item_action,
     courses_view, course_new_view, course_detail_view, course_edit_view, lesson_add, lesson_action,
@@ -97,6 +98,11 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('cumparaturi/', shopping_view, name='shopping'),
+    path('cumparaturi/adauga/', shopping_add, name='shopping_add'),
+    path('cumparaturi/sterge-cumparate/', shopping_clear, name='shopping_clear'),
+    path('cumparaturi/<int:item_id>/', shopping_item_action, name='shopping_item'),
+    path('retete/<int:recipe_id>/pe-lista/', recipe_to_shopping, name='recipe_to_shopping'),
     path('casa/', home_care_view, name='home_care'),
     path('casa/treaba/noua/', chore_new_view, name='chore_new'),
     path('casa/treaba/<int:chore_id>/', chore_edit_view, name='chore_edit'),

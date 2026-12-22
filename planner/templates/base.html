@@ -16,7 +16,7 @@
 </head>
 <body{% if user.is_authenticated and not billing_locked %} class="has-tabbar has-sidebar"{% endif %}>
     <a href="#main" class="skip-link">Sari la conținut</a>
-    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'week' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}{% url 'habits' as habits_url %}{% url 'brain_dump' as dump_url %}{% url 'journal' as journal_url %}{% url 'routines' as routines_url %}{% url 'projects' as projects_url %}{% url 'notes' as notes_url %}{% url 'year' as year_url %}{% url 'goals' as goals_url %}{% url 'bucket' as bucket_url %}{% url 'challenges' as challenges_url %}{% url 'workouts' as workouts_url %}{% url 'meals' as meals_url %}{% url 'library' as library_url %}{% url 'courses' as courses_url %}{% url 'trips' as trips_url %}{% url 'home_care' as home_care_url %}
+    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'week' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}{% url 'habits' as habits_url %}{% url 'brain_dump' as dump_url %}{% url 'journal' as journal_url %}{% url 'routines' as routines_url %}{% url 'projects' as projects_url %}{% url 'notes' as notes_url %}{% url 'year' as year_url %}{% url 'goals' as goals_url %}{% url 'bucket' as bucket_url %}{% url 'challenges' as challenges_url %}{% url 'workouts' as workouts_url %}{% url 'meals' as meals_url %}{% url 'library' as library_url %}{% url 'courses' as courses_url %}{% url 'trips' as trips_url %}{% url 'home_care' as home_care_url %}{% url 'shopping' as shopping_url %}
     <div class="shell">
     <header class="topbar">
         <div class="nav-container">
@@ -42,6 +42,7 @@
                     <span class="nav-group">Viața ta</span>
                     <a href="{{ meals_url }}" class="nav-item" {% if '/mese/' in request.path or '/retete/' in request.path %}aria-current="page"{% endif %}>Mese și rețete</a>
                     <a href="{{ home_care_url }}" class="nav-item" {% if '/casa/' in request.path %}aria-current="page"{% endif %}>Casă</a>
+                    <a href="{{ shopping_url }}" class="nav-item" {% if '/cumparaturi/' in request.path %}aria-current="page"{% endif %}>Cumpărături</a>
                     <a href="{{ workouts_url }}" class="nav-item" {% if '/antrenamente/' in request.path %}aria-current="page"{% endif %}>Antrenamente</a>
                     <a href="{{ trips_url }}" class="nav-item" {% if '/calatorii/' in request.path %}aria-current="page"{% endif %}>Călătorii</a>
                     <a href="{{ courses_url }}" class="nav-item" {% if '/invatare/' in request.path %}aria-current="page"{% endif %}>Învățare</a>

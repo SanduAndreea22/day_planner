@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Cumpărături",
+              ShoppingItem.objects.filter(user=user, text__icontains=query),
+              lambda i: {"title": i.text, "text": i.get_section_display(), "url": reverse("shopping")})
         group("Casă",
               Chore.objects.filter(user=user, name__icontains=query),
               lambda c: {"title": c.name, "text": c.get_room_display(), "url": reverse("chore_edit", args=[c.id])})
@@ -923,6 +926,11 @@ def export_data_view(request):
         ),
     )
 
+    shopping_csv = _rows_to_csv(
+        ["item", "section", "bought"],
+        ([i.text, i.section, i.bought] for i in ShoppingItem.objects.filter(user=user).order_by("id")),
+    )
+
     chores_csv = _rows_to_csv(
         ["chore", "room", "every_days", "last_done"],
         ([c.name, c.room, c.every_days, c.last_done] for c in Chore.objects.filter(user=user).order_by("id")),
@@ -966,6 +974,7 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("shopping.csv", shopping_csv)
         zf.writestr("chores.csv", chores_csv)
         zf.writestr("home_repairs.csv", repairs_csv)
         zf.writestr("trips.csv", trips_csv)
@@ -1441,6 +1450,99 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Shopping
+
+MAX_SHOPPING = 200
+
+
+def _add_shopping(user, entries):
+    """Add (text, section) pairs, skipping blanks and what is already waiting on the list. Returns (added, hit_limit)."""
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        existing = ShoppingItem.objects.filter(user=user)
+        waiting = {i.text.lower() for i in existing if not i.bought}
+        count = existing.count()
+        new = []
+        for text, section in entries:
+            text = " ".join(text.split())[:80]
+            if not text or text.lower() in waiting:
+                continue
+            waiting.add(text.lower())
+            new.append(ShoppingItem(user=user, text=text, section=section))
+        room = MAX_SHOPPING - count
+        ShoppingItem.objects.bulk_create(new[:max(room, 0)])
+        return len(new[:max(room, 0)]), len(new) > max(room, 0)
+
+
+@login_required
+def shopping_view(request):
+    items = list(ShoppingItem.objects.filter(user=request.user))
+    order = [key for key, _ in ShoppingItem.SECTION_CHOICES]
+    labels = dict(ShoppingItem.SECTION_CHOICES)
+    groups = [{"key": key, "label": labels[key], "items": [i for i in items if i.section == key and not i.bought]} for key in order]
+    return render(request, "planner/shopping.html", {
+        "groups": [g for g in groups if g["items"]], "bought": [i for i in items if i.bought],
+        "waiting": sum(1 for i in items if not i.bought), "sections": ShoppingItem.SECTION_CHOICES,
+    })
+
+
+@login_required
+@require_POST
+def shopping_add(request):
+    section = request.POST.get("section", "other")
+    if section not in dict(ShoppingItem.SECTION_CHOICES):
+        section = "other"
+    if not " ".join(request.POST.get("text", "").split()):
+        messages.error(request, "Scrie ce îți trebuie.")
+        return redirect("shopping")
+    added, limit = _add_shopping(request.user, [(request.POST.get("text", ""), section)])
+    if limit:
+        messages.error(request, f"Lista are {MAX_SHOPPING} de rânduri, limita. Șterge ce ai cumpărat.")
+    elif not added:
+        messages.success(request, "Era deja pe listă.")
+    return redirect("shopping")
+
+
+@login_required
+@require_POST
+def shopping_item_action(request, item_id):
+    item = get_object_or_404(ShoppingItem, id=item_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "toggle":
+        item.bought = not item.bought
+        item.save(update_fields=["bought"])
+    elif action == "delete":
+        item.delete()
+    return redirect("shopping")
+
+
+@login_required
+@require_POST
+def shopping_clear(request):
+    deleted, _ = ShoppingItem.objects.filter(user=request.user, bought=True).delete()
+    if deleted:
+        messages.success(request, "Am scos de pe listă ce ai cumpărat.")
+    return redirect("shopping")
+
+
+@login_required
+@require_POST
+def recipe_to_shopping(request, recipe_id):
+    recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
+    lines = recipe.ingredient_lines
+    if not lines:
+        messages.error(request, "Rețeta nu are ingrediente notate.")
+        return redirect("recipe", recipe_id=recipe.id)
+    added, limit = _add_shopping(request.user, [(line, "other") for line in lines])
+    if limit:
+        messages.error(request, f"Lista are {MAX_SHOPPING} de rânduri, limita. Am adăugat {added}.")
+    elif added:
+        messages.success(request, f"Am adăugat {added} ingrediente pe lista de cumpărături.")
+    else:
+        messages.success(request, "Toate ingredientele erau deja pe listă.")
+    return redirect("recipe", recipe_id=recipe.id)
 
 
 # ---------------------------------------------------------------- Home

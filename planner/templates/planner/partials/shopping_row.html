@@ -1,0 +1,9 @@
+<li class="{% if i.bought %}done{% endif %}">
+    <form method="post" action="{% url 'shopping_item' i.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+        <button type="submit" class="check" aria-pressed="{% if i.bought %}true{% else %}false{% endif %}" aria-label="{% if i.bought %}Pune înapoi pe listă{% else %}Cumpărat{% endif %}: {{ i.text }}"></button>
+    </form>
+    <span class="text">{{ i.text }}</span>
+    <form method="post" action="{% url 'shopping_item' i.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="del" aria-label="Șterge: {{ i.text }}">×</button>
+    </form>
+</li>

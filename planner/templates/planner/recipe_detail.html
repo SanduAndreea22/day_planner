@@ -13,6 +13,7 @@
     <section class="recipe-card">
         <h2>Ingrediente</h2>
         {% if recipe.ingredient_lines %}<ul class="ingredients">{% for line in recipe.ingredient_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="hint">Nu ai notat ingredientele încă.</p>{% endif %}
+        {% if recipe.ingredient_lines %}<form method="post" action="{% url 'recipe_to_shopping' recipe.id %}" class="to-list">{% csrf_token %}<button type="submit" class="btn btn-rose">Adaugă pe lista de cumpărături</button></form>{% endif %}
         <h2>Pași</h2>
         {% if recipe.steps %}<div class="steps">{{ recipe.steps|linebreaks }}</div>{% else %}<p class="hint">Nu ai notat pașii încă.</p>{% endif %}
     </section>

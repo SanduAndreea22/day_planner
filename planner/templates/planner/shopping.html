@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cumpărături{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/shopping.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="sh-page">
+    <p class="sh-kicker">Ce îți trebuie, la un loc</p>
+    <h1>Lista ta de <em>cumpărături</em></h1>
+
+    <form method="post" action="{% url 'shopping_add' %}" class="sh-add">{% csrf_token %}
+        <label for="sh-text" class="visually-hidden">Ce îți trebuie</label>
+        <input id="sh-text" name="text" maxlength="80" required autocomplete="off" placeholder="ex. Lapte de ovăz">
+        <label for="sh-section" class="visually-hidden">Secțiunea</label>
+        <select id="sh-section" name="section">{% for value, label in sections %}<option value="{{ value }}"{% if value == "other" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-primary">Adaugă</button>
+    </form>
+
+    {% if not groups and not bought %}
+    <p class="sh-empty">Lista e goală. Scrie mai sus ce îți trebuie sau adaugă ingredientele unei <a href="{% url 'recipes' %}">rețete</a>.</p>
+    {% endif %}
+
+    {% for g in groups %}
+    <section aria-labelledby="g-{{ g.key }}"><h2 id="g-{{ g.key }}" class="sh-group">{{ g.label }}</h2>
+        <ul class="sh-list">{% for i in g.items %}{% include "planner/partials/shopping_row.html" %}{% endfor %}</ul>
+    </section>
+    {% endfor %}
+
+    {% if bought %}
+    <section aria-labelledby="g-bought"><h2 id="g-bought" class="sh-group">Cumpărate <span class="count">{{ bought|length }}</span></h2>
+        <ul class="sh-list">{% for i in bought %}{% include "planner/partials/shopping_row.html" %}{% endfor %}</ul>
+        <form method="post" action="{% url 'shopping_clear' %}">{% csrf_token %}<button type="submit" class="btn btn-rose">Scoate ce am cumpărat</button></form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

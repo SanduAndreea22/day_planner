@@ -950,3 +950,20 @@ class RepairItem(models.Model):
     class Meta:
         ordering = ["done", "id"]
         indexes = [models.Index(fields=["user", "done"])]
+
+
+class ShoppingItem(models.Model):
+    """One line on the shopping list. No prices; an optional section orders it like a shop."""
+    SECTION_CHOICES = [
+        ("veg", "Legume și fructe"), ("dairy", "Lactate și ouă"), ("meat", "Carne și pește"),
+        ("bakery", "Pâine și cereale"), ("pantry", "Cămară"), ("home", "Curățenie și casă"), ("other", "Altele"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="shopping_items")
+    text = models.CharField(max_length=80)
+    section = models.CharField(max_length=8, choices=SECTION_CHOICES, default="other")
+    bought = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [models.Index(fields=["user", "bought"])]

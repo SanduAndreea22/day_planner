@@ -40,7 +40,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 17 | **De învățat** | ⬜ | |
 | 18 | **Călătorii** | ✅ | destinație, stare (Visez la ea / O planific / E rezervată / Am fost), date opționale (întoarcerea nu poate fi înaintea plecării, verificat și în baza de date), note (max 1000), „Peste N zile"/„Pleci azi"/„Pleci mâine", listă de bagaje bifabilă (max 60) cu buton „listă de bază" (8 lucruri, texte proprii). Ordonate: rezervate, planificate, visate, apoi cele făcute (recente întâi). Max 100. **Fără buget, itinerar structurat, numere de rezervare/documente** (formularul avertizează). Intră în căutare, export, ștergerea contului |
 | 19 | **Casă** | ✅ | treburi care revin (nume, cameră, cât de des: zilnic … la 6 luni): secțiunile „De făcut" și „Urmează", ton blând („te așteaptă de 3 zile", niciodată „întârziat"); bifatul mută data următoare, a doua apăsare în aceeași zi anulează. Listă separată „de reparat sau de cumpărat pentru casă" (fără sume, fără facturi). Max 100 + 100. Intră în căutare, export, ștergerea contului |
-| 20 | **Cumpărături** | ⬜ | listă, bifabilă; se poate lega de mese |
+| 20 | **Cumpărături** | ✅ | listă bifabilă pe secțiuni în ordinea magazinului (legume, lactate, carne, pâine, cămară, curățenie, altele), cumpăratele coboară separat, „Scoate ce am cumpărat"; nu adaugă dubluri. Buton „Adaugă pe lista de cumpărături" pe fiecare rețetă (ingredientele ei). Max 200. **Fără prețuri sau sume.** Intră în căutare, export, ștergerea contului |
 | 21 | **Oamenii mei** | ⬜ | zile de naștere, lucruri de ținut minte despre cei dragi. Date despre terți: păstrează minim |
 
 Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Dorințe și obiective / Note și idei, cu reguli în română, fără AI extern.
@@ -60,10 +60,10 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 - Pe `main` (live, Render): pașii 1–3 + autentificare în română. Călătoriile sunt doar pe branch până cere Andreea.
 - Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Bibliotecă, Învățare, Călătorii, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă, 0040 învățare, 0041 călătorii, 0042 casă.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă, 0040 învățare, 0041 călătorii, 0042 casă, 0043 cumpărături.
 
 ## Următorul pas
 
-**Pagina 20: Cumpărături.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (listă simplă bifabilă? pe magazine/rafturi? ingrediente din rețete, adică legătura planificată din pagina 13?), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu. Pagina nouă se pune în grupul potrivit din meniul `base.html`.
+**Pagina 21: Oamenii mei.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (zile de naștere? când ai vorbit ultima oară cu cineva? idei de cadouri? note despre persoană?). Atenție: sunt date despre alte persoane, deci cât mai puțin (prenume, dată, notă scurtă; fără telefon/adresă/email) și dacă se poate fără an de naștere. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu. Pagina nouă se pune în grupul potrivit din meniul `base.html`.
 
 Apoi, în ordine: ...

@@ -1,0 +1,22 @@
+.sh-page { max-width: 680px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.sh-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.sh-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1.2rem; }
+.sh-add { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; }
+@media (max-width: 560px) { .sh-add { grid-template-columns: 1fr; } .sh-add .btn { justify-self: start; } }
+.sh-add input, .sh-add select { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: #fff; padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.sh-empty { color: var(--text-muted); max-width: 36rem; margin-top: 1.5rem; }
+.sh-group { font-size: 1.15rem; margin: 1.7rem 0 0.6rem; }
+.sh-group .count { font-family: inherit; font-size: 0.9rem; font-weight: 400; color: var(--text-muted); margin-left: 0.3rem; }
+.sh-list { list-style: none; padding: 0.2rem 1.1rem; margin: 0 0 0.8rem; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.sh-list li { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); }
+.sh-list li:last-child { border-bottom: 0; }
+.sh-list li form { display: block; }
+.sh-list .text { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; }
+.sh-list li.done .text { text-decoration: line-through; color: var(--text-muted); }
+.check { width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; }
+.check::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.done .check::before { background: var(--terracotta, #C8654A); border-color: var(--terracotta, #C8654A); }
+.done .check::after { content: ""; position: absolute; left: 17px; top: 13px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check:focus-visible, .del:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; border-radius: 50%; }
+.del { width: 44px; height: 44px; background: none; border: 0; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
