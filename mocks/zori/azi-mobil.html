@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Zori</title><link rel="stylesheet" href="style.css">
+<style>
+ body{width:390px;margin:0 auto;min-height:844px;position:relative;padding-bottom:100px}
+ .top{padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+ .pad{padding:0 20px}
+ .kicker{margin-top:26px}
+ h1{font-size:36px;margin-bottom:20px}
+ .card{padding:20px;border-radius:22px;margin-bottom:16px}
+ .card h3{font-size:22px;margin-bottom:14px}
+ .ch{display:flex;justify-content:space-between;align-items:baseline}
+ .ch span{font-size:14px;color:var(--ink-soft)}
+ .habit{padding:12px 12px;font-size:15px;gap:10px}
+ .streak{font-size:14px;white-space:nowrap}.habit .name small{white-space:nowrap}.habit .name{font-size:14.5px}
+ .prog{display:grid;grid-template-columns:56px 1fr;row-gap:12px;font-size:16px}
+ .prog .t{color:var(--ink-soft);font-size:14px}
+ .bar{padding:20px;border-radius:22px}
+ .bar h3{font-size:21px;margin-bottom:14px}
+ .tabs{position:absolute;bottom:0;left:0;width:390px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:10px 4px 24px}
+ .tabs a{text-align:center;font-size:13px;font-weight:500;color:var(--ink-soft);padding-top:12px;position:relative}
+ .tabs a.on{color:var(--ink);font-weight:600}
+ .tabs a.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:10px;border-radius:20px 20px 0 0;background:var(--rose)}
+</style></head><body>
+<div class="top"><span class="logo" style="font-size:26px"><i></i>zori</span></div>
+<div class="pad">
+ <div class="kicker">marți, 5 ianuarie</div>
+ <h1>Bună dimineața, <em>Ana</em></h1>
+ <section class="card"><div class="ch"><h3>Obiceiurile de azi</h3><span>2 din 4</span></div>
+  <div class="habit"><span class="check done">✓</span><span class="name">Skincare de dimineață</span><span class="streak"><span class="sun-sm"></span>12 zile</span></div>
+  <div class="habit"><span class="check done">✓</span><span class="name">Mișcare 20 de minute</span><span class="streak"><span class="sun-sm"></span>7 zile</span></div>
+  <div class="habit"><span class="check"></span><span class="name">8 pahare cu apă <small>· 5 din 8</small></span><span class="streak"><span class="sun-sm sage"></span>5 zile</span></div>
+  <div class="habit"><span class="check"></span><span class="name">20 de pagini citite</span><span class="streak"><span class="sun-sm sage"></span>3 zile</span></div>
+ </section>
+ <section class="card"><h3>Programul zilei</h3>
+  <div class="prog"><span class="t">08:00</span><span>Pilates</span><span class="t">11:30</span><span>Apel cu dentistul</span><span class="t">17:00</span><span>Cadou pentru mama</span><span class="t">21:30</span><span>Jurnal și skincare de seară</span></div>
+ </section>
+ <div class="bar card dark on-dark"><h3>Ai ceva în cap? <em>Scrie-l aici.</em></h3><a class="btn btn-rose btn-sm">Brain dump</a></div>
+</div>
+<nav class="tabs"><a class="on">Azi</a><a>Obiceiuri</a><a>Brain dump</a><a>Jurnal</a><a>Obiective</a></nav>
+</body></html>

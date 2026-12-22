@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Zori</title><link rel="stylesheet" href="style.css">
+<style>
+ .grid{display:grid;grid-template-columns:1fr 330px;gap:28px}
+ .main h1{font-size:44px;margin-bottom:22px;text-wrap:balance}
+ .moods{display:flex;gap:10px;margin-bottom:20px}
+ .mood{padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:500}
+ .mood.on{background:var(--rose);border-color:var(--rose);font-weight:600}
+ .write{padding:32px;min-height:470px;display:flex;flex-direction:column}
+ .write p{font-size:19px;line-height:1.65;flex:1}
+ .foot{display:flex;justify-content:space-between;align-items:center}
+ .foot span{font-size:15px;color:var(--ink-soft)}
+ .past h3{font-size:24px;margin:6px 0 16px}
+ .p{padding:18px 20px;margin-bottom:12px;border-radius:20px}
+ .p small{display:block;font-size:14px;color:var(--ink-soft)}
+ .p span{font-size:17px}
+ .streak-card{margin-top:28px;background:var(--rose);border-radius:22px;padding:22px 24px 52px;font-weight:600;font-size:17px;--sun-color:var(--cream);--sun:64px;--sun-x:78%}
+ .streak-card.rises::after{box-shadow:0 0 0 8px rgba(251,244,236,.35)}
+</style></head><body><div class="app">
+<aside class="side"><span class="logo"><i></i>zori</span><a class="">Azi</a><a class="">Obiceiuri</a><a class="">Brain dump</a><a class="active">Jurnal</a><a class="">Obiective</a></aside>
+<main class="main">
+ <div class="kicker">Întrebarea zilei · 5 ianuarie</div>
+ <h1>Ce lucru mic ți-a făcut <em>ziua mai bună</em>?</h1>
+ <div class="grid">
+  <div>
+   <div class="moods"><span class="mood on">Liniștită</span><span class="mood">Energică</span><span class="mood">Obosită</span><span class="mood">Recunoscătoare</span></div>
+   <section class="card write"><p>Cafeaua la geam, în liniște, înainte să se trezească toată lumea. Am simțit că am timp pentru mine.</p>
+    <div class="foot"><span>Se salvează automat</span><a class="btn btn-primary">Gata pentru azi</a></div></section>
+  </div>
+  <aside class="past">
+   <h3>Zilele trecute</h3>
+   <div class="card p"><small>4 ianuarie</small><span>Ce te-a făcut să zâmbești azi?</span></div>
+   <div class="card p"><small>3 ianuarie</small><span>De ce ești mândră în ultima vreme?</span></div>
+   <div class="card p"><small>2 ianuarie</small><span>Ce ai vrea să lași în urmă?</span></div>
+   <div class="streak-card rises">9 zile la rând de jurnal</div>
+  </aside>
+ </div>
+</main></div></body></html>

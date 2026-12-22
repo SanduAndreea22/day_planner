@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><title>Zori, pagina de vânzare</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { width: 1120px; margin: 0 auto; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 36px 0 0; }
+  nav .links { display: flex; align-items: center; gap: 36px; font-size: 16px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; padding: 84px 0 96px; }
+  .hero .label { color: var(--terra); margin-bottom: 20px; }
+  .hero h1 { font-size: 68px; margin-bottom: 24px; }
+  .hero p.lead { font-size: 19px; max-width: 440px; margin-bottom: 36px; }
+  .cta { display: flex; align-items: center; gap: 20px; }
+  .cta small { font-size: 15px; color: var(--ink-soft); }
+  .today { padding: 28px 28px 64px; --sun: 92px; --sun-x: 50%; }
+  .today .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .today .head h3 { font-size: 24px; }
+  .today .head span { font-size: 15px; color: var(--ink-soft); }
+
+  h2.section { font-size: 44px; max-width: 560px; margin-bottom: 40px; }
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-bottom: 104px; }
+  .feat { padding: 32px; display: flex; flex-direction: column; }
+  .feat h3 { font-size: 26px; margin-bottom: 10px; }
+  .feat p { font-size: 16px; color: var(--ink-soft); margin-bottom: 26px; }
+  .peek { margin-top: auto; background: var(--cream); border-radius: 16px; padding: 16px; font-size: 15px; }
+  .peek .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .peek .row + .row { margin-top: 10px; }
+  .chip { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: #fff; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .peek .q { font-family: "Fraunces", serif; font-size: 19px; line-height: 1.25; }
+  .peek .q em { color: var(--terra); }
+
+  .pricing { text-align: center; padding-bottom: 104px; }
+  .pricing h2 { font-size: 44px; margin-bottom: 40px; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 760px; margin: 0 auto; text-align: left; }
+  .plan { padding: 36px; border-radius: 28px; }
+  .plan .label { margin-bottom: 14px; }
+  .plan .price { font-family: "Fraunces", serif; font-size: 54px; line-height: 1; margin-bottom: 8px; }
+  .plan p { font-size: 16px; margin-bottom: 28px; }
+  .plan .btn { width: 100%; }
+  .plan.dark .label { color: var(--rose); }
+  .plan.light .label { color: var(--ink-soft); }
+  .tbd { font-size: 14px; color: var(--ink-soft); margin-top: 18px; text-align: center; }
+
+  .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; padding-bottom: 104px; }
+  .faq h2 { font-size: 40px; }
+  .q-item { padding: 22px 0; border-top: 1px solid var(--line); }
+  .q-item:last-child { border-bottom: 1px solid var(--line); }
+  .q-item h3 { font-family: "Inter", sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 6px; line-height: 1.35; }
+  .q-item p { font-size: 16px; color: var(--ink-soft); }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 48px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  footer .fl { display: flex; gap: 28px; color: var(--ink-soft); }
+</style></head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="logo"><i></i>zori</span>
+    <div class="links"><a>Ce face</a><a>Prețuri</a><a>Întrebări</a><a class="btn btn-ghost btn-sm">Intră în cont</a></div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="label">Plannerul tău pentru 2027</div>
+      <h1>Ziua ta, <em>în ordine</em>, cu blândețe.</h1>
+      <p class="lead">Obiceiuri, gânduri și jurnal într-un singur loc. Scrii tot ce ai în cap, iar Zori îl pune la locul lui.</p>
+      <div class="cta"><a class="btn btn-primary">Vreau plannerul</a><small>Garanție de retur [NUMĂR] zile</small></div>
+    </div>
+    <div class="card today rises">
+      <div class="head"><h3>Azi</h3><span>marți, 5 ianuarie</span></div>
+      <div class="habit"><span class="check done">✓</span><span class="name">Skincare de dimineață</span><span class="streak"><span class="sun-sm"></span>12 zile</span></div>
+      <div class="habit"><span class="check"></span><span class="name">8 pahare cu apă</span><span class="streak"><span class="sun-sm sage"></span>5 zile</span></div>
+      <div class="habit"><span class="check"></span><span class="name">20 de pagini citite</span><span class="streak"><span class="sun-sm sage"></span>3 zile</span></div>
+    </div>
+  </section>
+
+  <section id="ce-face">
+    <h2 class="section">Tot ce ai nevoie, <em>fără să configurezi nimic</em></h2>
+    <div class="feats">
+      <div class="card feat">
+        <h3>Brain dump</h3>
+        <p>Scrie liber tot ce ai în minte. Task-urile, obiectivele și notele se despart singure.</p>
+        <div class="peek">
+          <div class="row"><span>Cadou pentru mama</span><span class="chip"><span class="dot t"></span>Task</span></div>
+          <div class="row"><span>Citesc 20 de cărți</span><span class="chip"><span class="dot o"></span>Obiectiv</span></div>
+          <div class="row"><span>Seară de film cu fetele</span><span class="chip"><span class="dot n"></span>Notă</span></div>
+        </div>
+      </div>
+      <div class="card feat">
+        <h3>Obiceiuri cu streak-uri</h3>
+        <p>Vezi cum se adună zilele bune. Dacă ratezi una, o iei de la capăt fără reproșuri.</p>
+        <div class="peek">
+          <div class="row"><span>Mișcare 20 de minute</span><span class="streak" style="display:inline-flex;gap:7px;align-items:flex-end;font-weight:600"><span class="sun-sm"></span>7 zile</span></div>
+          <div class="row"><span>20 de pagini citite</span><span class="streak" style="display:inline-flex;gap:7px;align-items:flex-end;font-weight:600"><span class="sun-sm sage"></span>1 zi</span></div>
+          <div class="row" style="font-size:14px;color:var(--ink-soft)"><span>Ai ratat ieri? Începem din nou azi.</span></div>
+        </div>
+      </div>
+      <div class="card feat">
+        <h3>Jurnal cu întrebarea zilei</h3>
+        <p>În fiecare zi, o întrebare nouă. Cinci minute pentru tine, fără pagina goală.</p>
+        <div class="peek"><div class="q">Ce lucru mic ți-a făcut <em>ziua mai bună</em>?</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="preturi">
+    <h2>Alege cum vrei <em>să începi</em></h2>
+    <div class="plans">
+      <div class="plan dark on-dark">
+        <div class="label">Cel mai ales</div>
+        <div class="price">[PREȚ] lei</div>
+        <p>o dată, pentru tot anul 2027</p>
+        <a class="btn btn-rose">Vreau plannerul</a>
+      </div>
+      <div class="plan card light">
+        <div class="label">Flexibil</div>
+        <div class="price">[PREȚ] lei</div>
+        <p>pe lună, anulezi oricând</p>
+        <a class="btn btn-ghost">Încep lunar</a>
+      </div>
+    </div>
+    <p class="tbd">Garanție de retur [NUMĂR] zile, la ambele variante. [de confirmat]</p>
+  </section>
+
+  <section class="faq" id="intrebari">
+    <h2>Întrebări <em>pe care le primim</em></h2>
+    <div>
+      <div class="q-item"><h3>Ce se întâmplă dacă ratez o zi?</h3><p>Streak-ul o ia de la capăt, fără reproșuri. Zilele bune de până atunci rămân în istoric.</p></div>
+      <div class="q-item"><h3>Cum știe Zori unde să pună ce scriu?</h3><p>Citește textul și îl împarte în task-uri, obiective și note. Dacă a pus ceva la locul greșit, muți rândul cu un clic.</p></div>
+      <div class="q-item"><h3>Ce se întâmplă cu jurnalul meu?</h3><p>[de completat: unde sunt stocate datele, cine le poate vedea, cum le ștergi]</p></div>
+      <div class="q-item"><h3>Cum primesc banii înapoi?</h3><p>[de completat: pașii pentru retur, în limita celor [NUMĂR] zile]</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" style="font-size:24px"><i></i>zori</span>
+    <div class="fl"><a>Termeni și condiții</a><a>Confidențialitate</a><a>Politica de retur</a><a>Contact</a></div>
+  </div>
+</footer>
+</body></html>

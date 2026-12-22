@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Zori</title><link rel="stylesheet" href="style.css">
+<style>
+ .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:24px}
+ .card h3{font-size:26px}
+ .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+ .ch span{font-size:15px;color:var(--ink-soft)}
+ .full{padding-bottom:120px;--sun:150px;--sun-x:50%}
+ .prog{display:grid;grid-template-columns:70px 1fr;row-gap:16px;font-size:17px}
+ .prog .t{color:var(--ink-soft);font-size:15px}
+ .done-msg{margin-top:24px;border-radius:24px;padding:30px;background:var(--rose);color:var(--ink);--sun-color:var(--cream);--sun:90px;--sun-x:92%;padding-bottom:30px}
+ .done-msg h3{font-size:30px;margin-bottom:6px}
+ .done-msg p{font-size:17px;max-width:560px}
+ .done-msg em{color:var(--ink)}
+</style></head><body><div class="app">
+<aside class="side"><span class="logo"><i></i>zori</span><a class="active">Azi</a><a class="">Obiceiuri</a><a class="">Brain dump</a><a class="">Jurnal</a><a class="">Obiective</a></aside>
+<main class="main">
+ <div class="kicker">marți, 5 ianuarie · seara</div>
+ <h1>Zi <em>completă</em>, Ana</h1>
+ <div class="grid">
+  <section class="card full rises">
+   <div class="ch"><h3>Obiceiurile de azi</h3><span>4 din 4</span></div>
+   <div class="habit"><span class="check done">✓</span><span class="name">Skincare de dimineață</span><span class="streak"><span class="sun-sm"></span>13 zile</span></div>
+   <div class="habit"><span class="check done">✓</span><span class="name">Mișcare 20 de minute</span><span class="streak"><span class="sun-sm"></span>8 zile</span></div>
+   <div class="habit"><span class="check done">✓</span><span class="name">8 pahare cu apă</span><span class="streak"><span class="sun-sm"></span>6 zile</span></div>
+   <div class="habit"><span class="check done">✓</span><span class="name">20 de pagini citite</span><span class="streak"><span class="sun-sm"></span>4 zile</span></div>
+  </section>
+  <section class="card">
+   <div class="ch"><h3>Programul zilei</h3></div>
+   <div class="prog"><span class="t">08:00</span><span>Pilates</span><span class="t">11:30</span><span>Apel cu dentistul</span><span class="t">17:00</span><span>Cadou pentru mama</span><span class="t">21:30</span><span>Jurnal și skincare de seară</span></div>
+  </section>
+ </div>
+ <div class="done-msg"><h3>Ai avut grijă de tine azi.</h3><p>Toate cele patru obiceiuri sunt bifate. Rămâne doar jurnalul de seară, dacă ai chef.</p></div>
+</main></div></body></html>

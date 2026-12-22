@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Zori</title><link rel="stylesheet" href="style.css">
+<style>
+ .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+ .left{padding:28px}
+ .left .label2{font-size:16px;font-weight:600;margin-bottom:14px}
+ .ta{background:var(--cream);border-radius:18px;padding:22px;font-size:19px;line-height:1.6;min-height:340px}
+ .foot{display:flex;justify-content:flex-end;margin-top:20px}
+ .group{margin-bottom:16px;padding:22px 26px}
+ .group .label{display:flex;align-items:center;margin-bottom:10px;color:var(--ink)}
+ .it{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:17px}
+ .it + .it{border-top:1px solid var(--line)}
+ .mv{font-size:14px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+ .hint{font-size:15px;color:var(--ink-soft);padding:2px 4px}
+</style></head><body><div class="app">
+<aside class="side"><span class="logo"><i></i>zori</span><a class="">Azi</a><a class="">Obiceiuri</a><a class="active">Brain dump</a><a class="">Jurnal</a><a class="">Obiective</a></aside>
+<main class="main">
+ <div class="kicker">Fără ordine, fără reguli</div>
+ <h1>Golește-ți <em>mintea</em></h1>
+ <div class="grid">
+  <section class="card left">
+   <div class="label2">Scrie tot ce ai în cap</div>
+   <div class="ta">mâine pilates la 8, trebuie să iau un cadou pentru mama, vreau să citesc 20 de cărți anul ăsta, sun dentistul, idee: o seară de film cu fetele</div>
+   <div class="foot"><a class="btn btn-primary">Sortează-mi gândurile</a></div>
+  </section>
+  <div>
+   <section class="card group"><div class="label"><span class="dot t"></span>Task-uri, 3</div>
+    <div class="it"><span>Pilates, mâine la 08:00</span><span class="mv">Mută</span></div>
+    <div class="it"><span>Cadou pentru mama</span><span class="mv">Mută</span></div>
+    <div class="it"><span>Sună dentistul</span><span class="mv">Mută</span></div></section>
+   <section class="card group"><div class="label"><span class="dot o"></span>Obiective, 1</div>
+    <div class="it"><span>Citesc 20 de cărți în 2027</span><span class="mv">Mută</span></div></section>
+   <section class="card group"><div class="label"><span class="dot n"></span>Note, 1</div>
+    <div class="it"><span>Idee: seară de film cu fetele</span><span class="mv">Mută</span></div></section>
+   <p class="hint">Poți muta orice rând dacă l-am pus la locul greșit.</p>
+  </div>
+ </div>
+</main></div></body></html>
