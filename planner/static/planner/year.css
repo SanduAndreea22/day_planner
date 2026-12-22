@@ -1,0 +1,38 @@
+.year-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.year-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.year-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; }
+.year-switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.2rem; min-height: 44px; }
+.year-switch a { color: var(--text-main); text-decoration: none; padding: 0.55rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.year-switch a.now { background: var(--rose); border-color: var(--rose); }
+.year-card { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.4rem; margin-bottom: 1.2rem; }
+.year-card h2 { font-size: 1.35rem; margin: 0 0 0.3rem; }
+.year-card .count { font-family: var(--font-body, inherit); font-size: 0.9rem; font-weight: 400; color: var(--text-muted); margin-left: 0.4rem; }
+.hint { color: var(--text-muted); margin: 0 0 1rem; font-size: 0.95rem; }
+.year-card form { display: grid; gap: 0.5rem; }
+.year-card label { font-weight: 500; font-size: 0.9rem; }
+.year-card input:not([type=hidden]), .year-card textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.year-card textarea { border-radius: 18px; min-height: 7rem; padding: 0.9rem 1rem; line-height: 1.6; resize: vertical; }
+.year-card button.btn { justify-self: start; margin-top: 0.4rem; }
+.year-hero #y-word { font-family: var(--font-display, inherit); font-size: 1.5rem; }
+.months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1rem; }
+@media (max-width: 520px) { .months { grid-template-columns: 1fr; } }
+.month label { display: block; margin-bottom: 0.2rem; }
+.month.now label { color: var(--terracotta, #C8654A); }
+.here { font-size: 0.75rem; background: var(--rose); color: var(--text-main); padding: 0.1rem 0.5rem; border-radius: 999px; margin-left: 0.3rem; font-weight: 500; }
+.goals { list-style: none; padding: 0; margin: 0.6rem 0 1rem; }
+.goals li { display: flex; align-items: center; gap: 0.7rem; border-bottom: 1px solid var(--border); }
+.goals li form { display: block; }
+.goals .text { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; }
+.goals li.done .text { text-decoration: line-through; color: var(--text-muted); }
+.check { width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; }
+.check::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.goals li.done .check::before { background: var(--terracotta, #C8654A); border-color: var(--terracotta, #C8654A); }
+.goals li.done .check::after { content: ""; position: absolute; left: 17px; top: 13px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check:focus-visible, .del:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; border-radius: 50%; }
+.del { text-align: center; }
+.goals li.done .check { position: relative; }
+.check::after { content: none; }
+.del { width: 44px; height: 44px; background: none; border: 0; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; }
+.add-goal { grid-template-columns: 1fr auto; align-items: center; }
+.add-goal button.btn { margin: 0; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }

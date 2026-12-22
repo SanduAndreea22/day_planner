@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Anul tău · {{ year }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/year.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="year-page">
+    <p class="year-kicker">Privirea de ansamblu</p>
+    <h1>Anul tău <em>{{ year }}</em></h1>
+
+    <nav class="year-switch" aria-label="Alege anul">
+        {% if prev_year %}<a href="{% url 'year_of' prev_year %}">‹ {{ prev_year }}</a>{% else %}<span></span>{% endif %}
+        {% if not is_current %}<a href="{% url 'year' %}" class="now">Anul acesta</a>{% endif %}
+        {% if next_year %}<a href="{% url 'year_of' next_year %}">{{ next_year }} ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+
+    <section class="year-card year-hero">
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="year">
+            <label for="y-word">Cuvântul anului</label>
+            <input id="y-word" name="word" maxlength="30" autocomplete="off" value="{{ plan.word|default:'' }}" placeholder="ex. Blândețe">
+            <label for="y-feeling">Ce vrei să simți în {{ year }}?</label>
+            <input id="y-feeling" name="feeling" maxlength="160" autocomplete="off" value="{{ plan.feeling|default:'' }}" placeholder="ex. Liniște și spațiu pentru mine">
+            <button type="submit" class="btn btn-primary">Salvează</button>
+        </form>
+    </section>
+
+    <section class="year-card">
+        <h2>O temă pentru fiecare lună</h2>
+        <p class="hint">Un fir roșu, nu o listă de datorii. Poți lăsa luni goale.</p>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="months">
+            <div class="months">
+                {% for m in months %}
+                <div class="month{% if m.is_now %} now{% endif %}">
+                    <label for="m{{ m.number }}">{{ m.name }}{% if m.is_now %} <span class="here">acum</span>{% endif %}</label>
+                    <input id="m{{ m.number }}" name="m{{ m.number }}" maxlength="60" autocomplete="off" value="{{ m.theme }}" placeholder="…">
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">Salvează temele</button>
+        </form>
+    </section>
+
+    <section class="year-card">
+        <h2>Obiectivele anului{% if goals %} <span class="count">{{ goals_done }} din {{ goals|length }}</span>{% endif %}</h2>
+        {% if goals %}
+        <ul class="goals">
+            {% for goal in goals %}
+            <li class="{% if goal.done %}done{% endif %}">
+                <form method="post" action="{% url 'year_goal' goal.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="check" aria-pressed="{% if goal.done %}true{% else %}false{% endif %}" aria-label="{% if goal.done %}Debifează{% else %}Bifează{% endif %}: {{ goal.text }}"></button>
+                </form>
+                <span class="text">{{ goal.text }}</span>
+                <form method="post" action="{% url 'year_goal' goal.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                    <button type="submit" class="del" aria-label="Șterge: {{ goal.text }}">×</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if can_add_goal %}
+        <form method="post" class="add-goal">{% csrf_token %}<input type="hidden" name="action" value="goal_add">
+            <label for="g-text" class="visually-hidden">Un obiectiv nou</label>
+            <input id="g-text" name="text" maxlength="100" autocomplete="off" placeholder="ex. Citesc 12 cărți">
+            <button type="submit" class="btn btn-rose">Adaugă</button>
+        </form>
+        {% else %}<p class="hint">Ai atins limita de obiective. Mai puține înseamnă mai ușor de dus la capăt.</p>{% endif %}
+    </section>
+
+    {% if show_review %}
+    <section class="year-card">
+        <h2>{% if is_current %}Recapitularea anului{% else %}Cum a fost {{ year }}{% endif %}</h2>
+        <p class="hint">Se completează când vrei, de obicei spre sfârșit. Niciun an nu e „ratat".</p>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="review">
+            <label for="r-well">Ce a mers bine</label>
+            <textarea id="r-well" name="review_well" maxlength="2000">{{ plan.review_well|default:"" }}</textarea>
+            <label for="r-leave">Ce las în urmă</label>
+            <textarea id="r-leave" name="review_leave" maxlength="2000">{{ plan.review_leave|default:"" }}</textarea>
+            <button type="submit" class="btn btn-primary">Salvează recapitularea</button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

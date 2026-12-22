@@ -614,3 +614,45 @@ class Note(models.Model):
 
     def __str__(self):
         return self.title or self.text[:40]
+
+
+class YearPlan(models.Model):
+    """One year in the "Anul tău" page: a word, what the user wants to feel,
+    and (towards the end) what went well and what she leaves behind."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="year_plans")
+    year = models.PositiveSmallIntegerField()
+    word = models.CharField(max_length=30, blank=True)
+    feeling = models.CharField(max_length=160, blank=True)
+    review_well = models.TextField(blank=True, max_length=2000)
+    review_leave = models.TextField(blank=True, max_length=2000)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "year"], name="one_year_plan_per_user_per_year")]
+
+    def __str__(self):
+        return f"{self.year}: {self.word}"
+
+
+class MonthTheme(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="month_themes")
+    year = models.PositiveSmallIntegerField()
+    month = models.PositiveSmallIntegerField()
+    theme = models.CharField(max_length=60)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "year", "month"], name="one_theme_per_month"),
+            models.CheckConstraint(condition=models.Q(month__gte=1) & models.Q(month__lte=12), name="month_theme_month_1_to_12"),
+        ]
+
+
+class YearGoal(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="year_goals")
+    year = models.PositiveSmallIntegerField()
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+        indexes = [models.Index(fields=["user", "year"])]

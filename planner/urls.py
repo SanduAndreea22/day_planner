@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    year_view, year_goal_action,
     notes_view, note_new_view, note_edit_view, note_pin,
     projects_view, project_new_view, project_edit_view, project_detail_view, project_step_add, project_step_action, project_progress,
     routines_view, routine_action, routine_step_action,
@@ -87,6 +88,9 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('anul/', year_view, name='year'),
+    path('anul/<int:year>/', year_view, name='year_of'),
+    path('anul/obiectiv/<int:goal_id>/', year_goal_action, name='year_goal'),
     path('note/', notes_view, name='notes'),
     path('note/nou/', note_new_view, name='note_new'),
     path('note/<int:note_id>/', note_edit_view, name='note_edit'),

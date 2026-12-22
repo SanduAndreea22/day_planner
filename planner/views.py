@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -820,6 +820,24 @@ def export_data_view(request):
         ),
     )
 
+    year_plans_csv = _rows_to_csv(
+        ["year", "word", "feeling", "went_well", "leaving_behind"],
+        (
+            [y.year, y.word, y.feeling, y.review_well, y.review_leave]
+            for y in YearPlan.objects.filter(user=user).order_by("year")
+        ),
+    )
+
+    year_themes_csv = _rows_to_csv(
+        ["year", "month", "theme"],
+        ([t.year, t.month, t.theme] for t in MonthTheme.objects.filter(user=user).order_by("year", "month")),
+    )
+
+    year_goals_csv = _rows_to_csv(
+        ["year", "goal", "done"],
+        ([g.year, g.text, g.done] for g in YearGoal.objects.filter(user=user).order_by("year", "position", "id")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -849,6 +867,9 @@ def export_data_view(request):
         zf.writestr("routines.csv", routines_csv)
         zf.writestr("projects.csv", projects_csv)
         zf.writestr("notes.csv", notes_csv)
+        zf.writestr("year_plans.csv", year_plans_csv)
+        zf.writestr("year_month_themes.csv", year_themes_csv)
+        zf.writestr("year_goals.csv", year_goals_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -1314,6 +1335,88 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Your year
+
+YEARS_BACK = 5
+YEARS_AHEAD = 3
+MAX_YEAR_GOALS = 12
+
+
+def _year_allowed(year, today):
+    return today.year - YEARS_BACK <= year <= today.year + YEARS_AHEAD
+
+
+@login_required
+def year_view(request, year=None):
+    today = date.today()
+    year = year or today.year
+    if not _year_allowed(year, today):
+        raise Http404
+    user = request.user
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "year":
+            plan, _ = YearPlan.objects.get_or_create(user=user, year=year)
+            plan.word = " ".join(request.POST.get("word", "").split())[:30]
+            plan.feeling = " ".join(request.POST.get("feeling", "").split())[:160]
+            plan.save(update_fields=["word", "feeling"])
+        elif action == "months":
+            with transaction.atomic():
+                for month in range(1, 13):
+                    theme = " ".join(request.POST.get(f"m{month}", "").split())[:60]
+                    if theme:
+                        MonthTheme.objects.update_or_create(user=user, year=year, month=month, defaults={"theme": theme})
+                    else:
+                        MonthTheme.objects.filter(user=user, year=year, month=month).delete()
+        elif action == "review" and year <= today.year:
+            plan, _ = YearPlan.objects.get_or_create(user=user, year=year)
+            plan.review_well = request.POST.get("review_well", "").strip()[:2000]
+            plan.review_leave = request.POST.get("review_leave", "").strip()[:2000]
+            plan.save(update_fields=["review_well", "review_leave"])
+        elif action == "goal_add":
+            text = " ".join(request.POST.get("text", "").split())[:100]
+            if not text:
+                messages.error(request, "Scrie obiectivul.")
+            else:
+                with transaction.atomic():
+                    get_user_model().objects.select_for_update().get(pk=user.pk)
+                    count = YearGoal.objects.filter(user=user, year=year).count()
+                    if count >= MAX_YEAR_GOALS:
+                        messages.error(request, f"Cel mult {MAX_YEAR_GOALS} obiective pe an. Mai puține înseamnă mai ușor de dus la capăt.")
+                    else:
+                        YearGoal.objects.create(user=user, year=year, text=text, position=count)
+        return redirect("year_of", year=year)
+
+    plan = YearPlan.objects.filter(user=user, year=year).first()
+    themes = dict(MonthTheme.objects.filter(user=user, year=year).values_list("month", "theme"))
+    goals = list(YearGoal.objects.filter(user=user, year=year))
+    return render(request, "planner/year.html", {
+        "year": year,
+        "plan": plan,
+        "months": [{"number": n, "name": MONTHS[n - 1], "theme": themes.get(n, ""), "is_now": year == today.year and n == today.month} for n in range(1, 13)],
+        "goals": goals,
+        "goals_done": sum(1 for g in goals if g.done),
+        "can_add_goal": len(goals) < MAX_YEAR_GOALS,
+        "show_review": year <= today.year,
+        "is_current": year == today.year,
+        "prev_year": year - 1 if _year_allowed(year - 1, today) else None,
+        "next_year": year + 1 if _year_allowed(year + 1, today) else None,
+    })
+
+
+@login_required
+@require_POST
+def year_goal_action(request, goal_id):
+    goal = get_object_or_404(YearGoal, id=goal_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "toggle":
+        goal.done = not goal.done
+        goal.save(update_fields=["done"])
+    elif action == "delete":
+        goal.delete()
+    return redirect("year_of", year=goal.year)
 
 
 # ---------------------------------------------------------------- Notes
