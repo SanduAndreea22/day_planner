@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Casă{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/home_care.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="hc-page">
+    <p class="hc-kicker">Un cămin, pe îndelete</p>
+    <h1>Casa <em>ta</em></h1>
+    <p><a href="{% url 'chore_new' %}" class="btn btn-primary">O treabă nouă</a></p>
+
+    {% if not total %}<p class="hc-empty">Încă nu ai nicio treabă. Începe cu una care revine: spălatul rufelor, udatul florilor, schimbatul așternuturilor.</p>{% endif %}
+
+    {% if due %}
+    <section aria-labelledby="due-h"><h2 id="due-h" class="hc-group">De făcut</h2>
+    <ul class="chores">{% for c in due %}{% include "planner/partials/chore_row.html" with mode="due" %}{% endfor %}</ul></section>
+    {% elif total %}<p class="hc-ok">Nimic de făcut acum. Se vede că ai grijă de casă.</p>{% endif %}
+
+    {% if coming %}
+    <section aria-labelledby="coming-h"><h2 id="coming-h" class="hc-group">Urmează</h2>
+    <ul class="chores">{% for c in coming %}{% include "planner/partials/chore_row.html" with mode="coming" %}{% endfor %}</ul></section>
+    {% endif %}
+
+    <section aria-labelledby="rep-h">
+        <h2 id="rep-h" class="hc-group">De reparat sau de cumpărat pentru casă</h2>
+        {% if repairs_open or repairs_done %}
+        <ul class="repairs">
+            {% for r in repairs_open %}{% include "planner/partials/repair_row.html" %}{% endfor %}
+            {% for r in repairs_done %}{% include "planner/partials/repair_row.html" %}{% endfor %}
+        </ul>
+        {% endif %}
+        <form method="post" action="{% url 'repair_add' %}" class="add-repair">{% csrf_token %}
+            <label for="new-repair" class="visually-hidden">Ceva de reparat sau de cumpărat</label>
+            <input id="new-repair" name="text" maxlength="100" autocomplete="off" placeholder="ex. Becul de pe hol">
+            <button type="submit" class="btn btn-rose">Adaugă</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

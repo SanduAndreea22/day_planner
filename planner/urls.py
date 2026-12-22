@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    home_care_view, chore_new_view, chore_edit_view, chore_done, repair_add, repair_action,
     trips_view, trip_new_view, trip_detail_view, trip_edit_view, packing_add, packing_item_action,
     courses_view, course_new_view, course_detail_view, course_edit_view, lesson_add, lesson_action,
     library_view, book_new_view, book_edit_view,
@@ -96,6 +97,12 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('casa/', home_care_view, name='home_care'),
+    path('casa/treaba/noua/', chore_new_view, name='chore_new'),
+    path('casa/treaba/<int:chore_id>/', chore_edit_view, name='chore_edit'),
+    path('casa/treaba/<int:chore_id>/facut/', chore_done, name='chore_done'),
+    path('casa/reparatii/', repair_add, name='repair_add'),
+    path('casa/reparatie/<int:repair_id>/', repair_action, name='repair'),
     path('calatorii/', trips_view, name='trips'),
     path('calatorii/noua/', trip_new_view, name='trip_new'),
     path('calatorii/<int:trip_id>/', trip_detail_view, name='trip'),

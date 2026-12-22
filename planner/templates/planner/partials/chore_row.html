@@ -1,0 +1,12 @@
+<li class="chore {{ mode }}{% if c.done_today %} just-done{% endif %}">
+    <form method="post" action="{% url 'chore_done' c.id %}">{% csrf_token %}
+        <button type="submit" class="check" aria-pressed="{% if c.done_today %}true{% else %}false{% endif %}" aria-label="{% if c.done_today %}Anulează: {% else %}Am făcut: {% endif %}{{ c.name }}"></button>
+    </form>
+    <a href="{% url 'chore_edit' c.id %}" class="chore-text">
+        <span class="chore-name">{{ c.name }}</span>
+        <span class="chore-meta">{{ c.get_room_display }} · {{ c.get_every_days_display|lower }} ·
+            {% if c.done_today %}făcută azi
+            {% elif mode == "due" %}{% if c.wait_days <= 0 %}azi{% elif c.wait_days == 1 %}te așteaptă de ieri{% else %}te așteaptă de {{ c.wait_days }} zile{% endif %}
+            {% else %}{% if c.in_days == 1 %}mâine{% else %}peste {{ c.in_days }} zile{% endif %}{% endif %}</span>
+    </a>
+</li>

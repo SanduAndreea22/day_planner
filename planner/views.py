@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Casă",
+              Chore.objects.filter(user=user, name__icontains=query),
+              lambda c: {"title": c.name, "text": c.get_room_display(), "url": reverse("chore_edit", args=[c.id])})
         group("Călătorii",
               Trip.objects.filter(user=user).filter(Q(destination__icontains=query) | Q(note__icontains=query)),
               lambda t: {"title": t.destination, "text": t.note, "url": reverse("trip", args=[t.id])})
@@ -920,6 +923,16 @@ def export_data_view(request):
         ),
     )
 
+    chores_csv = _rows_to_csv(
+        ["chore", "room", "every_days", "last_done"],
+        ([c.name, c.room, c.every_days, c.last_done] for c in Chore.objects.filter(user=user).order_by("id")),
+    )
+
+    repairs_csv = _rows_to_csv(
+        ["item", "done"],
+        ([r.text, r.done] for r in RepairItem.objects.filter(user=user).order_by("id")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -953,6 +966,8 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("chores.csv", chores_csv)
+        zf.writestr("home_repairs.csv", repairs_csv)
         zf.writestr("trips.csv", trips_csv)
         zf.writestr("learning.csv", courses_csv)
         zf.writestr("library.csv", library_csv)
@@ -1426,6 +1441,129 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Home
+
+MAX_CHORES = 100
+MAX_REPAIRS = 100
+
+
+def _chore_fields(post):
+    name = " ".join(post.get("name", "").split())[:80]
+    if not name:
+        return None, "Dă treburii un nume."
+    room = post.get("room", "other")
+    if room not in dict(Chore.ROOM_CHOICES):
+        return None, "Alege camera din listă."
+    try:
+        every = int(post.get("every_days", ""))
+    except ValueError:
+        every = 0
+    if every not in dict(Chore.EVERY_CHOICES):
+        return None, "Alege cât de des din listă."
+    return {"name": name, "room": room, "every_days": every}, None
+
+
+@login_required
+def home_care_view(request):
+    today = date.today()
+    chores = list(Chore.objects.filter(user=request.user))
+    due, coming = [], []
+    for c in chores:
+        c.due = c.due_date
+        c.wait_days = (today - c.due).days
+        c.in_days = (c.due - today).days
+        c.done_today = c.last_done == today
+        (due if c.due <= today else coming).append(c)
+    due.sort(key=lambda c: (c.due, c.id))
+    coming.sort(key=lambda c: (c.due, c.id))
+    repairs = list(RepairItem.objects.filter(user=request.user))
+    return render(request, "planner/home_care.html", {
+        "due": due, "coming": coming, "total": len(chores),
+        "repairs_open": [r for r in repairs if not r.done], "repairs_done": [r for r in repairs if r.done],
+    })
+
+
+@login_required
+def chore_new_view(request):
+    if request.method == "POST":
+        fields, error = _chore_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("chore_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Chore.objects.filter(user=request.user).count() >= MAX_CHORES:
+                messages.error(request, f"Ai {MAX_CHORES} de treburi, limita. Șterge câteva.")
+                return redirect("home_care")
+            Chore.objects.create(user=request.user, **fields)
+        messages.success(request, "Treaba a fost adăugată.")
+        return redirect("home_care")
+    return render(request, "planner/chore_form.html", {"chore": None, "rooms": Chore.ROOM_CHOICES, "everys": Chore.EVERY_CHOICES})
+
+
+@login_required
+def chore_edit_view(request, chore_id):
+    chore = get_object_or_404(Chore, id=chore_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            chore.delete()
+            messages.success(request, "Treaba a fost ștearsă.")
+            return redirect("home_care")
+        fields, error = _chore_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("chore_edit", chore_id=chore.id)
+        for key, value in fields.items():
+            setattr(chore, key, value)
+        chore.save()
+        messages.success(request, "Salvat.")
+        return redirect("home_care")
+    return render(request, "planner/chore_form.html", {"chore": chore, "rooms": Chore.ROOM_CHOICES, "everys": Chore.EVERY_CHOICES})
+
+
+@login_required
+@require_POST
+def chore_done(request, chore_id):
+    """Tick a chore as done today; ticking again the same day undoes it."""
+    chore = get_object_or_404(Chore, id=chore_id, user=request.user)
+    today = date.today()
+    if chore.last_done == today:
+        chore.last_done, chore.previous_done = chore.previous_done, None
+    else:
+        chore.previous_done, chore.last_done = chore.last_done, today
+    chore.save(update_fields=["last_done", "previous_done"])
+    return redirect("home_care")
+
+
+@login_required
+@require_POST
+def repair_add(request):
+    text = " ".join(request.POST.get("text", "").split())[:100]
+    if not text:
+        messages.error(request, "Scrie ce e de reparat sau de cumpărat.")
+        return redirect("home_care")
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if RepairItem.objects.filter(user=request.user).count() >= MAX_REPAIRS:
+            messages.error(request, f"Cel mult {MAX_REPAIRS} de lucruri pe listă. Șterge ce s-a rezolvat.")
+        else:
+            RepairItem.objects.create(user=request.user, text=text)
+    return redirect("home_care")
+
+
+@login_required
+@require_POST
+def repair_action(request, repair_id):
+    item = get_object_or_404(RepairItem, id=repair_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "toggle":
+        item.done = not item.done
+        item.save(update_fields=["done"])
+    elif action == "delete":
+        item.delete()
+    return redirect("home_care")
 
 
 # ---------------------------------------------------------------- Trips

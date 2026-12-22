@@ -907,3 +907,46 @@ class PackingItem(models.Model):
 
     class Meta:
         ordering = ["position", "id"]
+
+
+class Chore(models.Model):
+    """A household task that comes back: every N days. Due date is derived from the last time it was done."""
+    ROOM_CHOICES = [
+        ("kitchen", "Bucătărie"), ("bathroom", "Baie"), ("bedroom", "Dormitor"),
+        ("living", "Living"), ("outside", "Afară, balcon"), ("other", "Altele"),
+    ]
+    EVERY_CHOICES = [(1, "În fiecare zi"), (3, "La 3 zile"), (7, "Săptămânal"), (14, "La 2 săptămâni"),
+                     (30, "Lunar"), (90, "La 3 luni"), (180, "La 6 luni")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chores")
+    name = models.CharField(max_length=80)
+    room = models.CharField(max_length=10, choices=ROOM_CHOICES, default="other")
+    every_days = models.PositiveSmallIntegerField(choices=EVERY_CHOICES, default=7)
+    last_done = models.DateField(null=True, blank=True)
+    previous_done = models.DateField(null=True, blank=True)       # lets a mistaken tick be undone
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [models.Index(fields=["user"])]
+        constraints = [models.CheckConstraint(condition=models.Q(every_days__gte=1) & models.Q(every_days__lte=365), name="chore_every_1_to_365")]
+
+    @property
+    def due_date(self):
+        if self.last_done:
+            return self.last_done + timedelta(days=self.every_days)
+        return timezone.localdate(self.created_at)
+
+    def __str__(self):
+        return self.name
+
+
+class RepairItem(models.Model):
+    """Something in the house to fix or buy. No money, no bills."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="repairs")
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["done", "id"]
+        indexes = [models.Index(fields=["user", "done"])]

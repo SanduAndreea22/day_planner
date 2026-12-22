@@ -1,0 +1,32 @@
+.hc-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.hc-page.narrow { max-width: 620px; }
+.hc-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.hc-kicker a { color: var(--text-muted); }
+.hc-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; }
+.hc-group { font-size: 1.25rem; margin: 1.8rem 0 0.7rem; }
+.hc-empty, .hc-ok { color: var(--text-muted); max-width: 36rem; }
+.chores, .repairs { list-style: none; padding: 0.2rem 1.1rem; margin: 0; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.chore, .repairs li { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); }
+.chore:last-child, .repairs li:last-child { border-bottom: 0; }
+.chore form, .repairs li form { display: block; }
+.chore-text { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0.7rem 0; color: var(--text-main); text-decoration: none; min-height: 44px; box-sizing: border-box; }
+.chore-name { overflow-wrap: anywhere; }
+.chore-meta { font-size: 0.86rem; color: var(--text-muted); }
+.chore.due .chore-meta { color: var(--terracotta, #C8654A); }
+.chore.just-done .chore-name { text-decoration: line-through; color: var(--text-muted); }
+.chore.just-done .chore-meta { color: var(--text-muted); }
+.check { width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; }
+.check::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.just-done .check::before, .repairs li.done .check::before { background: var(--terracotta, #C8654A); border-color: var(--terracotta, #C8654A); }
+.just-done .check::after, .repairs li.done .check::after { content: ""; position: absolute; left: 17px; top: 13px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check:focus-visible, .del:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; border-radius: 50%; }
+.repairs .text { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; }
+.repairs li.done .text { text-decoration: line-through; color: var(--text-muted); }
+.del { width: 44px; height: 44px; background: none; border: 0; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; }
+.add-repair { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; margin-top: 0.8rem; }
+.add-repair input, .hc-form input, .hc-form select { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.hc-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.hc-form label { font-weight: 500; font-size: 0.9rem; }
+.hc-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }

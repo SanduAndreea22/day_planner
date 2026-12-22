@@ -146,7 +146,7 @@ def test_menu_is_grouped_and_every_page_is_still_linked(client, django_user_mode
     groups = ["Planificare", "Viața ta", "Scris", "Privire de ansamblu", "Contul tău"]
     positions = [html.index(f'<span class="nav-group">{g}</span>') for g in groups]
     assert positions == sorted(positions)
-    for name in ("habits", "routines", "goals", "challenges", "projects", "bucket", "meals", "workouts", "trips",
+    for name in ("habits", "routines", "goals", "challenges", "projects", "bucket", "meals", "workouts", "trips", "home_care",
                  "courses", "library", "notes", "brain_dump", "journal", "week", "year", "search"):
         assert f'href="{reverse(name)}"' in html, name
     # each link sits under its own group heading

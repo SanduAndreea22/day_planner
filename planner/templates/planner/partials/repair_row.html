@@ -1,0 +1,9 @@
+<li class="{% if r.done %}done{% endif %}">
+    <form method="post" action="{% url 'repair' r.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+        <button type="submit" class="check" aria-pressed="{% if r.done %}true{% else %}false{% endif %}" aria-label="{% if r.done %}Redeschide{% else %}Rezolvat{% endif %}: {{ r.text }}"></button>
+    </form>
+    <span class="text">{{ r.text }}</span>
+    <form method="post" action="{% url 'repair' r.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="del" aria-label="Șterge: {{ r.text }}">×</button>
+    </form>
+</li>

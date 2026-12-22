@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if chore %}Editează treaba{% else %}O treabă nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/home_care.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="hc-page narrow">
+    <p class="hc-kicker"><a href="{% url 'home_care' %}">‹ Înapoi la casă</a></p>
+    <h1>{% if chore %}Editează <em>treaba</em>{% else %}O treabă <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="hc-form">{% csrf_token %}
+        <label for="c-name">Ce trebuie făcut?</label>
+        <input id="c-name" name="name" maxlength="80" required autocomplete="off" value="{{ chore.name|default:'' }}" placeholder="ex. Schimb așternuturile">
+        <label for="c-room">În ce cameră?</label>
+        <select id="c-room" name="room">{% for value, label in rooms %}<option value="{{ value }}"{% if chore.room == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label for="c-every">Cât de des?</label>
+        <select id="c-every" name="every_days">{% for value, label in everys %}<option value="{{ value }}"{% if chore.every_days == value or not chore and value == 7 %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-primary">{% if chore %}Salvează{% else %}Adaugă treaba{% endif %}</button>
+    </form>
+    {% if chore %}
+    <form method="post" class="hc-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge treaba</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
