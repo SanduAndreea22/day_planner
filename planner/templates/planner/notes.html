@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Note{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/notes.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="notes-page">
+    <p class="notes-kicker">Ce vrei să-ți amintești</p>
+    <h1>Notele <em>tale</em></h1>
+
+    <div class="notes-tools">
+        <a href="{% url 'note_new' %}" class="btn btn-primary">Notă nouă</a>
+        <form method="get" action="{% url 'search' %}" role="search" class="notes-search">
+            <label for="notes-q" class="visually-hidden">Caută în tot ce ai scris</label>
+            <input id="notes-q" type="search" name="q" placeholder="Caută în tot ce ai scris" maxlength="100">
+            <button type="submit" class="btn btn-rose">Caută</button>
+        </form>
+    </div>
+
+    {% if pinned %}
+    <h2 class="notes-group">Fixate</h2>
+    <div class="notes-grid">{% for note in pinned %}{% include "planner/partials/note_card.html" %}{% endfor %}</div>
+    {% endif %}
+
+    {% if others %}
+    {% if pinned %}<h2 class="notes-group">Celelalte</h2>{% endif %}
+    <div class="notes-grid">{% for note in others %}{% include "planner/partials/note_card.html" %}{% endfor %}</div>
+    {% endif %}
+
+    {% if not total %}<p class="notes-empty">Încă nu ai nicio notă. Începe cu ceva ce nu vrei să uiți: o rețetă, un număr de telefon, o idee.</p>{% endif %}
+</div>
+{% endblock %}

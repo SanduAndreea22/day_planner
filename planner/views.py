@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -697,32 +697,42 @@ def productivity_chart_view(request):
     return render(request, "planner/chart/productivity.html", {"data": data, "start": start, "end": end, "offset": offset})
 
 
+SEARCH_PER_GROUP = 15
+
+
 @login_required
 def search_view(request):
-    query = request.GET.get("q", "").strip()
-    mood_filter = request.GET.get("mood", "")
-
-    days = Day.objects.filter(user=request.user)
+    """One search over everything the user has written: notes, journal,
+    projects, the brain dump and the older day pages."""
+    query = request.GET.get("q", "").strip()[:100]
+    groups = []
     if query:
-        days = days.filter(notes__icontains=query)
-    if mood_filter:
-        days = days.filter(mood=mood_filter)
-    if not query and not mood_filter:
-        # Browsing: skip days that hold nothing (a Day row exists as soon as a page is opened).
-        days = days.exclude((Q(mood__isnull=True) | Q(mood="")) & Q(notes=""))
-    days = days.order_by("-date")
+        user = request.user
+        def group(label, queryset, build):
+            # Cut in the database, so a user with thousands of notes does not load them all.
+            items = [build(row) for row in queryset[:SEARCH_PER_GROUP]]
+            if items:
+                groups.append({"label": label, "items": items})
 
-    page = Paginator(days, 20).get_page(request.GET.get("page"))
-    keep = request.GET.copy()
-    keep.pop("page", None)
-
+        group("Note",
+              Note.objects.filter(user=user).filter(Q(title__icontains=query) | Q(text__icontains=query)),
+              lambda n: {"title": n.title or "Notă fără titlu", "text": n.text, "url": reverse("note_edit", args=[n.id])})
+        group("Jurnal",
+              JournalEntry.objects.filter(user=user, text__icontains=query),
+              lambda e: {"title": date_ro(e.date), "text": e.text, "url": reverse("journal_day", args=[e.date.year, e.date.month, e.date.day])})
+        group("Proiecte",
+              Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
+              lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Brain dump",
+              BrainDumpItem.objects.filter(user=user, text__icontains=query),
+              lambda i: {"title": i.get_kind_display(), "text": i.text, "url": reverse("brain_dump")})
+        group("Zile mai vechi",
+              Day.objects.filter(user=user, notes__icontains=query).order_by("-date"),
+              lambda d: {"title": date_ro(d.date), "text": d.notes, "url": reverse("day_detail", args=[d.date.year, d.date.month, d.date.day])})
     return render(request, "planner/search.html", {
-        "days": list(page.object_list),
-        "page": page,
-        "total": page.paginator.count,
         "query": query,
-        "mood_filter": mood_filter,
-        "querystring": keep.urlencode(),
+        "groups": groups,
+        "total": sum(len(g["items"]) for g in groups),
     })
 
 
@@ -802,6 +812,14 @@ def export_data_view(request):
         ),
     )
 
+    notes_csv = _rows_to_csv(
+        ["title", "text", "pinned", "created_at", "updated_at"],
+        (
+            [n.title, n.text, n.pinned, n.created_at, n.updated_at]
+            for n in Note.objects.filter(user=user).order_by("created_at", "id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -830,6 +848,7 @@ def export_data_view(request):
         zf.writestr("sleep.csv", sleep_csv)
         zf.writestr("routines.csv", routines_csv)
         zf.writestr("projects.csv", projects_csv)
+        zf.writestr("notes.csv", notes_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -1295,6 +1314,75 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Notes
+
+MAX_NOTES = 300
+NOTE_TEXT_MAX = 10000
+
+
+def _note_fields(post):
+    title = " ".join(post.get("title", "").split())[:80]
+    text = post.get("text", "").strip()[:NOTE_TEXT_MAX]
+    return title, text
+
+
+@login_required
+def notes_view(request):
+    notes = list(Note.objects.filter(user=request.user))
+    return render(request, "planner/notes.html", {
+        "pinned": [n for n in notes if n.pinned],
+        "others": [n for n in notes if not n.pinned],
+        "total": len(notes),
+    })
+
+
+@login_required
+def note_new_view(request):
+    if request.method == "POST":
+        title, text = _note_fields(request.POST)
+        if not title and not text:
+            messages.error(request, "Scrie măcar un titlu sau câteva rânduri.")
+            return redirect("note_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Note.objects.filter(user=request.user).count() >= MAX_NOTES:
+                messages.error(request, f"Ai atins limita de {MAX_NOTES} de note. Șterge una veche mai întâi.")
+                return redirect("notes")
+            Note.objects.create(user=request.user, title=title, text=text, pinned=request.POST.get("pinned") == "on")
+        messages.success(request, "Nota a fost salvată.")
+        return redirect("notes")
+    return render(request, "planner/note_form.html", {"note": None, "text_max": NOTE_TEXT_MAX})
+
+
+@login_required
+def note_edit_view(request, note_id):
+    note = get_object_or_404(Note, id=note_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            note.delete()
+            messages.success(request, "Nota a fost ștearsă.")
+            return redirect("notes")
+        title, text = _note_fields(request.POST)
+        if not title and not text:
+            messages.error(request, "O notă goală nu se poate salva. Dacă n-o mai vrei, șterge-o.")
+            return redirect("note_edit", note_id=note.id)
+        note.title, note.text = title, text
+        note.pinned = request.POST.get("pinned") == "on"
+        note.save()
+        messages.success(request, "Salvat.")
+        return redirect("notes")
+    return render(request, "planner/note_form.html", {"note": note, "text_max": NOTE_TEXT_MAX})
+
+
+@login_required
+@require_POST
+def note_pin(request, note_id):
+    note = get_object_or_404(Note, id=note_id, user=request.user)
+    note.pinned = not note.pinned
+    note.save(update_fields=["pinned"])
+    return redirect("notes")
 
 
 # ---------------------------------------------------------------- Projects

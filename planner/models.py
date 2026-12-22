@@ -598,3 +598,19 @@ class ProjectStep(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class Note(models.Model):
+    """A free note: an optional title and some text. Pinned notes stay on top."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notes")
+    title = models.CharField(max_length=80, blank=True)
+    text = models.TextField(blank=True, max_length=10000)
+    pinned = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-pinned", "-updated_at", "-id"]
+
+    def __str__(self):
+        return self.title or self.text[:40]

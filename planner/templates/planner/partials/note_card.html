@@ -1,0 +1,9 @@
+<article class="note-card{% if note.pinned %} pinned{% endif %}">
+    <a href="{% url 'note_edit' note.id %}" class="note-link">
+        <h3>{{ note.title|default:"Notă fără titlu" }}</h3>
+        {% if note.text %}<p>{{ note.text|truncatechars:220 }}</p>{% endif %}
+    </a>
+    <form method="post" action="{% url 'note_pin' note.id %}">{% csrf_token %}
+        <button type="submit" class="pin-btn" aria-pressed="{% if note.pinned %}true{% else %}false{% endif %}">{% if note.pinned %}Scoate din fixate{% else %}Fixează sus{% endif %}<span class="visually-hidden">: {{ note.title|default:"notă fără titlu" }}</span></button>
+    </form>
+</article>

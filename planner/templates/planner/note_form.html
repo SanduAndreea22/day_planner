@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if note %}Editează nota{% else %}Notă nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/notes.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="notes-page narrow">
+    <p class="notes-kicker"><a href="{% url 'notes' %}">‹ Toate notele</a></p>
+    <h1>{% if note %}Editează <em>nota</em>{% else %}O notă <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="note-form">
+        {% csrf_token %}
+        <label for="n-title">Titlu (opțional)</label>
+        <input id="n-title" name="title" maxlength="80" autocomplete="off" value="{{ note.title|default:'' }}" placeholder="ex. Rețeta de clătite">
+        <label for="n-text">Ce vrei să ții minte</label>
+        <textarea id="n-text" name="text" maxlength="{{ text_max }}" placeholder="Scrie liber…">{{ note.text|default:"" }}</textarea>
+        <label class="pin-check"><input type="checkbox" name="pinned"{% if note.pinned %} checked{% endif %}> Fixează sus</label>
+        <button type="submit" class="btn btn-primary">Salvează</button>
+    </form>
+    {% if note %}
+    <form method="post" class="note-delete">
+        {% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge nota</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

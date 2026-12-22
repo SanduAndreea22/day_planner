@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent, Habit, BrainDumpItem, JournalEntry, SleepLog
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Subscription, BillingEvent, Habit, BrainDumpItem, JournalEntry, SleepLog, Note
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -87,3 +87,10 @@ class SleepLogAdmin(admin.ModelAdmin):
     # Body data: the admin shows that a day exists, never the values.
     list_display = ("user", "date")
     exclude = ("hours", "rested", "energy")
+
+
+@admin.register(Note)
+class NoteAdmin(admin.ModelAdmin):
+    # Personal writing: the admin shows that a note exists, never its content.
+    list_display = ("user", "created_at")
+    exclude = ("title", "text")
