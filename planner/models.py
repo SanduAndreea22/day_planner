@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Lower
 
 class UserProfile(models.Model):
     user = models.OneToOneField(
@@ -157,3 +158,77 @@ class EveningReflection(models.Model):
 
     def __str__(self):
         return f"Reflection – {self.day.user.email} – {self.day.date}"
+
+
+class Habit(models.Model):
+    """A small recurring thing the user wants to notice, e.g. "Drink water".
+
+    There are deliberately no streak or score fields: the app only records
+    which days a habit was done, never how many in a row.
+    """
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="habits"
+    )
+    name = models.CharField(max_length=60)
+    archived = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            # Enforced in the database so a double click can't create two
+            # active habits that differ only by letter case.
+            models.UniqueConstraint(
+                Lower("name"), "user",
+                condition=models.Q(archived=False),
+                name="unique_active_habit_name_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class HabitLog(models.Model):
+    habit = models.ForeignKey(
+        Habit,
+        on_delete=models.CASCADE,
+        related_name="logs"
+    )
+    date = models.DateField()
+
+    class Meta:
+        unique_together = ("habit", "date")
+        ordering = ["date"]
+
+    def __str__(self):
+        return f"{self.habit.name} – {self.date}"
+
+
+class BrainDumpItem(models.Model):
+    KIND_TASK = "task"
+    KIND_WISH = "wish"
+    KIND_NOTE = "note"
+    KIND_CHOICES = [
+        (KIND_TASK, "Things to do"),
+        (KIND_WISH, "Wishes and goals"),
+        (KIND_NOTE, "Notes and ideas"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="brain_dump_items"
+    )
+    text = models.CharField(max_length=300)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_NOTE)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["done", "-created_at", "-id"]
+
+    def __str__(self):
+        return self.text[:60]

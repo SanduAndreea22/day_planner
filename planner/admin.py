@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback
+from .models import Quote, Day, TimeBlock, UserProfile, EveningReflection, Feedback, Habit, BrainDumpItem
 
 @admin.register(Quote)
 class QuoteAdmin(admin.ModelAdmin):
@@ -37,3 +37,13 @@ class FeedbackAdmin(admin.ModelAdmin):
     search_fields = ("user__email", "message")
 
 
+
+
+@admin.register(Habit)
+class HabitAdmin(admin.ModelAdmin):
+    list_display = ("name", "user", "archived")
+
+@admin.register(BrainDumpItem)
+class BrainDumpItemAdmin(admin.ModelAdmin):
+    list_display = ("text", "user", "kind", "done")
+    list_filter = ("kind", "done")

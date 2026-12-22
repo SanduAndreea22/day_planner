@@ -7,17 +7,18 @@ from calendar import monthrange
 from secrets import choice
 from types import SimpleNamespace
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.http import Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile
+from .models import Day, TimeBlock, Quote, EveningReflection, UserProfile, Habit, HabitLog, BrainDumpItem
+from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
 
@@ -794,12 +795,215 @@ def export_data_view(request):
         ),
     )
 
+    habits_csv = _rows_to_csv(
+        ["habit", "date"],
+        (
+            [log.habit.name, log.date]
+            for log in HabitLog.objects.filter(habit__user=user).select_related("habit").order_by("habit__name", "date")
+        ),
+    )
+
+    brain_dump_csv = _rows_to_csv(
+        ["text", "list", "done", "created_at"],
+        (
+            [i.text, i.get_kind_display(), i.done, i.created_at]
+            for i in BrainDumpItem.objects.filter(user=user).order_by("created_at", "id")
+        ),
+    )
+
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as zf:
         zf.writestr("days.csv", days_csv)
         zf.writestr("time_blocks.csv", blocks_csv)
         zf.writestr("reflections.csv", reflections_csv)
+        zf.writestr("habits.csv", habits_csv)
+        zf.writestr("brain_dump.csv", brain_dump_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
     return response
+
+
+# ---------------------------------------------------------------- Habits
+
+HABIT_NAME_MAX = 60
+MAX_HABITS = 20
+MAX_HABITS_TOTAL = 100   # active + put away, so archiving can't be used to pile up rows
+HABIT_BACKFILL_DAYS = 14   # how far back a day can still be ticked
+
+
+def _recent_days(today, count=7):
+    return [today - timedelta(days=n) for n in range(count - 1, -1, -1)]
+
+
+@login_required
+def habits_view(request):
+    today = date.today()
+    if request.method == "POST":
+        name = " ".join(request.POST.get("name", "").split())[:HABIT_NAME_MAX]
+        if not name:
+            messages.error(request, "Give the habit a short name first.")
+            return redirect("habits")
+        try:
+            with transaction.atomic():
+                # Lock the user's row so two simultaneous adds can't both pass the limit.
+                get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                if Habit.objects.filter(user=request.user).count() >= MAX_HABITS_TOTAL:
+                    messages.error(request, "You have reached the limit for habits, including ones put away. Delete an old one first.")
+                elif Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
+                    messages.error(request, f"That is plenty for now: {MAX_HABITS} habits at a time.")
+                else:
+                    Habit.objects.create(user=request.user, name=name)
+                    messages.success(request, "Habit added.")
+        except IntegrityError:
+            messages.error(request, "You already have a habit with that name.")
+        return redirect("habits")
+
+    days = _recent_days(today)
+    habits = list(Habit.objects.filter(user=request.user, archived=False))
+    month_start = today.replace(day=1)
+    logs = HabitLog.objects.filter(habit__in=habits, date__gte=min(month_start, days[0]))
+    done = {}
+    for log in logs:
+        done.setdefault(log.habit_id, set()).add(log.date)
+
+    rows = []
+    for habit in habits:
+        dates = done.get(habit.id, set())
+        rows.append({
+            "habit": habit,
+            "cells": [{"date": d, "done": d in dates, "is_today": d == today} for d in days],
+            "done_today": today in dates,
+            "month_count": sum(1 for d in dates if d >= month_start),
+        })
+
+    return render(request, "planner/habits.html", {
+        "rows": rows,
+        "today": today,
+        "month_name": MONTH_NAMES[today.month],
+        "days_so_far": today.day,
+        "archived": list(Habit.objects.filter(user=request.user, archived=True)),
+    })
+
+
+@login_required
+@require_POST
+def toggle_habit(request, habit_id):
+    habit = get_object_or_404(Habit, id=habit_id, user=request.user, archived=False)
+    today = date.today()
+    try:
+        target = date.fromisoformat(request.POST.get("date", ""))
+    except ValueError:
+        target = today
+    if target > today or target < today - timedelta(days=HABIT_BACKFILL_DAYS):
+        return redirect("habits")
+    log, created = HabitLog.objects.get_or_create(habit=habit, date=target)
+    if not created:
+        log.delete()
+    return redirect("habits")
+
+
+@login_required
+@require_POST
+def archive_habit(request, habit_id):
+    habit = get_object_or_404(Habit, id=habit_id, user=request.user)
+    habit.archived = True
+    habit.save(update_fields=["archived"])
+    messages.success(request, "Habit put away. Your past days are kept.")
+    return redirect("habits")
+
+
+@login_required
+@require_POST
+def restore_habit(request, habit_id):
+    habit = get_object_or_404(Habit, id=habit_id, user=request.user, archived=True)
+    try:
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
+                messages.error(request, f"That is plenty for now: {MAX_HABITS} habits at a time.")
+            else:
+                habit.archived = False
+                habit.save(update_fields=["archived"])
+                messages.success(request, "Habit is back.")
+    except IntegrityError:
+        messages.error(request, "You already have an active habit with that name.")
+    return redirect("habits")
+
+
+@login_required
+@require_POST
+def delete_habit(request, habit_id):
+    habit = get_object_or_404(Habit, id=habit_id, user=request.user, archived=True)
+    habit.delete()
+    messages.success(request, "Habit and its past days deleted.")
+    return redirect("habits")
+
+
+# ------------------------------------------------------------ Brain dump
+
+DUMP_ITEMS_SHOWN = 25   # per list; the rest sit behind "show all" so the page stays light
+
+@login_required
+def brain_dump_view(request):
+    if request.method == "POST":
+        lines = split_dump(request.POST.get("dump", ""))
+        if not lines:
+            messages.error(request, "Write something first, anything at all.")
+            return redirect("brain_dump")
+        with transaction.atomic():
+            # Lock the user's row so two simultaneous dumps can't both pass the limit.
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            room = MAX_ITEMS_PER_USER - BrainDumpItem.objects.filter(user=request.user).count()
+            if room <= 0:
+                messages.error(request, "Your brain dump is full. Clear a few finished items first.")
+                return redirect("brain_dump")
+            BrainDumpItem.objects.bulk_create([
+                BrainDumpItem(user=request.user, text=text, kind=classify(text))
+                for text in lines[:room]
+            ])
+        messages.success(request, "Sorted. Move anything that landed in the wrong place.")
+        return redirect("brain_dump")
+
+    items = list(BrainDumpItem.objects.filter(user=request.user))
+    show_all = request.GET.get("all")
+    groups = []
+    for value, label in BrainDumpItem.KIND_CHOICES:
+        in_kind = [i for i in items if i.kind == value]
+        expanded = show_all == value
+        groups.append({
+            "kind": value,
+            "label": label,
+            "items": in_kind if expanded else in_kind[:DUMP_ITEMS_SHOWN],
+            "hidden": 0 if expanded else max(len(in_kind) - DUMP_ITEMS_SHOWN, 0),
+            "count": len(in_kind),
+        })
+    return render(request, "planner/brain_dump.html", {
+        "groups": groups,
+        "total": len(items),
+        "kinds": BrainDumpItem.KIND_CHOICES,
+        "today": date.today(),
+    })
+
+
+@login_required
+@require_POST
+def brain_dump_item_action(request, item_id):
+    item = get_object_or_404(BrainDumpItem, id=item_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "toggle":
+        item.done = not item.done
+        item.save(update_fields=["done"])
+    elif action == "move" and request.POST.get("kind") in dict(BrainDumpItem.KIND_CHOICES):
+        item.kind = request.POST["kind"]
+        item.save(update_fields=["kind"])
+    elif action == "delete":
+        item.delete()
+    return redirect("brain_dump")
+
+
+@login_required
+@require_POST
+def brain_dump_clear_done(request):
+    BrainDumpItem.objects.filter(user=request.user, done=True).delete()
+    return redirect("brain_dump")

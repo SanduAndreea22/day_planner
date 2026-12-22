@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Brain dump{% endblock %}
+{% block extra_head %}{% load static %}<link rel="stylesheet" href="{% static 'planner/tools.css' %}">{% endblock %}
+
+{% block content %}
+<div class="legal-card tool-card">
+    <h1 class="title-gradient">Brain dump</h1>
+    <p class="updated-date">Write everything that is on your mind, one thing per line. It gets sorted into three lists, and you can move anything that landed in the wrong one.</p>
+
+    <form method="post" class="tool-form">
+        {% csrf_token %}
+        <label for="dump">What is on your mind?</label>
+        <textarea id="dump" name="dump" placeholder="pilates at 8&#10;a gift for mom&#10;I want to read 20 books this year&#10;idea: movie night with the girls"></textarea>
+        <button type="submit" class="btn btn-primary">Sort it</button>
+    </form>
+
+    {% if total %}
+    <div class="dump-grid">
+        {% for group in groups %}
+        <section class="dump-col" aria-labelledby="col-{{ group.kind }}">
+            <h2 id="col-{{ group.kind }}">{{ group.label }}</h2>
+            {% for item in group.items %}
+            <div class="dump-item{% if item.done %} done{% endif %}">
+                <form method="post" action="{% url 'brain_dump_item' item.id %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="btn-text" aria-pressed="{% if item.done %}true{% else %}false{% endif %}" aria-label="{% if item.done %}Mark not done{% else %}Mark done{% endif %}: {{ item.text }}">{% if item.done %}☑{% else %}☐{% endif %}</button>
+                </form>
+                <span class="text">{{ item.text }}</span>
+                <form method="post" action="{% url 'brain_dump_item' item.id %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="move">
+                    <label class="visually-hidden" for="move-{{ item.id }}">Move “{{ item.text }}” to</label>
+                    <select id="move-{{ item.id }}" name="kind" onchange="this.form.submit()">
+                        {% for value, label in kinds %}<option value="{{ value }}" {% if value == item.kind %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    <noscript><button type="submit" class="btn-text">Move</button></noscript>
+                </form>
+                <form method="post" action="{% url 'brain_dump_item' item.id %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="delete">
+                    <button type="submit" class="btn-text danger" aria-label="Delete: {{ item.text }}">✕</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="dump-empty">Nothing here.</p>
+            {% endfor %}
+            {% if group.hidden %}<a class="btn-text" href="?all={{ group.kind }}">Show all {{ group.count }}</a>{% endif %}
+        </section>
+        {% endfor %}
+    </div>
+    <form method="post" action="{% url 'brain_dump_clear_done' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-text">Clear finished items</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
