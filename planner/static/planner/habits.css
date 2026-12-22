@@ -1,0 +1,52 @@
+/* Habits page: add form, month grid, streak line. */
+.habits-page { max-width: 960px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.habits-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.habits-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 0.6rem; }
+.habits-intro { color: var(--text-muted); max-width: 38rem; margin: 0 0 1.8rem; }
+
+.habit-add { display: flex; gap: 0.8rem; align-items: flex-end; flex-wrap: wrap; background: #fff; border-radius: var(--radius-lg); padding: 1.3rem; box-shadow: var(--shadow); margin-bottom: 2rem; }
+.habit-add label { display: block; font-weight: 500; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.habit-add-name { flex: 1 1 240px; }
+.habit-add-target { flex: 0 0 9.5rem; }
+.habit-add input { width: 100%; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); color: var(--text-main); box-sizing: border-box; }
+
+.month-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.month-nav a { color: var(--text-main); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
+.month-name { font-size: 1.5rem; margin: 0; text-transform: capitalize; }
+
+.habit-card { background: #fff; border-radius: var(--radius-lg); padding: 1.5rem 1.5rem 1rem; box-shadow: var(--shadow); margin-bottom: 1.1rem; }
+.habit-card-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 1rem; }
+.habit-card h3 { font-size: 1.4rem; margin: 0; }
+.habit-sub { color: var(--text-muted); font-size: 0.9rem; margin: 0.15rem 0 0; }
+.habit-streak { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; text-align: right; }
+.streak { display: inline-flex; align-items: flex-end; gap: 0.45rem; font-weight: 600; }
+.streak-soft { color: var(--text-muted); font-size: 0.9rem; max-width: 18rem; }
+.habit-month-count { color: var(--text-muted); font-size: 0.85rem; }
+
+.month-scroll { overflow-x: auto; padding-bottom: 0.4rem; }
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; min-width: 0; }
+.cell { height: 34px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-main); color: var(--text-muted); font: inherit; font-size: 0.8rem; display: grid; place-items: center; padding: 0; cursor: pointer; }
+button.cell:hover { border-color: var(--primary); }
+.cell.done { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.cell.partial { background: var(--sage); border-color: var(--sage); color: var(--text-main); font-weight: 600; }
+.cell.future { background: transparent; border-style: dashed; opacity: 0.55; }
+.cell.locked { cursor: default; }
+.cell.today { outline: 2px solid var(--text-main); outline-offset: 2px; }
+.cell:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; }
+
+.habit-card-foot { margin-top: 0.4rem; }
+.btn-text { background: none; border: 0; padding: 0.7rem 0; min-height: 44px; font: inherit; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+.btn-text:hover { color: var(--text-main); }
+.btn-text.danger { color: var(--danger); }
+.habits-empty { color: var(--text-muted); }
+.archived-title { font-size: 1.4rem; margin: 2.4rem 0 0.6rem; }
+.archived-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.4rem 0; border-top: 1px solid var(--border); }
+.archived-actions { display: flex; gap: 1.2rem; }
+.archived-actions form { display: contents; }
+
+@media (max-width: 640px) {
+    .habits-page { padding: 1.4rem 1rem 1rem; }
+    .habit-streak { align-items: flex-start; text-align: left; }
+    .month-grid { grid-template-columns: repeat(7, 1fr); }
+    .cell { height: 40px; }
+}

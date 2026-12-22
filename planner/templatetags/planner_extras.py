@@ -30,3 +30,17 @@ def snippet(text, query):
     if query:
         safe = re.sub("(" + re.escape(escape(query)) + ")", r"<mark>\1</mark>", safe, flags=re.IGNORECASE)
     return mark_safe(prefix + safe + suffix)
+
+
+@register.filter
+def zile(n):
+    """1 zi, 5 zile, 12 zile, 20 de zile, 101 zile, 120 de zile."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return ""
+    if n == 1:
+        return "1 zi"
+    if n == 0 or 1 <= n % 100 <= 19:
+        return f"{n} zile"
+    return f"{n} de zile"

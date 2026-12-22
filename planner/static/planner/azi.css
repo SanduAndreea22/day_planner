@@ -11,6 +11,14 @@
 .azi-link { display: inline-block; margin-top: 1rem; color: var(--text-main); font-weight: 500; }
 
 .habit-line { display: flex; align-items: center; gap: 0.9rem; background: var(--bg-main); border-radius: 16px; padding: 0.55rem 1rem 0.55rem 0.8rem; }
+.habit-form { display: contents; }
+.habit-line-name small { color: var(--text-muted); font-size: 0.9rem; }
+.habit-step { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--sage); background: #fff; color: var(--text-main); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; padding: 0; }
+.habit-step:disabled { opacity: 0.4; cursor: default; }
+.habit-step.plus { background: var(--sage); }
+.habit-step.done { background: var(--primary); border-color: var(--primary); color: #fff; }
+.habit-step:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.streak { display: inline-flex; align-items: flex-end; gap: 0.45rem; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
 .habit-line + .habit-line { margin-top: 0.6rem; }
 .habit-line-name { flex: 1; font-size: 1.05rem; }
 .habit-line.done .habit-line-name { color: var(--text-muted); }

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static planner_extras %}
 
 {% block title %}Azi{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/landing.css' %}"><link rel="stylesheet" href="{% static 'planner/azi.css' %}">{% endblock %}
@@ -17,12 +17,33 @@
         {% if habits_total %}<span>{{ habits_done }} din {{ habits_total }}</span>{% endif %}
       </div>
       {% for row in habit_rows %}
-        <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="habit-line{% if row.done %} done{% endif %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="home">
-          <button type="submit" class="habit-check" aria-pressed="{% if row.done %}true{% else %}false{% endif %}" aria-label="{{ row.habit.name }}: {% if row.done %}bifat, apasă ca să debifezi{% else %}nebifat, apasă ca să bifezi{% endif %}">{% if row.done %}✓{% endif %}</button>
-          <span class="habit-line-name">{{ row.habit.name }}</span>
-        </form>
+        <div class="habit-line{% if row.done %} done{% endif %}">
+          {% if row.habit.target == 1 %}
+            <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="habit-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="home">
+              <button type="submit" class="habit-check" aria-pressed="{% if row.done %}true{% else %}false{% endif %}" aria-label="{{ row.habit.name }}: {% if row.done %}bifat, apasă ca să debifezi{% else %}nebifat, apasă ca să bifezi{% endif %}">{% if row.done %}✓{% endif %}</button>
+            </form>
+          {% else %}
+            <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="habit-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="home">
+              <input type="hidden" name="action" value="dec">
+              <button type="submit" class="habit-step" aria-label="{{ row.habit.name }}: unul mai puțin"{% if not row.count %} disabled{% endif %}>−</button>
+            </form>
+          {% endif %}
+          <span class="habit-line-name">{{ row.habit.name }}{% if row.habit.target > 1 %} <small>· {{ row.count }} din {{ row.habit.target }}</small>{% endif %}</span>
+          {% if row.habit.target > 1 %}
+            <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="habit-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="home">
+              <button type="submit" class="habit-step plus{% if row.done %} done{% endif %}" aria-label="{{ row.habit.name }}: {% if row.done %}ai ajuns la ținta zilei, apasă ca să iei ziua de la capăt{% else %}încă unul{% endif %}">{% if row.done %}✓{% else %}+{% endif %}</button>
+            </form>
+          {% endif %}
+          {% if row.streak %}
+            <span class="streak"><i class="sun{% if not row.done %} sage{% endif %}"></i>{{ row.streak|zile }}</span>
+          {% endif %}
+        </div>
       {% empty %}
         <p class="azi-empty">Încă n-ai niciun obicei. Începe cu unul care ți se pare ușor.</p>
         <a href="{% url 'habits' %}" class="btn btn-outline">Adaugă un obicei</a>

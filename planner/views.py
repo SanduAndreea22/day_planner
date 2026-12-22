@@ -28,7 +28,8 @@ from .models import (
     Habit, HabitLog, BrainDumpItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
-from .ro import date_ro, greeting
+from .ro import date_ro, greeting, MONTHS
+from .habit_stats import today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
 
@@ -275,16 +276,13 @@ def _azi_context(user, today):
     """What the signed-in home page ("Azi") shows: today's habits, today's
     schedule and a way into the brain dump."""
     habits = list(Habit.objects.filter(user=user, archived=False))
-    done_ids = set(
-        HabitLog.objects.filter(habit__in=habits, date=today).values_list("habit_id", flat=True)
-    )
-    rows = [{"habit": h, "done": h.id in done_ids} for h in habits]
+    rows = today_overview(habits, today)
     blocks = list(
         TimeBlock.objects.filter(day__user=user, day__date=today).order_by("start_time")
     )
     profile = getattr(user, "profile", None)
     name = (getattr(profile, "nickname", "") or user.first_name or "").strip()
-    done_count = len(done_ids)
+    done_count = sum(1 for row in rows if row["done"])
     return {
         "today": today,
         "today_label": date_ro(today),
@@ -759,9 +757,9 @@ def export_data_view(request):
     )
 
     habits_csv = _rows_to_csv(
-        ["habit", "date"],
+        ["habit", "date", "times_done", "daily_target"],
         (
-            [log.habit.name, log.date]
+            [log.habit.name, log.date, log.count, log.habit.target]
             for log in HabitLog.objects.filter(habit__user=user).select_related("habit").order_by("habit__name", "date")
         ),
     )
@@ -790,13 +788,18 @@ def export_data_view(request):
 # ---------------------------------------------------------------- Habits
 
 HABIT_NAME_MAX = 60
+HABIT_TARGET_MAX = 50
 MAX_HABITS = 20
 MAX_HABITS_TOTAL = 100   # active + put away, so archiving can't be used to pile up rows
 HABIT_BACKFILL_DAYS = 14   # how far back a day can still be ticked
 
 
-def _recent_days(today, count=7):
-    return [today - timedelta(days=n) for n in range(count - 1, -1, -1)]
+def _month_param(request, source):
+    """A "YYYY-MM" the user came from, kept only if it is a month we show."""
+    raw = source.get("luna", "")
+    today = date.today()
+    parsed = parse_month(raw, today)
+    return raw if raw and parsed.strftime("%Y-%m") == raw else ""
 
 
 @login_required
@@ -804,47 +807,53 @@ def habits_view(request):
     today = date.today()
     if request.method == "POST":
         name = " ".join(request.POST.get("name", "").split())[:HABIT_NAME_MAX]
+        try:
+            target = int(request.POST.get("target", "") or 1)
+        except ValueError:
+            target = 0
         if not name:
-            messages.error(request, "Give the habit a short name first.")
+            messages.error(request, "Dă obiceiului un nume scurt mai întâi.")
+            return redirect("habits")
+        if not 1 <= target <= HABIT_TARGET_MAX:
+            messages.error(request, f"Câte ori pe zi: un număr între 1 și {HABIT_TARGET_MAX}.")
             return redirect("habits")
         try:
             with transaction.atomic():
                 # Lock the user's row so two simultaneous adds can't both pass the limit.
                 get_user_model().objects.select_for_update().get(pk=request.user.pk)
                 if Habit.objects.filter(user=request.user).count() >= MAX_HABITS_TOTAL:
-                    messages.error(request, "You have reached the limit for habits, including ones put away. Delete an old one first.")
+                    messages.error(request, "Ai atins limita de obiceiuri, cele puse deoparte incluse. Șterge unul vechi mai întâi.")
                 elif Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
-                    messages.error(request, f"That is plenty for now: {MAX_HABITS} habits at a time.")
+                    messages.error(request, f"Sunt destule pentru moment: cel mult {MAX_HABITS} obiceiuri deodată.")
                 else:
-                    Habit.objects.create(user=request.user, name=name)
-                    messages.success(request, "Habit added.")
+                    Habit.objects.create(user=request.user, name=name, target=target)
+                    messages.success(request, "Obiceiul a fost adăugat.")
         except IntegrityError:
-            messages.error(request, "You already have a habit with that name.")
+            messages.error(request, "Ai deja un obicei cu numele ăsta.")
         return redirect("habits")
 
-    days = _recent_days(today)
+    first = parse_month(request.GET.get("luna", ""), today)
     habits = list(Habit.objects.filter(user=request.user, archived=False))
-    month_start = today.replace(day=1)
-    logs = HabitLog.objects.filter(habit__in=habits, date__gte=min(month_start, days[0]))
-    done = {}
-    for log in logs:
-        done.setdefault(log.habit_id, set()).add(log.date)
-
+    days, grid = month_grid(habits, first, today, HABIT_BACKFILL_DAYS)
+    overview = {row["habit"].id: row for row in today_overview(habits, today)}
     rows = []
-    for habit in habits:
-        dates = done.get(habit.id, set())
-        rows.append({
-            "habit": habit,
-            "cells": [{"date": d, "done": d in dates, "is_today": d == today} for d in days],
-            "done_today": today in dates,
-            "month_count": sum(1 for d in dates if d >= month_start),
-        })
+    for row in grid:
+        info = overview[row["habit"].id]
+        rows.append({**row, "streak": info["streak"], "best": info["best"],
+                     "restart": info["restart"], "today_count": info["count"]})
 
+    this_month = today.replace(day=1)
+    older = previous_month(first)
     return render(request, "planner/habits.html", {
         "rows": rows,
+        "days": days,
         "today": today,
-        "month_name": MONTH_NAMES[today.month],
-        "days_so_far": today.day,
+        "month_label": f"{MONTHS[first.month - 1]} {first.year}",
+        "month_key": first.strftime("%Y-%m"),
+        "is_current_month": first == this_month,
+        "prev_month": older.strftime("%Y-%m") if parse_month(older.strftime("%Y-%m"), today) == older else "",
+        "next_month": next_month(first).strftime("%Y-%m") if first < this_month else "",
+        "target_max": HABIT_TARGET_MAX,
         "archived": list(Habit.objects.filter(user=request.user, archived=True)),
     })
 
@@ -852,19 +861,43 @@ def habits_view(request):
 @login_required
 @require_POST
 def toggle_habit(request, habit_id):
+    """Tick a day. One-a-day habits switch on and off; habits with a target
+    count up one at a time ("action=dec" takes one back, ticking past the
+    target starts the day over)."""
     habit = get_object_or_404(Habit, id=habit_id, user=request.user, archived=False)
     today = date.today()
     try:
-        target = date.fromisoformat(request.POST.get("date", ""))
+        target_day = date.fromisoformat(request.POST.get("date", ""))
     except ValueError:
-        target = today
-    if target > today or target < today - timedelta(days=HABIT_BACKFILL_DAYS):
-        return redirect("habits")
-    log, created = HabitLog.objects.get_or_create(habit=habit, date=target)
-    if not created:
-        log.delete()
-    # The "Azi" page ticks habits too and wants to come back to itself.
-    return redirect("home" if request.POST.get("next") == "home" else "habits")
+        target_day = today
+    month = _month_param(request, request.POST)
+    back = redirect("home" if request.POST.get("next") == "home" else "habits")
+    if month and request.POST.get("next") != "home":
+        back = redirect(f"{reverse('habits')}?luna={month}")
+    if target_day > today or target_day < today - timedelta(days=HABIT_BACKFILL_DAYS):
+        return back
+
+    action = request.POST.get("action", "")
+    with transaction.atomic():
+        log, created = HabitLog.objects.select_for_update().get_or_create(
+            habit=habit, date=target_day, defaults={"count": 1}
+        )
+        if habit.target == 1:
+            if not created:
+                log.delete()
+        elif action == "dec":
+            if log.count <= 1:
+                log.delete()
+            else:
+                log.count -= 1
+                log.save(update_fields=["count"])
+        elif not created:
+            if log.count >= habit.target:
+                log.delete()          # one tap past the target starts the day over
+            else:
+                log.count += 1
+                log.save(update_fields=["count"])
+    return back
 
 
 @login_required
@@ -873,7 +906,7 @@ def archive_habit(request, habit_id):
     habit = get_object_or_404(Habit, id=habit_id, user=request.user)
     habit.archived = True
     habit.save(update_fields=["archived"])
-    messages.success(request, "Habit put away. Your past days are kept.")
+    messages.success(request, "Obiceiul a fost pus deoparte. Zilele de până acum se păstrează.")
     return redirect("habits")
 
 
@@ -885,13 +918,13 @@ def restore_habit(request, habit_id):
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             if Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
-                messages.error(request, f"That is plenty for now: {MAX_HABITS} habits at a time.")
+                messages.error(request, f"Sunt destule pentru moment: cel mult {MAX_HABITS} obiceiuri deodată.")
             else:
                 habit.archived = False
                 habit.save(update_fields=["archived"])
-                messages.success(request, "Habit is back.")
+                messages.success(request, "Obiceiul s-a întors.")
     except IntegrityError:
-        messages.error(request, "You already have an active habit with that name.")
+        messages.error(request, "Ai deja un obicei activ cu numele ăsta.")
     return redirect("habits")
 
 
@@ -900,7 +933,7 @@ def restore_habit(request, habit_id):
 def delete_habit(request, habit_id):
     habit = get_object_or_404(Habit, id=habit_id, user=request.user, archived=True)
     habit.delete()
-    messages.success(request, "Habit and its past days deleted.")
+    messages.success(request, "Obiceiul și zilele lui au fost șterse.")
     return redirect("habits")
 
 

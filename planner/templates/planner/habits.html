@@ -1,58 +1,88 @@
 {% extends "base.html" %}
+{% load static planner_extras %}
 
-{% block title %}Habits{% endblock %}
-{% block extra_head %}{% load static %}<link rel="stylesheet" href="{% static 'planner/tools.css' %}">{% endblock %}
+{% block title %}Obiceiuri{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/tools.css' %}"><link rel="stylesheet" href="{% static 'planner/habits.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
 
 {% block content %}
-<div class="legal-card tool-card">
-    <h1 class="title-gradient">Habits</h1>
-    <p class="updated-date">Little things you like to come back to. Tap a day to mark it. Missing a day takes nothing away, and there is no streak to protect.</p>
+<div class="habits-page">
+    <p class="habits-kicker">Mici lucruri la care te întorci</p>
+    <h1>Obiceiurile <em>tale</em></h1>
+    <p class="habits-intro">Atinge o zi ca s-o bifezi. Dacă ratezi una, o iei de la capăt, fără reproșuri: zilele bune rămân în istoric.</p>
 
-    <form method="post" class="tool-form">
+    <form method="post" class="habit-add">
         {% csrf_token %}
-        <label for="habit-name">Add a habit</label>
-        <input id="habit-name" type="text" name="name" maxlength="60" placeholder="e.g. a glass of water in the morning" autocomplete="off" required>
-        <button type="submit" class="btn btn-primary">Add</button>
+        <div class="habit-add-name">
+            <label for="habit-name">Obicei nou</label>
+            <input id="habit-name" type="text" name="name" maxlength="60" placeholder="ex. Skincare de dimineață" autocomplete="off" required>
+        </div>
+        <div class="habit-add-target">
+            <label for="habit-target">De câte ori pe zi</label>
+            <input id="habit-target" type="number" name="target" min="1" max="{{ target_max }}" value="1" inputmode="numeric">
+        </div>
+        <button type="submit" class="btn btn-primary">Adaugă</button>
     </form>
 
+    {% if rows %}
+    <nav class="month-nav" aria-label="Luna afișată">
+        {% if prev_month %}<a href="?luna={{ prev_month }}" rel="prev">‹ Luna dinainte</a>{% else %}<span></span>{% endif %}
+        <h2 class="month-name">{{ month_label }}</h2>
+        {% if next_month %}<a href="?luna={{ next_month }}" rel="next">Luna următoare ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+
     {% for row in rows %}
-    <div class="habit-row">
-        <div>
-            <div class="habit-name">{{ row.habit.name }}</div>
-            <div class="habit-meta">{{ row.month_count }} day{{ row.month_count|pluralize }} in {{ month_name }}</div>
+    <section class="habit-card" aria-labelledby="habit-{{ row.habit.id }}">
+        <div class="habit-card-head">
+            <div>
+                <h3 id="habit-{{ row.habit.id }}">{{ row.habit.name }}</h3>
+                {% if row.habit.target > 1 %}<p class="habit-sub">de {{ row.habit.target }} ori pe zi{% if row.today_count %}, azi: {{ row.today_count }}{% endif %}</p>{% endif %}
+            </div>
+            <div class="habit-streak">
+                {% if row.streak %}
+                    <span class="streak"><i class="sun"></i>{{ row.streak|zile }} la rând</span>
+                {% elif row.restart %}
+                    <span class="streak-soft">Cel mai bun: {{ row.best|zile }}. O luăm de la capăt, fără probleme.</span>
+                {% else %}
+                    <span class="streak-soft">Începem azi.</span>
+                {% endif %}
+                <span class="habit-month-count">{{ row.done_days|zile }} în {{ month_label }}</span>
+            </div>
         </div>
-        <div class="habit-days" role="group" aria-label="Last 7 days for {{ row.habit.name }}">
-            {% for cell in row.cells %}
-            <form method="post" action="{% url 'toggle_habit' row.habit.id %}">
-                {% csrf_token %}
-                <input type="hidden" name="date" value="{{ cell.date|date:'Y-m-d' }}">
-                <button type="submit" class="habit-dot{% if cell.done %} done{% endif %}{% if cell.is_today %} today{% endif %}" aria-pressed="{% if cell.done %}true{% else %}false{% endif %}" aria-label="{{ row.habit.name }}, {{ cell.date|date:'l j F' }}{% if cell.is_today %} (today){% endif %}">
-                    <span aria-hidden="true">{{ cell.date|date:"D"|slice:":2" }}</span>
-                    <span aria-hidden="true">{{ cell.date|date:"j" }}</span>
-                </button>
-            </form>
-            {% endfor %}
-        </div>
-        <div class="habit-actions">
-            <form method="post" action="{% url 'archive_habit' row.habit.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn-text">Put this habit away</button>
-            </form>
-        </div>
-    </div>
+
+        <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="month-scroll">
+            {% csrf_token %}
+            <input type="hidden" name="luna" value="{{ month_key }}">
+            <div class="month-grid" role="group" aria-label="{{ row.habit.name }}, {{ month_label }}">
+                {% for cell in row.cells %}
+                    {% if cell.editable %}
+                    <button type="submit" name="date" value="{{ cell.date|date:'Y-m-d' }}" class="cell {{ cell.state }}{% if cell.is_today %} today{% endif %}" aria-label="{{ row.habit.name }}, {{ cell.date|date:'j' }} {{ month_label }}: {% if cell.state == 'done' %}făcut{% elif cell.state == 'partial' %}{{ cell.count }} din {{ row.habit.target }}{% else %}nebifat{% endif %}"><span aria-hidden="true">{{ cell.date|date:"j" }}</span></button>
+                    {% else %}
+                    <span class="cell {{ cell.state }}{% if cell.is_today %} today{% endif %} locked" role="img" aria-label="{{ row.habit.name }}, {{ cell.date|date:'j' }} {{ month_label }}: {% if cell.state == 'done' %}făcut{% elif cell.state == 'partial' %}{{ cell.count }} din {{ row.habit.target }}{% elif cell.state == 'future' %}încă nu a venit{% else %}nebifat{% endif %}"><span aria-hidden="true">{{ cell.date|date:"j" }}</span></span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </form>
+
+        <form method="post" action="{% url 'archive_habit' row.habit.id %}" class="habit-card-foot">
+            {% csrf_token %}
+            <button type="submit" class="btn-text">Pune obiceiul deoparte</button>
+        </form>
+    </section>
     {% empty %}
-    <p class="updated-date">No habits yet. Start with one that feels easy.</p>
+    <p class="habits-empty">Încă n-ai niciun obicei. Începe cu unul care ți se pare ușor.</p>
     {% endfor %}
 
     {% if archived %}
-    <h2 class="habit-name" style="margin-top:2.5rem">Put away</h2>
+    <h2 class="archived-title">Puse deoparte</h2>
     {% for habit in archived %}
-    <div class="habit-row">
-        <div class="habit-name">{{ habit.name }}</div>
-        <div class="habit-actions" style="grid-column:auto;display:flex;gap:0.4rem">
-            <form method="post" action="{% url 'restore_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text">Bring back</button></form>
-            <form method="post" action="{% url 'delete_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text danger" aria-label="Delete {{ habit.name }} for good">Delete for good</button></form>
-        </div>
+    <div class="archived-row">
+        <span>{{ habit.name }}</span>
+        <span class="archived-actions">
+            <form method="post" action="{% url 'restore_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text">Adu-l înapoi</button></form>
+            <form method="post" action="{% url 'delete_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text danger" aria-label="Șterge definitiv {{ habit.name }}">Șterge definitiv</button></form>
+        </span>
     </div>
     {% endfor %}
     {% endif %}

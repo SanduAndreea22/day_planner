@@ -317,8 +317,9 @@ class BillingEvent(models.Model):
 class Habit(models.Model):
     """A small recurring thing the user wants to notice, e.g. "Drink water".
 
-    There are deliberately no streak or score fields: the app only records
-    which days a habit was done, never how many in a row.
+    `target` is how many times a day counts as done (1 for "Skincare", 8 for
+    "8 pahare cu apă"). Streaks are never stored: they are worked out from the
+    logs (see habit_stats.py), so they can never disagree with the data.
     """
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -326,12 +327,17 @@ class Habit(models.Model):
         related_name="habits"
     )
     name = models.CharField(max_length=60)
+    target = models.PositiveSmallIntegerField(default=1)
     archived = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["created_at", "id"]
         constraints = [
+            models.CheckConstraint(
+                condition=models.Q(target__gte=1) & models.Q(target__lte=50),
+                name="habit_target_between_1_and_50",
+            ),
             # Enforced in the database so a double click can't create two
             # active habits that differ only by letter case.
             models.UniqueConstraint(
@@ -352,10 +358,19 @@ class HabitLog(models.Model):
         related_name="logs"
     )
     date = models.DateField()
+    # How many times it was done that day. The day counts as done once this
+    # reaches the habit's target.
+    count = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
         unique_together = ("habit", "date")
         ordering = ["date"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(count__gte=1) & models.Q(count__lte=50),
+                name="habitlog_count_between_1_and_50",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.habit.name} – {self.date}"
