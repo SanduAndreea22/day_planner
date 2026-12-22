@@ -1,0 +1,35 @@
+.routines-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.routines-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.routines-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 0.6rem; }
+.routines-intro, .routines-empty { color: var(--text-muted); max-width: 38rem; margin: 0 0 1.6rem; }
+.quick-start { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.quick-start form { display: contents; }
+.routine-card { background: #fff; border-radius: var(--radius-lg); padding: 1.5rem 1.5rem 1rem; box-shadow: var(--shadow); margin-bottom: 1.1rem; }
+.routine-card.complete { padding-bottom: 3.4rem; }
+.routine-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+.routine-head h2 { font-size: 1.5rem; margin: 0; }
+.routine-meta { color: var(--text-muted); margin: 0; font-size: 0.9rem; }
+.step { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0; }
+.step + .step { border-top: 1px solid var(--border); }
+.step form { display: contents; }
+.step-text { flex: 1; overflow-wrap: anywhere; }
+.step-text small { color: var(--text-muted); }
+.step.done .step-text { text-decoration: line-through; color: var(--text-muted); }
+.check { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--sage); background: #fff; color: #fff; font: inherit; line-height: 1; cursor: pointer; padding: 0; flex: none; }
+.step.done .check { background: var(--primary); border-color: var(--primary); }
+.step-tools { display: flex; gap: 0.1rem; }
+.tool { background: none; border: 0; color: var(--text-muted); cursor: pointer; min-width: 36px; min-height: 36px; font: inherit; }
+.tool:hover { color: var(--text-main); }
+.tool.danger:hover { color: var(--danger); }
+.routine-done { color: var(--text-muted); margin: 0.5rem 0 0; font-weight: 500; }
+.step-add { display: flex; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
+.step-add input, .routine-new input { border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; box-sizing: border-box; }
+.step-add input[name=text] { flex: 1 1 200px; }
+.step-add .minutes { width: 5.5rem; }
+.routine-foot { margin-top: 0.3rem; }
+.btn-text { background: none; border: 0; padding: 0.7rem 0; min-height: 44px; font: inherit; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+.routine-new { margin: 1.6rem 0; }
+.routine-new label { display: block; font-weight: 500; margin-bottom: 0.4rem; }
+.routine-new div { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.routine-new input { flex: 1 1 220px; }
+@media (max-width: 640px) { .routines-page { padding: 1.4rem 1rem 1rem; } }

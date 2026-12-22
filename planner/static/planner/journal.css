@@ -1,5 +1,5 @@
 .journal-page { max-width: 1040px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
-.journal-kicker { color: var(--text-muted); margin: 0 0 0.3rem; text-transform: capitalize; }
+.journal-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
 .journal-page h1 { font-size: clamp(1.9rem, 4.2vw, 2.8rem); margin: 0 0 1.6rem; text-wrap: balance; max-width: 36rem; }
 .journal-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.6rem; align-items: start; }
 .moods { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }

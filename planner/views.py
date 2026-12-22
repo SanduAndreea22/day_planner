@@ -25,10 +25,11 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
+from .routines import routines_for_day, MAX_ROUTINES, MAX_STEPS, MAX_MINUTES
 from .body import parse_hours, sleep_overview
 from .week import monday_of, clamp_week, habits_done_per_day
 from .ro import date_ro, WEEKDAYS, greeting, MONTHS
@@ -296,6 +297,7 @@ def _azi_context(user, today):
         "habits_total": len(rows),
         "day_complete": bool(rows) and done_count == len(rows),
         "blocks": blocks,
+        "routine_cards": routines_for_day(user, today),
         "planned_today": list(BrainDumpItem.objects.filter(user=user, planned_date=today)),
     }
 
@@ -784,6 +786,14 @@ def export_data_view(request):
         ),
     )
 
+    routines_csv = _rows_to_csv(
+        ["routine", "step", "minutes", "date_done"],
+        (
+            [log.step.routine.name, log.step.text, log.step.minutes or "", log.date]
+            for log in RoutineStepLog.objects.filter(step__routine__user=user).select_related("step__routine").order_by("date", "step__routine__position", "step__position")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -810,6 +820,7 @@ def export_data_view(request):
         zf.writestr("journal.csv", journal_csv)
         zf.writestr("week_priorities.csv", priorities_csv)
         zf.writestr("sleep.csv", sleep_csv)
+        zf.writestr("routines.csv", routines_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -1275,6 +1286,96 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Routines
+
+def _back_for_routines(request):
+    return redirect("home" if request.POST.get("next") == "home" else "routines")
+
+
+@login_required
+def routines_view(request):
+    today = date.today()
+    if request.method == "POST":
+        name = " ".join(request.POST.get("name", "").split())[:40]
+        if not name:
+            messages.error(request, "Dă rutinei un nume, de exemplu „Dimineața”.")
+            return redirect("routines")
+        try:
+            with transaction.atomic():
+                get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                count = Routine.objects.filter(user=request.user).count()
+                if count >= MAX_ROUTINES:
+                    messages.error(request, f"Sunt destule rutine pentru moment: cel mult {MAX_ROUTINES}.")
+                else:
+                    Routine.objects.create(user=request.user, name=name, position=count)
+        except IntegrityError:
+            messages.error(request, "Ai deja o rutină cu numele ăsta.")
+        return redirect("routines")
+    return render(request, "planner/routines.html", {
+        "cards": routines_for_day(request.user, today),
+        "today_label": date_ro(today),
+        "max_minutes": MAX_MINUTES,
+        "existing": {r.name.lower() for r in Routine.objects.filter(user=request.user)},
+    })
+
+
+@login_required
+@require_POST
+def routine_action(request, routine_id):
+    routine = get_object_or_404(Routine, id=routine_id, user=request.user)
+    action = request.POST.get("action")
+    if action == "delete":
+        routine.delete()
+        messages.success(request, "Rutina a fost ștearsă.")
+    elif action == "add_step":
+        text = " ".join(request.POST.get("text", "").split())[:80]
+        raw_minutes = request.POST.get("minutes", "").strip()
+        try:
+            minutes = int(raw_minutes) if raw_minutes else None
+        except ValueError:
+            minutes = 0
+        if not text:
+            messages.error(request, "Scrie pasul.")
+        elif minutes is not None and not 1 <= minutes <= MAX_MINUTES:
+            messages.error(request, f"Minutele: un număr între 1 și {MAX_MINUTES}, sau lasă gol.")
+        else:
+            with transaction.atomic():
+                Routine.objects.select_for_update().get(pk=routine.pk)
+                count = routine.steps.count()
+                if count >= MAX_STEPS:
+                    messages.error(request, f"Cel mult {MAX_STEPS} pași într-o rutină. Mai bine două rutine scurte decât una lungă.")
+                else:
+                    RoutineStep.objects.create(routine=routine, text=text, minutes=minutes, position=count)
+    return redirect("routines")
+
+
+@login_required
+@require_POST
+def routine_step_action(request, step_id):
+    step = get_object_or_404(RoutineStep, id=step_id, routine__user=request.user)
+    action = request.POST.get("action")
+    back = _back_for_routines(request)
+    if action == "toggle":
+        log, created = RoutineStepLog.objects.get_or_create(step=step, date=date.today())
+        if not created:
+            log.delete()
+    elif action == "delete":
+        step.delete()
+    elif action in ("up", "down"):
+        with transaction.atomic():
+            Routine.objects.select_for_update().get(pk=step.routine_id)
+            steps = list(step.routine.steps.all())
+            i = next(n for n, other in enumerate(steps) if other.id == step.id)
+            j = i - 1 if action == "up" else i + 1
+            if 0 <= j < len(steps):
+                steps[i], steps[j] = steps[j], steps[i]
+                for position, other in enumerate(steps):
+                    if other.position != position:
+                        other.position = position
+                        other.save(update_fields=["position"])
+    return back
 
 
 # ---------------------------------------------------------------- Journal

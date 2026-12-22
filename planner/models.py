@@ -480,3 +480,50 @@ class SleepLog(models.Model):
 
     def __str__(self):
         return f"Somn {self.date}"
+
+
+class Routine(models.Model):
+    """An ordered list of small steps done one after another, e.g. "Dimineața"."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="routines")
+    name = models.CharField(max_length=40)
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(Lower("name"), "user", name="unique_routine_name_per_user"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class RoutineStep(models.Model):
+    routine = models.ForeignKey(Routine, on_delete=models.CASCADE, related_name="steps")
+    text = models.CharField(max_length=80)
+    minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(minutes__isnull=True) | (models.Q(minutes__gte=1) & models.Q(minutes__lte=180)),
+                name="routine_step_minutes_1_to_180",
+            ),
+        ]
+
+    def __str__(self):
+        return self.text
+
+
+class RoutineStepLog(models.Model):
+    """This step was done on this day."""
+    step = models.ForeignKey(RoutineStep, on_delete=models.CASCADE, related_name="logs")
+    date = models.DateField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["step", "date"], name="one_log_per_step_per_day"),
+        ]

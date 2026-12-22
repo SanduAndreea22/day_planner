@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Rutine{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/routines.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="routines-page">
+    <p class="routines-kicker">{{ today_label }}</p>
+    <h1>Rutinele <em>tale</em></h1>
+    <p class="routines-intro">Pași mici, în ordinea în care îi faci. Bifezi ce ai făcut azi, iar mâine o iei de la capăt, fără să rămână nimic în urmă.</p>
+
+    {% if not cards %}
+    <p class="routines-empty">Începe cu una pe care o ai deja:</p>
+    <div class="quick-start">
+        <form method="post">{% csrf_token %}<input type="hidden" name="name" value="Dimineața"><button type="submit" class="btn btn-primary">Dimineața</button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="name" value="Seara"><button type="submit" class="btn btn-primary">Seara</button></form>
+    </div>
+    {% endif %}
+
+    {% for card in cards %}
+    <section class="routine-card{% if card.complete %} rises complete{% endif %}" aria-labelledby="routine-{{ card.routine.id }}">
+        <div class="routine-head">
+            <h2 id="routine-{{ card.routine.id }}">{{ card.routine.name }}</h2>
+            <p class="routine-meta">{% if card.total %}{{ card.done }} din {{ card.total }}{% if card.minutes %} · {{ card.minutes }} min{% endif %}{% else %}Încă nu are pași{% endif %}</p>
+        </div>
+
+        {% for item in card.steps %}
+        <div class="step{% if item.done %} done{% endif %}">
+            <form method="post" action="{% url 'routine_step' item.step.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                <button type="submit" class="check" aria-pressed="{% if item.done %}true{% else %}false{% endif %}" aria-label="{% if item.done %}Marchează ca nefăcut{% else %}Marchează ca făcut{% endif %}: {{ item.step.text }}">{% if item.done %}✓{% endif %}</button></form>
+            <span class="step-text">{{ item.step.text }}{% if item.step.minutes %} <small>· {{ item.step.minutes }} min</small>{% endif %}</span>
+            <span class="step-tools">
+                {% if not forloop.first %}<form method="post" action="{% url 'routine_step' item.step.id %}">{% csrf_token %}<input type="hidden" name="action" value="up"><button type="submit" class="tool" aria-label="Mută mai sus: {{ item.step.text }}">↑</button></form>{% endif %}
+                {% if not forloop.last %}<form method="post" action="{% url 'routine_step' item.step.id %}">{% csrf_token %}<input type="hidden" name="action" value="down"><button type="submit" class="tool" aria-label="Mută mai jos: {{ item.step.text }}">↓</button></form>{% endif %}
+                <form method="post" action="{% url 'routine_step' item.step.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete"><button type="submit" class="tool danger" aria-label="Șterge: {{ item.step.text }}">✕</button></form>
+            </span>
+        </div>
+        {% endfor %}
+        {% if card.complete %}<p class="routine-done">Rutina de azi e gata.</p>{% endif %}
+
+        <form method="post" action="{% url 'routine' card.routine.id %}" class="step-add">
+            {% csrf_token %}<input type="hidden" name="action" value="add_step">
+            <label class="visually-hidden" for="s-{{ card.routine.id }}">Pas nou</label>
+            <input id="s-{{ card.routine.id }}" name="text" maxlength="80" placeholder="ex. Un pahar cu apă caldă" autocomplete="off" required>
+            <label class="visually-hidden" for="m-{{ card.routine.id }}">Minute</label>
+            <input id="m-{{ card.routine.id }}" name="minutes" type="number" min="1" max="{{ max_minutes }}" inputmode="numeric" placeholder="min" class="minutes">
+            <button type="submit" class="btn btn-primary">Adaugă</button>
+        </form>
+
+        <form method="post" action="{% url 'routine' card.routine.id %}" class="routine-foot">
+            {% csrf_token %}<input type="hidden" name="action" value="delete">
+            <button type="submit" class="btn-text">Șterge rutina</button>
+        </form>
+    </section>
+    {% endfor %}
+
+    {% if cards %}
+    <form method="post" class="routine-new">
+        {% csrf_token %}
+        <label for="routine-name">Altă rutină</label>
+        <div><input id="routine-name" name="name" maxlength="40" placeholder="ex. Duminica" autocomplete="off" required><button type="submit" class="btn btn-primary">Creează</button></div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

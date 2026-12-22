@@ -2,8 +2,8 @@
 .azi { max-width: 980px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
 .azi-date { color: var(--text-muted); margin: 0 0 0.3rem; }
 .azi h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1.8rem; }
-.azi-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.4rem; align-items: start; }
-.azi-card { background: #fff; border-radius: var(--radius-lg); padding: 1.7rem; box-shadow: var(--shadow); }
+.azi-grid { column-count: 2; column-gap: 1.4rem; }
+.azi-card { break-inside: avoid; margin-bottom: 1.4rem; background: #fff; border-radius: var(--radius-lg); padding: 1.7rem; box-shadow: var(--shadow); }
 .azi-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.1rem; }
 .azi-card-head h2 { font-size: 1.55rem; margin: 0; }
 .azi-card-head span { color: var(--text-muted); font-size: 0.95rem; }
@@ -31,6 +31,7 @@
 .habit-line.done .habit-check { color: #fff; }
 
 .habits.complete { padding-bottom: 7rem; --sun-size: 140px; }
+.azi-card.rises.complete:not(.habits) { padding-bottom: 5.2rem; --sun-size: 90px; }
 .complete-msg { font-family: var(--font-serif); font-size: 1.35rem; margin: 1.3rem 0 0; text-align: center; position: relative; z-index: 1; }
 
 .program-line { display: flex; gap: 1rem; padding: 0.45rem 0; font-size: 1.05rem; }
@@ -43,5 +44,5 @@
 
 @media (max-width: 860px) {
     .azi { padding: 1.4rem 1rem 1rem; }
-    .azi-grid { grid-template-columns: 1fr; }
+    .azi-grid { column-count: 1; }
 }

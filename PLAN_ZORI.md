@@ -24,7 +24,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 1 | **Azi** | ✅ | obiceiuri de azi, program, brain dump, starea „zi completă" |
 | 2 | **Săptămâna** (Week plan) | ✅ | luni–duminică, 3 priorități pe săptămână, program pe ore pe orice zi (refolosește `TimeBlock`/`Day`), obiceiuri făcute pe zi, „de făcut" din brain dump mutate pe o zi (apar și în Azi). Andreea a lăsat alegerea formatului la noi. Pagina veche `weekly_score` e orfană (engleză), de curățat |
 | 3 | **Obiceiuri și corp** | ✅ | obiceiuri (țintă pe zi, rețea lunară, streak blând) + „Corpul tău": somn (ore, cum te simți) și energie 1–5, grafic pe 14 zile, medie pe 7. Apa e un obicei cu țintă 8. **Greutatea/măsurătorile NU sunt făcute intenționat**: le lăsăm în grupul „date de sănătate" (ca ciclul), cu consimțământ explicit și fără ținte, fără verde/roșu. Somnul poate conta și el ca dată de sănătate: de verificat cu cine face textele legale |
-| 4 | **Rutine** | ⬜ | rutină de dimineață/seară = listă ordonată de pași bifabili zilnic; se leagă de „Azi" |
+| 4 | **Rutine** | ✅ | mai multe rutine (max 6, ex. Dimineața/Seara), pași în ordine (max 15, mutabili sus/jos), minute opționale pe pas cu total, bifare zilnică, apar și în Azi. Fără streak (alegere deliberată: să nu adauge presiune). „Zi completă" din Azi se bazează doar pe obiceiuri, nu și pe rutine |
 | 5 | **Proiecte** | ⬜ | proiect cu nume, descriere, pași, stare; fără poze stock (culoare sau emoji ales de ea) |
 | 6 | **Note** | ⬜ | note libere, căutabile (se leagă de căutarea existentă) |
 | 7 | **Jurnal** | ✅ | întrebarea zilei, 4 stări, zilele trecute. Lipsește salvarea automată |
@@ -57,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Somnul/energia e doar pe branch până cere Andreea.
-- Gata: Azi, Săptămâna, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Rutinele sunt doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Rutine, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine.
 
 ## Următorul pas
 
-**Pagina 4: Rutine.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (pași ordonați? ore? dimineață/seară? legătura cu Azi?), apoi construiește.
+**Pagina 5: Proiecte.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (pași? termen? stare? culoare sau emoji?), apoi construiește.
 
-Apoi, în ordine: 5 Proiecte, 6 Note, 8 Anul tău, 9 Obiective, 10 Bucket list, ...
+Apoi, în ordine: 6 Note, 8 Anul tău, 9 Obiective, 10 Bucket list, ...
