@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Profile · Emotional Planner{% endblock %}
+{% block title %}Profil · Zori{% endblock %}
 
 {% block content %}
 <div class="profile-card">
 
     <h1 class="title-gradient profile-title">
-         Profile
+         Profilul <em>tău</em>
     </h1>
 
     <p class="muted profile-subtitle">
-        Choose how the app greets you. You can change this any time.
+        Alege cum te salută Zori. Poți schimba oricând.
     </p>
 
     {% if saved %}
         <div class="profile-toast">
-             Profile updated 
+             Profilul a fost salvat
         </div>
     {% endif %}
 
@@ -29,7 +29,7 @@
                 <div class="field-error">{{ form.nickname.errors.0 }}</div>
             {% endif %}
             <div class="nickname-preview muted">
-                Greeting preview: Hi, <span id="namePreview">{{ profile.nickname|default:"Alex" }}</span> 
+                Previzualizare salut: Bună, <span id="namePreview">{{ profile.nickname|default:"Ana" }}</span> 
             </div>
         </div>
 
@@ -47,21 +47,21 @@
 
         <div class="profile-actions">
             <button type="submit" class="button primary profile-button">
-                Save
+                Salvează
             </button>
-            <a href="{% url 'today' %}" class="button secondary">
-                ← Back to My day
+            <a href="{% url 'home' %}" class="button secondary">
+                ← Înapoi la Azi
             </a>
         </div>
     </form>
 
 
     <p class="profile-ending">
-        <a href="{% url 'export_data' %}" class="accent-link">Export your data (CSV)</a>
+        <a href="{% url 'export_data' %}" class="accent-link">Descarcă-ți datele (CSV)</a>
     </p>
 
     <p class="profile-ending">
-        <a href="{% url 'delete_account' %}" class="danger-link">Delete your account</a>
+        <a href="{% url 'delete_account' %}" class="danger-link">Șterge-ți contul</a>
     </p>
 </div>
 
@@ -173,7 +173,7 @@ body.dark .profile-input, body.dark .profile-textarea {
     const namePreview = document.getElementById('namePreview');
 
     nicknameInput.addEventListener('input', () => {
-        namePreview.textContent = nicknameInput.value || 'Alex';
+        namePreview.textContent = nicknameInput.value || 'Ana';
     });
 
     const bioInput = document.getElementById('bio');

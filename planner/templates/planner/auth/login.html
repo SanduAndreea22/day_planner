@@ -1,16 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Log in · Emotional Planner{% endblock %}
+{% block title %}Intră în cont · Zori{% endblock %}
+{% block footer_cards %}{% endblock %}
 
 {% block content %}
 <div class="auth-card">
 
-    <h1 class="auth-title">Log in</h1>
+    <h1 class="auth-title">Bine ai <em>revenit</em></h1>
 
-    <p class="auth-subtitle muted">
-        Welcome back. 
-    </p>
+    <p class="auth-subtitle muted">Intră în cont ca să-ți continui ziua.</p>
 
     <form method="post" class="auth-form" novalidate>
         {% csrf_token %}
@@ -32,27 +31,24 @@
             {% endif %}
         </div>
 
-        <label class="show-password muted"><input type="checkbox" id="show-password"> Show password</label>
+        <label class="show-password muted"><input type="checkbox" id="show-password"> Arată parola</label>
 
         {% if form.non_field_errors %}
             <div class="form-error-global" role="alert">{{ form.non_field_errors.0 }}</div>
         {% endif %}
 
-        <button type="submit" class="auth-button">Log in </button>
+        <button type="submit" class="auth-button">Intră în cont</button>
     </form>
     <script>document.getElementById("show-password").addEventListener("change",function(e){document.querySelectorAll('.auth-form input[name^="password"]').forEach(function(i){i.type=e.target.checked?"text":"password";});});</script>
 
     <div class="auth-recovery" role="note">
-        <p><strong>Forgot your password?</strong> Automatic reset isn’t available, so contact <a href="mailto:lexu22deea@gmail.com" class="accent-link">lexu22deea@gmail.com</a> for help.</p>
+        <p><strong>Ai uitat parola?</strong> Resetarea automată nu e disponibilă încă. Scrie-ne la <a href="mailto:lexu22deea@gmail.com" class="accent-link">lexu22deea@gmail.com</a> și te ajutăm.</p>
     </div>
 
     <p class="muted auth-footer">
-        Don’t have an account?
-        <a href="{% url 'register' %}" class="accent-link">Create one</a>
+        Nu ai cont încă?
+        <a href="{% url 'register' %}" class="accent-link">Creează unul</a>
     </p>
 </div>
 
 {% endblock %}
-
-
-

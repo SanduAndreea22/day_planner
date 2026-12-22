@@ -100,12 +100,12 @@ def test_profile_page_has_no_reminder_field(client, django_user_model):
 def test_auth_error_messages_are_plain(client):
     User.objects.create_user(username="dup", email="dup@example.com", password="ParolaTare123!")
     r = client.post(reverse("register"), {"email": "dup@example.com", "password1": "ParolaTare123!", "password2": "ParolaTare123!"})
-    assert "An account with this email already exists." in r.content.decode()
+    assert "Există deja un cont cu acest email." in r.content.decode()
     r = client.post(reverse("register"), {"email": "new@example.com", "password1": "ParolaTare123!", "password2": "Different123!"})
-    assert "The two passwords don’t match." in r.content.decode()
+    assert "Cele două parole nu se potrivesc." in r.content.decode()
     r = client.post(reverse("login"), {"email": "dup@example.com", "password": "wrong"})
     html = r.content.decode()
-    assert "Incorrect email or password." in html
+    assert "Email sau parolă greșită." in html
     assert "💭" not in html and "🤍" not in html
 
 
@@ -119,7 +119,7 @@ def test_login_locks_after_repeated_failures_per_account(client, settings):
         # a different IP each time must not reset the per-account counter
         client.post(reverse("login"), {"email": "lk@example.com", "password": "bad"}, HTTP_X_FORWARDED_FOR=f"10.0.0.{i}")
     r = client.post(reverse("login"), {"email": "lk@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.9.9.9", follow=True)
-    assert "Too many failed attempts" in r.content.decode()
+    assert "Prea multe încercări greșite" in r.content.decode()
     cache.clear()
 
 
@@ -151,14 +151,14 @@ def test_register_rejects_password_similar_to_email(client):
     })
     assert r.status_code == 200                      # re-rendered with errors, not redirected
     assert not User.objects.filter(email="andreeasandu@example.com").exists()
-    assert "too similar" in r.content.decode()
+    assert "prea asemănătoare" in r.content.decode()
 
 
 @pytest.mark.django_db
 def test_register_shows_every_password_problem(client):
     r = client.post(reverse("register"), {"email": "x1@example.com", "password1": "123", "password2": "123"})
     html = r.content.decode()
-    assert "too short" in html and "entirely numeric" in html
+    assert "prea scurtă" in html and "exclusiv din elemente numerice" in html
 
 
 @pytest.mark.django_db

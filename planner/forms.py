@@ -13,19 +13,19 @@ class RegisterForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
     password1 = forms.CharField(
-        label="Password",
+        label="Parolă",
         max_length=128,
         widget=forms.PasswordInput(attrs={
-            "placeholder": "Enter your password",
+            "placeholder": "Alege o parolă",
             "autocomplete": "new-password"
         })
     )
 
     password2 = forms.CharField(
-        label="Confirm password",
+        label="Confirmă parola",
         max_length=128,
         widget=forms.PasswordInput(attrs={
-            "placeholder": "Confirm your password",
+            "placeholder": "Scrie parola din nou",
             "autocomplete": "new-password"
         })
     )
@@ -33,18 +33,18 @@ class RegisterForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["email"]
-        labels = {"email": "Email address"}
+        labels = {"email": "Adresa de email"}
         widgets = {
-            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"})
+            "email": forms.EmailInput(attrs={"placeholder": "nume@exemplu.ro"})
         }
         error_messages = {
-            "email": {"invalid": "That doesn’t look like an email address."},
+            "email": {"invalid": "Asta nu arată ca o adresă de email."},
         }
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
         if User.objects.filter(email=email).exists():
-            raise ValidationError("An account with this email already exists. Try logging in instead.")
+            raise ValidationError("Există deja un cont cu acest email. Încearcă să intri în cont.")
         return email
 
     def clean(self):
@@ -54,7 +54,7 @@ class RegisterForm(forms.ModelForm):
 
         if p1 and p2:
             if p1 != p2:
-                raise ValidationError("The two passwords don’t match. Please try again.")
+                raise ValidationError("Cele două parole nu se potrivesc. Încearcă din nou.")
             # Pass the user so the "too similar to your email" check actually runs,
             # and attach the messages to the field so every one of them is shown.
             self.instance.email = cleaned_data.get("email", "")
@@ -85,13 +85,13 @@ class EmailAuthenticationForm(forms.Form):
 
     email = forms.EmailField(
         label="Email",
-        widget=forms.EmailInput(attrs={"placeholder": "name@example.com"}),
-        error_messages={"invalid": "That doesn’t look like an email address."},
+        widget=forms.EmailInput(attrs={"placeholder": "nume@exemplu.ro"}),
+        error_messages={"invalid": "Asta nu arată ca o adresă de email."},
     )
     password = forms.CharField(
-        label="Password",
+        label="Parolă",
         max_length=128,
-        widget=forms.PasswordInput(attrs={"placeholder": "Enter your password"})
+        widget=forms.PasswordInput(attrs={"placeholder": "Parola ta"})
     )
 
     def clean(self):
@@ -100,17 +100,17 @@ class EmailAuthenticationForm(forms.Form):
         password = cleaned_data.get("password")
 
         if not email or not password:
-            raise ValidationError("Enter both your email and your password.")
+            raise ValidationError("Scrie și emailul, și parola.")
 
         try:
             user = User.objects.get(email=email)
         except User.DoesNotExist as exc:
-            raise ValidationError("Incorrect email or password.") from exc
+            raise ValidationError("Email sau parolă greșită.") from exc
 
         user = authenticate(username=user.username, password=password)
 
         if user is None:
-            raise ValidationError("Incorrect email or password.")
+            raise ValidationError("Email sau parolă greșită.")
 
         self.user = user
         return cleaned_data
@@ -128,13 +128,13 @@ class ProfileForm(forms.ModelForm):
         fields = ["nickname", "bio"]
 
         labels = {
-            "nickname": "What should the app call you?",
-            "bio": "About you",
+            "nickname": "Cum să te strige Zori?",
+            "bio": "Despre tine",
         }
 
         help_texts = {
-            "nickname": "Can be your real name, a nickname, or a handle.",
-            "bio": "Optional. A sentence is enough. Only you see this.",
+            "nickname": "Poate fi numele tău, o poreclă sau orice îți place.",
+            "bio": "Opțional. O propoziție ajunge. Doar tu vezi asta.",
         }
 
         widgets = {
@@ -142,14 +142,14 @@ class ProfileForm(forms.ModelForm):
                 "id": "nickname",
                 "class": "profile-input",
                 "maxlength": 20,
-                "placeholder": "Alex",
+                "placeholder": "Ana",
             }),
             "bio": forms.Textarea(attrs={
                 "id": "bio",
                 "class": "profile-textarea",
                 "rows": 4,
                 "maxlength": 200,
-                "placeholder": "A sentence about you, or leave it blank."
+                "placeholder": "O propoziție despre tine, sau lasă gol."
             }),
         }
 
@@ -162,11 +162,11 @@ class FeedbackForm(forms.ModelForm):
     class Meta:
         model = Feedback
         fields = ["message"]
-        labels = {"message": "Your message"}
+        labels = {"message": "Mesajul tău"}
         widgets = {
             "message": forms.Textarea(attrs={
                 "rows": 5,
                 "maxlength": 1000,
-                "placeholder": "Write anything: a bug, an idea, something confusing…",
+                "placeholder": "Scrie orice: o problemă, o idee, ceva neclar…",
             })
         }

@@ -1,39 +1,39 @@
 {% extends "base.html" %}
 
-{% block title %}Delete Account · Emotional Planner{% endblock %}
+{% block title %}Șterge contul · Zori{% endblock %}
 {% block footer_cards %}{% endblock %}
 
 {% block content %}
 <div class="auth-card">
 
-    <h1 class="auth-title">Delete your account</h1>
+    <h1 class="auth-title">Șterge-ți <em>contul</em></h1>
 
     <p class="auth-subtitle muted">
-        This will permanently delete your account and everything in it — every day,
-        note, and reflection you’ve logged. This cannot be undone.
+        Îți ștergem definitiv contul și tot ce e în el: obiceiurile, brain dump-ul și jurnalul.
+        Nu se mai poate da înapoi.
     </p>
 
     <form method="post" class="auth-form" novalidate id="delete-account-form">
         {% csrf_token %}
 
         <div class="form-group">
-            <label for="password">Confirm your password</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            <label for="password">Confirmă parola</label>
+            <input type="password" id="password" name="password" placeholder="Parola ta" required>
         </div>
 
         <div class="form-group">
-            <label for="confirm_text">Type <strong>DELETE</strong> to confirm</label>
-            <input type="text" id="confirm_text" name="confirm_text" placeholder="DELETE" autocomplete="off" required>
+            <label for="confirm_text">Scrie <strong>ȘTERGE</strong> ca să confirmi</label>
+            <input type="text" id="confirm_text" name="confirm_text" placeholder="ȘTERGE" autocomplete="off" required>
         </div>
 
         <button type="submit" class="auth-button button-danger" id="delete-account-submit" disabled>
-            Permanently delete my account
+            Șterge definitiv contul
         </button>
-        <p class="muted" style="font-size:0.85rem; margin-top:0.5rem;">This button turns on once you’ve entered your password and typed DELETE.</p>
+        <p class="muted" style="font-size:0.85rem; margin-top:0.5rem;">Butonul se activează după ce scrii parola și cuvântul ȘTERGE.</p>
     </form>
 
     <p class="muted auth-footer">
-        <a href="{% url 'profile' %}" class="accent-link">Cancel, keep my account</a>
+        <a href="{% url 'profile' %}" class="accent-link">Renunț, păstrez contul</a>
     </p>
 </div>
 
@@ -43,7 +43,8 @@
         var submitButton = document.getElementById('delete-account-submit');
 
         confirmInput.addEventListener('input', function () {
-            submitButton.disabled = confirmInput.value.trim().toUpperCase() !== 'DELETE';
+            var typed = confirmInput.value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            submitButton.disabled = typed !== 'STERGE' && typed !== 'DELETE';
         });
     })();
 </script>

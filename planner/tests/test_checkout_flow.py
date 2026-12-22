@@ -265,7 +265,7 @@ def test_portal_failure_is_calm(client, user, stripe):
     active(user)
     stripe.error = stripe_gateway.GatewayError("boom")
     r = logged_in(client, user).post(reverse("billing_portal"), follow=True)
-    assert r.status_code == 200 and "couldn’t open the billing page" in r.content.decode()
+    assert r.status_code == 200 and "Nu am putut deschide" in r.content.decode()
 
 
 # ------------------------------------------------------------------ deleting the account
@@ -281,7 +281,7 @@ def test_deleting_the_account_first_cancels_the_paid_plan(client, user, stripe, 
     r = _delete(client, user)
     assert stripe.cancels == ["sub_1"]
     assert not django_user_model.objects.filter(pk=user.pk).exists() and not Day.objects.exists()
-    assert "permanently deleted" in r.content.decode()
+    assert "șterse definitiv" in r.content.decode()
 
 
 @pytest.mark.django_db
@@ -290,7 +290,7 @@ def test_if_stripe_cannot_be_reached_the_account_is_kept_and_the_user_told(clien
     stripe.error = stripe_gateway.GatewayError("down")
     r = _delete(client, user)
     assert django_user_model.objects.filter(pk=user.pk).exists()
-    assert "was not deleted" in r.content.decode() and "try again" in r.content.decode()
+    assert "nu a fost șters" in r.content.decode() and "Încearcă din nou" in r.content.decode()
 
 
 @pytest.mark.django_db

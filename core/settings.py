@@ -121,16 +121,16 @@ if DATABASE_URL:
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "planner.validators.RomanianMinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en"
+LANGUAGE_CODE = "ro"
 TIME_ZONE = "Europe/Bucharest"
-# No locale/ directory or translations exist — every template string is
-# hardcoded English, so this was on without anything actually using it.
-USE_I18N = False
+# On so Django's own messages (password rules, form errors, month names in
+# dates) come out in Romanian. The app's own texts are written in Romanian directly.
+USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"

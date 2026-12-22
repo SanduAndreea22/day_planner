@@ -27,7 +27,7 @@ from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
     Habit, HabitLog, BrainDumpItem, JournalEntry,
 )
-from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
+from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
 from .ro import date_ro, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
@@ -167,7 +167,7 @@ def login_view(request):
         attempted = (request.POST.get("email") or "").strip().lower()[:254]
         email_key = f"loginfail:{attempted}"
         if cache.get(email_key, 0) >= LOGIN_FAIL_LIMIT:
-            messages.error(request, "Too many failed attempts for this account. Please try again in a few minutes.")
+            messages.error(request, "Prea multe încercări greșite pentru acest cont. Mai încearcă peste câteva minute.")
             return redirect("login")
 
     form = EmailAuthenticationForm(request.POST or None)
@@ -209,7 +209,7 @@ def feedback_view(request):
             feedback = form.save(commit=False)
             feedback.user = request.user
             feedback.save()
-            messages.success(request, "Thank you. Your feedback was sent.")
+            messages.success(request, "Mulțumim! Mesajul tău a fost trimis.")
             return redirect("feedback")
     else:
         form = FeedbackForm()
@@ -228,7 +228,7 @@ def _cancel_paid_plan_for_deletion(request, user):
         stripe_gateway.cancel_subscription(sub.provider_subscription_id)
     except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
         logger.exception("Could not cancel the Stripe plan while deleting user %s", user.pk)
-        messages.error(request, "We couldn’t cancel your subscription with our payment provider just now, so your account was not deleted. Please try again in a few minutes.")
+        messages.error(request, "Nu am putut anula acum abonamentul la procesatorul de plăți, așa că contul tău nu a fost șters. Încearcă din nou peste câteva minute.")
         return False
     return True
 
@@ -238,9 +238,9 @@ def _cancel_paid_plan_for_deletion(request, user):
 def delete_account_view(request):
     if request.method == "POST":
         password = request.POST.get("password", "")
-        confirm_text = request.POST.get("confirm_text", "").strip().upper()
-        if confirm_text != "DELETE":
-            messages.error(request, "Type DELETE to confirm — your account was not deleted.")
+        confirm_text = _plain(request.POST.get("confirm_text", "").strip())
+        if confirm_text not in ("delete", "sterge"):
+            messages.error(request, "Scrie ȘTERGE ca să confirmi. Contul tău nu a fost șters.")
             return redirect("delete_account")
         if request.user.check_password(password):
             user = request.user
@@ -248,9 +248,9 @@ def delete_account_view(request):
                 return redirect("delete_account")
             logout(request)
             user.delete()
-            messages.success(request, "Your account and all your data have been permanently deleted.")
+            messages.success(request, "Contul tău și toate datele au fost șterse definitiv.")
             return redirect("home")
-        messages.error(request, "Incorrect password — your account was not deleted.")
+        messages.error(request, "Parolă greșită. Contul tău nu a fost șters.")
         return redirect("delete_account")
     return render(request, "planner/auth/delete_account.html")
 
@@ -1144,7 +1144,7 @@ def billing_portal_view(request):
             raise stripe_gateway.GatewayError("unexpected portal url")
     except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
         logger.exception("Could not open the billing portal for user %s", request.user.pk)
-        messages.error(request, "We couldn’t open the billing page just now. Please try again in a moment.")
+        messages.error(request, "Nu am putut deschide acum pagina de facturare. Încearcă din nou peste puțin timp.")
         return redirect("subscription")
     return redirect(url)
 
