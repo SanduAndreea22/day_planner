@@ -1,0 +1,46 @@
+.meals-page { max-width: 1100px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.meals-page.narrow { max-width: 680px; }
+.meals-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.meals-kicker a { color: var(--text-muted); }
+.meals-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; overflow-wrap: anywhere; }
+.hint { color: var(--text-muted); }
+.meals-weeks { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.4rem 0 0.6rem; flex-wrap: wrap; }
+.meals-weeks a { color: var(--text-main); text-decoration: none; padding: 0.55rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.meals-back { margin: 0 0 1rem; }
+.meal-days { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 720px) { .meal-days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .meal-days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.meal-day { background: #fff; border-radius: 20px; box-shadow: var(--shadow); padding: 1.1rem 1.2rem; display: grid; gap: 0.7rem; align-content: start; }
+.meal-day.today { border-top: 4px solid var(--rose); }
+.meal-day h2 { font-size: 1.15rem; margin: 0; text-transform: capitalize; }
+.meal-day h2 span { font-family: inherit; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); text-transform: none; }
+.here { font-size: 0.75rem; font-style: normal; background: var(--rose); padding: 0.1rem 0.5rem; border-radius: 999px; margin-left: 0.3rem; font-family: inherit; }
+.slot { display: grid; gap: 0.3rem; }
+.slot-name { font-size: 0.85rem; font-weight: 500; }
+.slot select, .slot input, .meals-form input, .meals-form select, .meals-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.55rem 1rem; font: inherit; font-size: 0.95rem; color: var(--text-main); min-height: 44px; }
+.meal-day button { justify-self: start; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.2rem 0; }
+.filters a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-main); text-decoration: none; }
+.filters a span { font-size: 0.8rem; color: var(--text-muted); }
+.filters a.on { background: var(--rose); border-color: var(--rose); }
+.recipe-list { list-style: none; padding: 0.3rem 1.1rem; margin: 0; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); max-width: 760px; }
+.recipe-list li { border-bottom: 1px solid var(--border); }
+.recipe-list li:last-child { border-bottom: 0; }
+.recipe-list a { display: flex; flex-direction: column; padding: 0.8rem 0; color: var(--text-main); text-decoration: none; min-height: 44px; box-sizing: border-box; overflow-wrap: anywhere; }
+.recipe-list span { font-size: 0.88rem; color: var(--text-muted); }
+.recipe-list .empty { display: block; color: var(--text-muted); padding: 1rem 0; }
+.recipe-meta { color: var(--text-muted); margin: 0 0 1rem; }
+.recipe-meta a { color: var(--text-muted); }
+.recipe-card { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.4rem; }
+.recipe-card h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.recipe-card h2:not(:first-child) { margin-top: 1.4rem; }
+.ingredients { margin: 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.ingredients li { padding: 0.15rem 0; }
+.steps p { margin: 0 0 0.7rem; line-height: 1.65; overflow-wrap: anywhere; }
+.meals-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.meals-form label { font-weight: 500; font-size: 0.9rem; }
+.meals-form textarea { border-radius: 18px; padding: 0.9rem 1rem; line-height: 1.6; resize: vertical; }
+.meals-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.meals-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Mese{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/meals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="meals-page">
+    <p class="meals-kicker">Ce mănânci, pe săptămână</p>
+    <h1>Mesele <em>tale</em></h1>
+    <p class="meals-links"><a href="{% url 'recipes' %}" class="btn btn-primary">Rețetele mele</a></p>
+
+    <nav class="meals-weeks" aria-label="Alege săptămâna">
+        {% if prev_week %}<a href="{% url 'meals_week' prev_week.year prev_week.month prev_week.day %}">‹ Săptămâna dinainte</a>{% else %}<span></span>{% endif %}
+        <strong>{{ start|data_ro:"scurt" }} – {{ end|data_ro:"scurt" }}</strong>
+        {% if next_week %}<a href="{% url 'meals_week' next_week.year next_week.month next_week.day %}">Săptămâna următoare ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% if not is_this_week %}<p class="meals-back"><a href="{% url 'meals' %}">Înapoi la săptămâna aceasta</a></p>{% endif %}
+
+    {% if not recipes %}<p class="hint">Încă nu ai rețete salvate, dar poți scrie liber ce mănânci. <a href="{% url 'recipe_new' %}">Adaugă o rețetă</a>, ca s-o alegi apoi din listă.</p>{% endif %}
+
+    <div class="meal-days">
+    {% for col in columns %}
+        <form method="post" action="{% url 'meal_day' %}" class="meal-day{% if col.is_today %} today{% endif %}">{% csrf_token %}
+            <input type="hidden" name="date" value="{{ col.date|date:'Y-m-d' }}">
+            <h2>{{ col.weekday }} <span>{{ col.date|data_ro:"scurt" }}</span>{% if col.is_today %} <em class="here">azi</em>{% endif %}</h2>
+            {% for s in col.slots %}
+            <div class="slot">
+                <span class="slot-name" id="l-{{ col.date|date:'Ymd' }}-{{ s.slot }}">{{ s.label }}</span>
+                {% if recipes %}
+                <select name="recipe_{{ s.slot }}" aria-labelledby="l-{{ col.date|date:'Ymd' }}-{{ s.slot }}">
+                    <option value="">Altceva (scrie mai jos)</option>
+                    {% for r in recipes %}<option value="{{ r.id }}"{% if s.entry.recipe_id == r.id %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+                </select>
+                {% endif %}
+                <input name="text_{{ s.slot }}" maxlength="80" autocomplete="off" aria-label="{{ s.label }}, scris liber" placeholder="sau scrie ce mănânci" value="{% if s.entry and not s.entry.recipe_id %}{{ s.entry.text }}{% endif %}">
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-rose">Salvează ziua</button>
+        </form>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

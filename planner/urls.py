@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    meals_view, meal_day, recipes_view, recipe_new_view, recipe_detail_view, recipe_edit_view,
     workouts_view, workout_new_view, workout_edit_view,
     challenges_view, challenge_new_view, challenge_detail_view, challenge_day, challenge_edit_view,
     bucket_view, bucket_new_view, bucket_item_view, bucket_toggle,
@@ -92,6 +93,13 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('mese/', meals_view, name='meals'),
+    path('mese/zi/', meal_day, name='meal_day'),
+    path('mese/<int:year>/<int:month>/<int:day>/', meals_view, name='meals_week'),
+    path('retete/', recipes_view, name='recipes'),
+    path('retete/noua/', recipe_new_view, name='recipe_new'),
+    path('retete/<int:recipe_id>/', recipe_detail_view, name='recipe'),
+    path('retete/<int:recipe_id>/editeaza/', recipe_edit_view, name='recipe_edit'),
     path('antrenamente/', workouts_view, name='workouts'),
     path('antrenamente/nou/', workout_new_view, name='workout_new'),
     path('antrenamente/<int:workout_id>/', workout_edit_view, name='workout_edit'),

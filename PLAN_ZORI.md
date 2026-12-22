@@ -33,7 +33,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 10 | **Bucket list** | ✅ | dorințe cu 5 categorii (Călătorii, Experiențe, De învățat, Creative, Altele), filtre pe stare + categorie, bifare rapidă din listă (data = azi) sau din pagina dorinței cu dată + amintire scurtă (max 600 caractere, data nu poate fi în viitor). Redeschiderea păstrează amintirea. Max 200 de dorințe. Intră în căutare, export, ștergerea contului. Fără poze |
 | 11 | **Provocări** | ✅ | provocări de 7/10/14/21/30/60/100 de zile, cu 6 idei gata făcute (texte proprii) care completează formularul + provocări proprii; grilă de zile bifabile (și zile trecute), o zi ratată nu o oprește, mesaje blânde la final. Grupate: în desfășurare / urmează / încheiate. Durata și data de început nu se pot schimba după creare (ca să nu se piardă bifele). Max 30. Intră în căutare, export, ștergerea contului. **Nu e legată de Obiceiuri sau de Azi încă** |
 | 12 | **Antrenamente** | ✅ | jurnal simplu: data, tip (8 tipuri), minute (1–600), cum te-ai simțit (opțional, 3 trepte), notă scurtă. Rezumat pe săptămâna curentă și pe lună (antrenamente, minute, zile active, tipuri), navigare pe luni (5 ani înapoi). Max 10 pe zi. **Fără exerciții/serii/greutăți și fără cântar/măsurători** (de adăugat doar dacă o cere). Intră în căutare, export, ștergerea contului. Neintegrat cu Săptămâna/Azi |
-| 13 | **Mese și rețete** | ⬜ | planificator de mese pe săptămână; rețete proprii |
+| 13 | **Mese și rețete** | ✅ | rețete proprii (nume, tip, timp, porții, ingrediente unul pe rând, pași; max 200) cu listă filtrabilă și pagină separată pentru fiecare + plan pe săptămână (7 zile × mic dejun/prânz/cină: o rețetă din listă sau text liber, salvat pe zi), navigare pe săptămâni. Ștergerea unei rețete păstrează numele în zilele planificate. **Fără calorii/macronutrienți.** Intră în căutare, export, ștergerea contului. **Lista de cumpărături NU e legată încă** (se leagă la pagina 20) |
 | 14 | **Ciclu (Glow & cycle)** | ⬜ | ⚠ **date de sănătate (GDPR art. 9): consimțământ explicit separat, textul de confidențialitate actualizat, posibilitate de ștergere și export. Nu începe fără politica de confidențialitate în română gata** |
 | 15 | **Bani** | ⬜ | ⚠ date financiare personale: nu se cer niciodată date de card/cont; doar evidență manuală. Verifică și textele legale |
 | 16 | **Bibliotecă** | ⬜ | cărți citite/de citit |
@@ -57,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Antrenamentele sunt doar pe branch până cere Andreea.
-- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Mese și rețete sunt doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete.
 
 ## Următorul pas
 
-**Pagina 13: Mese și rețete.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (rețete cu ingrediente? plan de mese pe săptămână? legătura cu lista de cumpărături?), apoi construiește.
+**Pagina 14: Strălucire și ciclu — SEMAFOR ROȘU.** Nu începe fără politică de confidențialitate în română și consimțământ separat, explicit (ciclul = date de sănătate, GDPR art. 9). Spune-i asta lui Andreea și întreab-o dacă vrea să o sari și să mergi la 16 Bibliotecă.
 
 Apoi, în ordine: ...

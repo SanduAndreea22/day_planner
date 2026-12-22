@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Rețete{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/meals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="meals-page">
+    <p class="meals-kicker"><a href="{% url 'meals' %}">‹ Mesele săptămânii</a></p>
+    <h1>Rețetele <em>tale</em></h1>
+    <p><a href="{% url 'recipe_new' %}" class="btn btn-primary">O rețetă nouă</a></p>
+
+    {% if total %}
+    <nav class="filters" aria-label="Filtrează după tip">
+        <a href="{% url 'recipes' %}" {% if not tag %}class="on" aria-current="true"{% endif %}>Toate <span>{{ total }}</span></a>
+        {% for value, label in tags %}<a href="?tip={{ value }}" {% if tag == value %}class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <ul class="recipe-list">
+    {% for r in recipes %}
+        <li><a href="{% url 'recipe' r.id %}"><strong>{{ r.name }}</strong><span>{{ r.get_tag_display }}{% if r.minutes %} · {{ r.minutes }} min{% endif %}{% if r.servings %} · {{ r.servings }} porți{{ r.servings|pluralize:"e,i" }}{% endif %}</span></a></li>
+    {% empty %}
+        <li class="empty">{% if total %}Nicio rețetă de acest tip.{% else %}Încă nu ai nicio rețetă. Începe cu una pe care o faci des și n-o ții minte pe de rost.{% endif %}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

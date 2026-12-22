@@ -770,3 +770,55 @@ class Workout(models.Model):
             models.CheckConstraint(condition=models.Q(minutes__gte=1) & models.Q(minutes__lte=600), name="workout_minutes_1_to_600"),
             models.CheckConstraint(condition=models.Q(feeling__isnull=True) | (models.Q(feeling__gte=1) & models.Q(feeling__lte=3)), name="workout_feeling_1_to_3"),
         ]
+
+
+class Recipe(models.Model):
+    """A recipe the user wrote herself: ingredients one per line, then the steps."""
+    TAG_CHOICES = [
+        ("breakfast", "Mic dejun"),
+        ("lunch", "Prânz"),
+        ("dinner", "Cină"),
+        ("snack", "Gustare"),
+        ("dessert", "Desert"),
+        ("other", "Altele"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recipes")
+    name = models.CharField(max_length=80)
+    tag = models.CharField(max_length=10, choices=TAG_CHOICES, default="other")
+    minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    servings = models.PositiveSmallIntegerField(null=True, blank=True)
+    ingredients = models.TextField(blank=True, max_length=2000)
+    steps = models.TextField(blank=True, max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [Lower("name"), "id"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(minutes__isnull=True) | (models.Q(minutes__gte=1) & models.Q(minutes__lte=1440)), name="recipe_minutes_1_to_1440"),
+            models.CheckConstraint(condition=models.Q(servings__isnull=True) | (models.Q(servings__gte=1) & models.Q(servings__lte=50)), name="recipe_servings_1_to_50"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def ingredient_lines(self):
+        return [line.strip() for line in self.ingredients.splitlines() if line.strip()]
+
+
+class MealEntry(models.Model):
+    """What is planned for one meal of one day: one of her recipes, or a free line of text."""
+    SLOT_CHOICES = [("breakfast", "Mic dejun"), ("lunch", "Prânz"), ("dinner", "Cină")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="meal_entries")
+    date = models.DateField()
+    slot = models.CharField(max_length=10, choices=SLOT_CHOICES)
+    recipe = models.ForeignKey(Recipe, null=True, blank=True, on_delete=models.SET_NULL, related_name="planned")
+    text = models.CharField(max_length=80, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "date", "slot"], name="one_meal_per_slot")]
+        indexes = [models.Index(fields=["user", "date"])]
+
+    @property
+    def label(self):
+        return self.recipe.name if self.recipe_id else self.text

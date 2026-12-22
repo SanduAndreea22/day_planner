@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if recipe %}Editează rețeta{% else %}Rețetă nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/meals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="meals-page narrow">
+    <p class="meals-kicker"><a href="{% if recipe %}{% url 'recipe' recipe.id %}{% else %}{% url 'recipes' %}{% endif %}">‹ Înapoi</a></p>
+    <h1>{% if recipe %}Editează <em>rețeta</em>{% else %}O rețetă <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="meals-form">{% csrf_token %}
+        <label for="r-name">Cum se numește?</label>
+        <input id="r-name" name="name" maxlength="80" required autocomplete="off" value="{{ recipe.name|default:'' }}" placeholder="ex. Clătite cu brânză">
+        <label for="r-tag">Tipul</label>
+        <select id="r-tag" name="tag">{% for value, label in tags %}<option value="{{ value }}"{% if recipe.tag == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <div class="two">
+            <div><label for="r-min">Timp (minute)</label><input id="r-min" type="number" name="minutes" min="1" max="1440" inputmode="numeric" value="{{ recipe.minutes|default:'' }}"></div>
+            <div><label for="r-serv">Porții</label><input id="r-serv" type="number" name="servings" min="1" max="50" inputmode="numeric" value="{{ recipe.servings|default:'' }}"></div>
+        </div>
+        <label for="r-ing">Ingrediente (unul pe rând)</label>
+        <textarea id="r-ing" name="ingredients" maxlength="2000" rows="6" placeholder="2 ouă&#10;250 g făină&#10;500 ml lapte">{{ recipe.ingredients }}</textarea>
+        <label for="r-steps">Cum se face</label>
+        <textarea id="r-steps" name="steps" maxlength="4000" rows="8">{{ recipe.steps }}</textarea>
+        <button type="submit" class="btn btn-primary">{% if recipe %}Salvează{% else %}Salvează rețeta{% endif %}</button>
+    </form>
+    {% if recipe %}
+    <form method="post" class="meals-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge rețeta</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

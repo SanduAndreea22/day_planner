@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Rețete",
+              Recipe.objects.filter(user=user).filter(Q(name__icontains=query) | Q(ingredients__icontains=query)),
+              lambda r: {"title": r.name, "text": r.ingredients.replace("\n", ", "), "url": reverse("recipe", args=[r.id])})
         group("Antrenamente",
               Workout.objects.filter(user=user, note__icontains=query),
               lambda w: {"title": f"{w.get_kind_display()}, {date_ro(w.date)}", "text": w.note, "url": reverse("workout_edit", args=[w.id])})
@@ -877,6 +880,16 @@ def export_data_view(request):
         ([w.date, w.kind, w.minutes, w.feeling, w.note] for w in Workout.objects.filter(user=user).order_by("date", "id")),
     )
 
+    recipes_csv = _rows_to_csv(
+        ["name", "tag", "minutes", "servings", "ingredients", "steps"],
+        ([r.name, r.tag, r.minutes, r.servings, r.ingredients.replace("\n", " | "), r.steps] for r in Recipe.objects.filter(user=user).order_by("id")),
+    )
+
+    meals_csv = _rows_to_csv(
+        ["date", "meal", "what"],
+        ([m.date, m.slot, m.label] for m in MealEntry.objects.filter(user=user).select_related("recipe").order_by("date", "slot")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -910,6 +923,8 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("recipes.csv", recipes_csv)
+        zf.writestr("meals.csv", meals_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
         zf.writestr("year_month_themes.csv", year_themes_csv)
         zf.writestr("year_goals.csv", year_goals_csv)
@@ -1378,6 +1393,147 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Meals and recipes
+
+MAX_RECIPES = 200
+
+
+def _recipe_fields(post):
+    name = " ".join(post.get("name", "").split())[:80]
+    if not name:
+        return None, "Dă rețetei un nume."
+    tag = post.get("tag", "other")
+    if tag not in dict(Recipe.TAG_CHOICES):
+        return None, "Alege dintre variantele din listă."
+
+    def number(key, high):
+        raw = post.get(key, "").strip()
+        if not raw:
+            return None, None
+        try:
+            value = int(raw)
+        except ValueError:
+            return None, "Timpul și numărul de porții trebuie să fie numere."
+        return (value, None) if 1 <= value <= high else (None, "Timpul sau numărul de porții e în afara limitelor.")
+
+    minutes, bad = number("minutes", 1440)
+    if bad:
+        return None, bad
+    servings, bad = number("servings", 50)
+    if bad:
+        return None, bad
+    return {
+        "name": name, "tag": tag, "minutes": minutes, "servings": servings,
+        "ingredients": "\n".join(line.strip()[:120] for line in post.get("ingredients", "").splitlines() if line.strip())[:2000],
+        "steps": post.get("steps", "").strip()[:4000],
+    }, None
+
+
+@login_required
+def recipes_view(request):
+    tag = request.GET.get("tip", "")
+    mine = Recipe.objects.filter(user=request.user)
+    total = mine.count()
+    recipes = mine.filter(tag=tag) if tag in dict(Recipe.TAG_CHOICES) else mine
+    return render(request, "planner/recipes.html", {
+        "recipes": list(recipes), "tag": tag if tag in dict(Recipe.TAG_CHOICES) else "", "tags": Recipe.TAG_CHOICES, "total": total,
+    })
+
+
+@login_required
+def recipe_new_view(request):
+    if request.method == "POST":
+        fields, error = _recipe_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("recipe_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Recipe.objects.filter(user=request.user).count() >= MAX_RECIPES:
+                messages.error(request, f"Ai {MAX_RECIPES} de rețete, limita. Șterge câteva pe care nu le mai faci.")
+                return redirect("recipes")
+            recipe = Recipe.objects.create(user=request.user, **fields)
+        messages.success(request, "Rețeta a fost salvată.")
+        return redirect("recipe", recipe_id=recipe.id)
+    return render(request, "planner/recipe_form.html", {"recipe": None, "tags": Recipe.TAG_CHOICES})
+
+
+@login_required
+def recipe_detail_view(request, recipe_id):
+    recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
+    return render(request, "planner/recipe_detail.html", {"recipe": recipe})
+
+
+@login_required
+def recipe_edit_view(request, recipe_id):
+    recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            with transaction.atomic():
+                # Meals planned with this recipe keep its name as free text.
+                MealEntry.objects.filter(user=request.user, recipe=recipe).update(text=recipe.name[:80])
+                recipe.delete()
+            messages.success(request, "Rețeta a fost ștearsă. Zilele în care o planificasem păstrează numele ei.")
+            return redirect("recipes")
+        fields, error = _recipe_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("recipe_edit", recipe_id=recipe.id)
+        for key, value in fields.items():
+            setattr(recipe, key, value)
+        recipe.save()
+        messages.success(request, "Salvat.")
+        return redirect("recipe", recipe_id=recipe.id)
+    return render(request, "planner/recipe_form.html", {"recipe": recipe, "tags": Recipe.TAG_CHOICES})
+
+
+@login_required
+def meals_view(request, year=None, month=None, day=None):
+    today = date.today()
+    try:
+        anchor = date(year, month, day) if year else today
+    except ValueError:
+        raise Http404
+    start = clamp_week(anchor, today)
+    if start is None:
+        raise Http404
+    days = [start + timedelta(days=n) for n in range(7)]
+    entries = {(e.date, e.slot): e for e in MealEntry.objects.filter(user=request.user, date__range=(days[0], days[-1])).select_related("recipe")}
+    columns = [{
+        "date": d, "weekday": WEEKDAYS[d.weekday()], "is_today": d == today,
+        "slots": [{"slot": slot, "label": label, "entry": entries.get((d, slot))} for slot, label in MealEntry.SLOT_CHOICES],
+    } for d in days]
+    prev_start, next_start = start - timedelta(days=7), start + timedelta(days=7)
+    return render(request, "planner/meals.html", {
+        "columns": columns, "start": start, "end": days[-1], "is_this_week": start == monday_of(today),
+        "prev_week": prev_start if clamp_week(prev_start, today) else None,
+        "next_week": next_start if clamp_week(next_start, today) else None,
+        "recipes": list(Recipe.objects.filter(user=request.user)),
+    })
+
+
+@login_required
+@require_POST
+def meal_day(request):
+    today = date.today()
+    day = _date_or_none(request.POST.get("date", ""))
+    if day is None or clamp_week(day, today) is None:
+        raise Http404
+    mine = {str(r.id): r for r in Recipe.objects.filter(user=request.user)}
+    with transaction.atomic():
+        for slot, _label in MealEntry.SLOT_CHOICES:
+            recipe = mine.get(request.POST.get(f"recipe_{slot}", ""))
+            text = " ".join(request.POST.get(f"text_{slot}", "").split())[:80]
+            if recipe:
+                MealEntry.objects.update_or_create(user=request.user, date=day, slot=slot, defaults={"recipe": recipe, "text": ""})
+            elif text:
+                MealEntry.objects.update_or_create(user=request.user, date=day, slot=slot, defaults={"recipe": None, "text": text})
+            else:
+                MealEntry.objects.filter(user=request.user, date=day, slot=slot).delete()
+    messages.success(request, "Ziua a fost salvată.")
+    return redirect("meals_week", year=day.year, month=day.month, day=day.day)
 
 
 # ---------------------------------------------------------------- Workouts

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ recipe.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/meals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="meals-page narrow">
+    <p class="meals-kicker"><a href="{% url 'recipes' %}">‹ Toate rețetele</a></p>
+    <h1>{{ recipe.name }}</h1>
+    <p class="recipe-meta">{{ recipe.get_tag_display }}{% if recipe.minutes %} · {{ recipe.minutes }} min{% endif %}{% if recipe.servings %} · {{ recipe.servings }} porți{{ recipe.servings|pluralize:"e,i" }}{% endif %} · <a href="{% url 'recipe_edit' recipe.id %}">Editează</a></p>
+    <section class="recipe-card">
+        <h2>Ingrediente</h2>
+        {% if recipe.ingredient_lines %}<ul class="ingredients">{% for line in recipe.ingredient_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="hint">Nu ai notat ingredientele încă.</p>{% endif %}
+        <h2>Pași</h2>
+        {% if recipe.steps %}<div class="steps">{{ recipe.steps|linebreaks }}</div>{% else %}<p class="hint">Nu ai notat pașii încă.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}
