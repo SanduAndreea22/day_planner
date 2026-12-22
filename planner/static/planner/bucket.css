@@ -1,0 +1,33 @@
+.bucket-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.bucket-page.narrow { max-width: 640px; }
+.bucket-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.bucket-kicker a { color: var(--text-muted); }
+.bucket-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; overflow-wrap: anywhere; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.6rem; }
+.filters a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-main); text-decoration: none; }
+.filters a span { font-size: 0.8rem; color: var(--text-muted); }
+.filters a.on { background: var(--rose); border-color: var(--rose); }
+.filters.cats a { font-size: 0.9rem; }
+.wishes { list-style: none; padding: 0; margin: 1.2rem 0 0; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 0.4rem 1.1rem; }
+.wishes li { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); }
+.wishes li:last-child { border-bottom: 0; }
+.wishes li form { display: block; }
+.wish { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0.7rem 0; color: var(--text-main); text-decoration: none; }
+.wish-text { overflow-wrap: anywhere; }
+.wish-meta { font-size: 0.85rem; color: var(--text-muted); }
+.wishes li.done .wish-text { text-decoration: line-through; color: var(--text-muted); }
+.wishes .empty { display: block; color: var(--text-muted); padding: 1rem 0; border: 0; }
+.check { width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; }
+.check::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.wishes li.done .check::before { background: var(--terracotta, #C8654A); border-color: var(--terracotta, #C8654A); }
+.wishes li.done .check::after { content: ""; position: absolute; left: 17px; top: 13px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; border-radius: 50%; }
+.bucket-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.bucket-form h2 { font-size: 1.25rem; margin: 1.2rem 0 0; }
+.bucket-form label { font-weight: 500; font-size: 0.9rem; }
+.bucket-form input, .bucket-form select, .bucket-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.bucket-form textarea { border-radius: 18px; min-height: 7rem; padding: 0.9rem 1rem; line-height: 1.6; resize: vertical; }
+.bucket-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }

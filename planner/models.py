@@ -686,3 +686,28 @@ class GoalStep(models.Model):
 
     class Meta:
         ordering = ["position", "id"]
+
+
+class BucketItem(models.Model):
+    """A wish: something to do or see one day. When ticked it can keep a date and a short memory."""
+    CATEGORY_CHOICES = [
+        ("travel", "Călătorii"),
+        ("experience", "Experiențe"),
+        ("learning", "De învățat"),
+        ("creative", "Creative"),
+        ("other", "Altele"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bucket_items")
+    text = models.CharField(max_length=100)
+    category = models.CharField(max_length=12, choices=CATEGORY_CHOICES, default="other")
+    done = models.BooleanField(default=False)
+    done_date = models.DateField(null=True, blank=True)
+    memory = models.TextField(blank=True, max_length=600)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["done", "-id"]
+        indexes = [models.Index(fields=["user", "done"])]
+
+    def __str__(self):
+        return self.text

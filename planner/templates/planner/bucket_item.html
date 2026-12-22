@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{% if item %}{{ item.text }}{% else %}O dorință nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/bucket.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="bucket-page narrow">
+    <p class="bucket-kicker"><a href="{% url 'bucket' %}">‹ Toată lista</a></p>
+    <h1>{% if item %}{{ item.text }}{% else %}O dorință <em>nouă</em>{% endif %}</h1>
+
+    <form method="post" class="bucket-form">{% csrf_token %}
+        <label for="b-text">Ce vrei să trăiești?</label>
+        <input id="b-text" name="text" maxlength="100" required autocomplete="off" value="{{ item.text|default:'' }}" placeholder="ex. Să văd aurora boreală">
+        <label for="b-cat">Categoria</label>
+        <select id="b-cat" name="category">{% for value, label in categories %}<option value="{{ value }}"{% if item.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+
+        {% if not item %}
+            <button type="submit" class="btn btn-primary">Adaugă pe listă</button>
+        {% elif item.done %}
+            <h2>Amintirea ta</h2>
+            <label for="b-date">Când a fost</label>
+            <input id="b-date" type="date" name="done_date" max="{{ today|date:'Y-m-d' }}" value="{{ item.done_date|date:'Y-m-d' }}">
+            <label for="b-mem">Cum a fost</label>
+            <textarea id="b-mem" name="memory" maxlength="{{ memory_max }}" placeholder="Câteva rânduri, ca să-ți amintești…">{{ item.memory }}</textarea>
+            <div class="row">
+                <button type="submit" name="action" value="save_memory" class="btn btn-primary">Salvează</button>
+                <button type="submit" name="action" value="reopen" class="btn btn-rose">Redeschide dorința</button>
+            </div>
+        {% else %}
+            <button type="submit" name="action" value="save" class="btn btn-primary">Salvează</button>
+            <h2>Ai trăit-o?</h2>
+            <label for="b-date">Când a fost</label>
+            <input id="b-date" type="date" name="done_date" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}">
+            <label for="b-mem">Cum a fost (opțional)</label>
+            <textarea id="b-mem" name="memory" maxlength="600" placeholder="Câteva rânduri, ca să-ți amintești…"></textarea>
+            <button type="submit" name="action" value="done" class="btn btn-rose">Am bifat-o</button>
+        {% endif %}
+    </form>
+
+    {% if item %}
+    <form method="post" class="bucket-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge dorința</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

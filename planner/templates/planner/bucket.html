@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Bucket list{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/bucket.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="bucket-page">
+    <p class="bucket-kicker">Lucruri de trăit, într-o zi</p>
+    <h1>Bucket list-ul <em>tău</em></h1>
+    <p><a href="{% url 'bucket_new' %}" class="btn btn-primary">O dorință nouă</a></p>
+
+    {% if all_count %}
+    <nav class="filters" aria-label="Filtrează dorințele">
+        <a href="?{% if category %}categorie={{ category }}{% endif %}" {% if not state %}class="on" aria-current="true"{% endif %}>Toate <span>{{ all_count }}</span></a>
+        <a href="?stare=open{% if category %}&categorie={{ category }}{% endif %}" {% if state == "open" %}class="on" aria-current="true"{% endif %}>De trăit <span>{{ counts.open }}</span></a>
+        <a href="?stare=done{% if category %}&categorie={{ category }}{% endif %}" {% if state == "done" %}class="on" aria-current="true"{% endif %}>Bifate <span>{{ counts.done }}</span></a>
+    </nav>
+    <nav class="filters cats" aria-label="Filtrează după categorie">
+        <a href="?{% if state %}stare={{ state }}{% endif %}" {% if not category %}class="on" aria-current="true"{% endif %}>Toate categoriile</a>
+        {% for value, label in categories %}<a href="?{% if state %}stare={{ state }}&{% endif %}categorie={{ value }}" {% if category == value %}class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <ul class="wishes">
+    {% for item in items %}
+        <li class="{% if item.done %}done{% endif %}">
+            <form method="post" action="{% url 'bucket_toggle' item.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="check" aria-pressed="{% if item.done %}true{% else %}false{% endif %}" aria-label="{% if item.done %}Redeschide{% else %}Bifează{% endif %}: {{ item.text }}"></button>
+            </form>
+            <a href="{% url 'bucket_item' item.id %}" class="wish">
+                <span class="wish-text">{{ item.text }}</span>
+                <span class="wish-meta">{{ item.get_category_display }}{% if item.done_date %} · {{ item.done_date|data_ro }}{% endif %}{% if item.memory %} · cu amintire{% endif %}</span>
+            </a>
+        </li>
+    {% empty %}
+        <li class="empty">{% if all_count %}Nicio dorință aici.{% else %}Încă nu ai nicio dorință pe listă. Începe cu una mică și una mare.{% endif %}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

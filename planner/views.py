@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -723,6 +723,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Bucket list",
+              BucketItem.objects.filter(user=user).filter(Q(text__icontains=query) | Q(memory__icontains=query)),
+              lambda b: {"title": b.text, "text": b.memory, "url": reverse("bucket_item", args=[b.id])})
         group("Obiective",
               Goal.objects.filter(user=user).filter(Q(name__icontains=query) | Q(why__icontains=query)),
               lambda g: {"title": g.name, "text": g.why, "url": reverse("goal", args=[g.id])})
@@ -849,6 +852,11 @@ def export_data_view(request):
         ),
     )
 
+    bucket_csv = _rows_to_csv(
+        ["wish", "category", "done", "done_date", "memory"],
+        ([b.text, b.category, b.done, b.done_date, b.memory] for b in BucketItem.objects.filter(user=user).order_by("id")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -879,6 +887,7 @@ def export_data_view(request):
         zf.writestr("projects.csv", projects_csv)
         zf.writestr("notes.csv", notes_csv)
         zf.writestr("goals.csv", goals_csv)
+        zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
         zf.writestr("year_month_themes.csv", year_themes_csv)
         zf.writestr("year_goals.csv", year_goals_csv)
@@ -1347,6 +1356,113 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Bucket list
+
+MAX_BUCKET = 200
+BUCKET_MEMORY_MAX = 600
+
+
+def _bucket_basic(post):
+    text = " ".join(post.get("text", "").split())[:100]
+    if not text:
+        return None, "Scrie dorința."
+    category = post.get("category", "other")
+    if category not in dict(BucketItem.CATEGORY_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    return {"text": text, "category": category}, None
+
+
+@login_required
+def bucket_view(request):
+    state = request.GET.get("stare", "")
+    category = request.GET.get("categorie", "")
+    base = BucketItem.objects.filter(user=request.user)
+    counts = {"open": base.filter(done=False).count(), "done": base.filter(done=True).count()}
+    items = base
+    if state == "open":
+        items = items.filter(done=False)
+    elif state == "done":
+        items = items.filter(done=True)
+    else:
+        state = ""
+    if category in dict(BucketItem.CATEGORY_CHOICES):
+        items = items.filter(category=category)
+    else:
+        category = ""
+    return render(request, "planner/bucket.html", {
+        "items": list(items), "state": state, "category": category, "counts": counts,
+        "all_count": counts["open"] + counts["done"],
+        "categories": BucketItem.CATEGORY_CHOICES,
+    })
+
+
+@login_required
+def bucket_new_view(request):
+    if request.method == "POST":
+        fields, error = _bucket_basic(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("bucket_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if BucketItem.objects.filter(user=request.user).count() >= MAX_BUCKET:
+                messages.error(request, f"Lista a ajuns la {MAX_BUCKET} de dorințe. Fă loc, bifând sau ștergând câteva.")
+                return redirect("bucket")
+            BucketItem.objects.create(user=request.user, **fields)
+        messages.success(request, "Dorința a intrat pe listă.")
+        return redirect("bucket")
+    return render(request, "planner/bucket_item.html", {"item": None, "categories": BucketItem.CATEGORY_CHOICES, "today": date.today()})
+
+
+@login_required
+def bucket_item_view(request, item_id):
+    item = get_object_or_404(BucketItem, id=item_id, user=request.user)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "delete":
+            item.delete()
+            messages.success(request, "Dorința a fost ștearsă.")
+            return redirect("bucket")
+        fields, error = _bucket_basic(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("bucket_item", item_id=item.id)
+        item.text, item.category = fields["text"], fields["category"]
+        if action == "reopen":
+            item.done, item.done_date = False, None
+        elif action in ("done", "save_memory"):
+            when = None
+            raw = request.POST.get("done_date", "").strip()
+            if raw:
+                when = _date_or_none(raw)
+                if when is None or not date(2000, 1, 1) <= when <= date.today():
+                    messages.error(request, "Data trebuie să fie una trecută sau de azi.")
+                    return redirect("bucket_item", item_id=item.id)
+            item.done = True
+            item.done_date = when or item.done_date or date.today()
+            item.memory = request.POST.get("memory", "").strip()[:BUCKET_MEMORY_MAX]
+        item.save()
+        if action == "done":
+            messages.success(request, "Bifată! Ai trăit-o. Mi-ar plăcea să aud cum a fost.")
+        else:
+            messages.success(request, "Salvat.")
+        return redirect("bucket_item", item_id=item.id)
+    return render(request, "planner/bucket_item.html", {"item": item, "categories": BucketItem.CATEGORY_CHOICES, "today": date.today(), "memory_max": BUCKET_MEMORY_MAX})
+
+
+@login_required
+@require_POST
+def bucket_toggle(request, item_id):
+    """Quick tick from the list: done today, with no memory (add one later from the item page)."""
+    item = get_object_or_404(BucketItem, id=item_id, user=request.user)
+    if item.done:
+        item.done, item.done_date = False, None
+    else:
+        item.done, item.done_date = True, date.today()
+    item.save(update_fields=["done", "done_date"])
+    return redirect(request.POST.get("next") if request.POST.get("next", "").startswith("/bucket-list/") else "bucket")
 
 
 # ---------------------------------------------------------------- Goals
