@@ -1,116 +1,124 @@
+from datetime import date, time
+
 import pytest
-from datetime import date, timedelta
 from django.urls import reverse
-from planner.models import Day
+
+from planner.models import Day, Habit, HabitLog, TimeBlock
+from planner.ro import date_ro, greeting
 from planner.views import MOOD_CHECKINS
 
 
 @pytest.mark.django_db
-def test_guest_home_renders_landing(client):
-    response = client.get(reverse("home"))
-    assert response.status_code == 200
-    assert b"Create free account" in response.content
-
-
-@pytest.mark.django_db
-def test_member_home_shows_checkin_and_reflection(client, django_user_model):
-    user = django_user_model.objects.create_user(username="u1", password="pass12345")
-    client.force_login(user)
+def test_guest_home_renders_landing_in_romanian(client):
     response = client.get(reverse("home"))
     assert response.status_code == 200
     html = response.content.decode()
-    assert "Welcome to" in html and "Welcome back to" not in html  # brand-new account
-    assert "How are you feeling today?" in html
-    assert "What is one thing you need more of today?" in html
-    assert "You are allowed to take things one day at a time." in html
-    assert reverse("set_day_mood") in html
-    assert Day.objects.filter(user=user, date=date.today()).exists()
+    assert '<html lang="ro">' in html
+    assert "Ziua ta, <em>în ordine</em>, cu blândețe." in html
+    assert reverse("register") in html
+    assert reverse("privacy_policy") in html
 
 
 @pytest.mark.django_db
-def test_every_checkin_maps_to_a_valid_mood(client, django_user_model):
+def test_landing_shows_placeholders_until_the_offer_is_configured(client, settings):
+    settings.ZORI_PRICE_YEAR = ""
+    settings.ZORI_PRICE_MONTH = ""
+    settings.ZORI_REFUND_DAYS = ""
+    html = client.get(reverse("home")).content.decode()
+    assert "[PREȚ] lei" in html
+    assert "[NUMĂR] zile" in html
+
+
+@pytest.mark.django_db
+def test_landing_shows_the_configured_offer(client, settings):
+    settings.ZORI_PRICE_YEAR = "149"
+    settings.ZORI_PRICE_MONTH = "19"
+    settings.ZORI_REFUND_DAYS = "14"
+    html = client.get(reverse("home")).content.decode()
+    assert "149 lei" in html and "19 lei" in html and "14 zile" in html
+    assert "[PREȚ]" not in html and "[NUMĂR]" not in html
+
+
+@pytest.mark.django_db
+def test_signed_in_home_is_azi_with_todays_habits_and_schedule(client, django_user_model):
+    user = django_user_model.objects.create_user(username="u1", password="pass12345", first_name="Ana")
+    skincare = Habit.objects.create(user=user, name="Skincare de dimineață")
+    Habit.objects.create(user=user, name="8 pahare cu apă")
+    HabitLog.objects.create(habit=skincare, date=date.today())
+    day = Day.objects.create(user=user, date=date.today())
+    TimeBlock.objects.create(day=day, title="Pilates", start_time=time(8, 0), end_time=time(9, 0))
+    client.force_login(user)
+
+    response = client.get(reverse("home"))
+    html = response.content.decode()
+    assert response.status_code == 200
+    assert "Ana" in html
+    assert "Obiceiurile de azi" in html and "1 din 2" in html
+    assert "Skincare de dimineață" in html and "8 pahare cu apă" in html
+    assert "Programul zilei" in html and "08:00" in html and "Pilates" in html
+    assert reverse("brain_dump") in html
+    assert response.context["day_complete"] is False
+
+
+@pytest.mark.django_db
+def test_azi_without_habits_invites_to_add_one(client, django_user_model):
+    user = django_user_model.objects.create_user(username="u2", password="pass12345")
+    client.force_login(user)
+    html = client.get(reverse("home")).content.decode()
+    assert "Încă n-ai niciun obicei" in html
+    assert "Nimic programat pentru azi." in html
+
+
+@pytest.mark.django_db
+def test_day_is_complete_when_every_habit_is_ticked(client, django_user_model):
+    user = django_user_model.objects.create_user(username="u3", password="pass12345")
+    habits = [Habit.objects.create(user=user, name=n) for n in ("A", "B")]
+    for habit in habits:
+        HabitLog.objects.create(habit=habit, date=date.today())
+    client.force_login(user)
+    response = client.get(reverse("home"))
+    assert response.context["day_complete"] is True
+    assert "Ai avut grijă de tine azi." in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_ticking_a_habit_on_azi_comes_back_to_azi(client, django_user_model):
+    user = django_user_model.objects.create_user(username="u4", password="pass12345")
+    habit = Habit.objects.create(user=user, name="Apă")
+    client.force_login(user)
+    response = client.post(reverse("toggle_habit", args=[habit.id]), {"next": "home"})
+    assert response.status_code == 302 and response.url == reverse("home")
+    assert HabitLog.objects.filter(habit=habit, date=date.today()).exists()
+    # Without the hint it still goes back to the habits page, as before.
+    response = client.post(reverse("toggle_habit", args=[habit.id]))
+    assert response.url == reverse("habits")
+
+
+@pytest.mark.django_db
+def test_azi_never_shows_another_users_habits_or_schedule(client, django_user_model):
+    user = django_user_model.objects.create_user(username="u5", password="pass12345")
+    other = django_user_model.objects.create_user(username="u6", password="pass12345")
+    Habit.objects.create(user=other, name="Obicei secret")
+    other_day = Day.objects.create(user=other, date=date.today())
+    TimeBlock.objects.create(day=other_day, title="Întâlnire secretă", start_time=time(10, 0), end_time=time(11, 0))
+    client.force_login(user)
+    html = client.get(reverse("home")).content.decode()
+    assert "Obicei secret" not in html and "Întâlnire secretă" not in html
+
+
+def test_romanian_date_and_greeting():
+    assert date_ro(date(2027, 1, 5)) == "marți, 5 ianuarie"
+    assert date_ro(date(2027, 3, 7)) == "duminică, 7 martie"
+    assert greeting(8) == "Bună dimineața"
+    assert greeting(14) == "Bună ziua"
+    assert greeting(20) == "Bună seara"
+
+
+@pytest.mark.django_db
+def test_every_checkin_maps_to_a_valid_mood():
     valid = dict(Day.MOOD_CHOICES)
     assert {m["value"] for m in MOOD_CHECKINS} <= set(valid)
     assert len(MOOD_CHECKINS) == 5
-
-
-@pytest.mark.django_db
-def test_checkin_posts_to_existing_mood_endpoint(client, django_user_model):
-    user = django_user_model.objects.create_user(username="u2", password="pass12345")
-    client.force_login(user)
-    client.get(reverse("home"))
-    day = Day.objects.get(user=user, date=date.today())
-    response = client.post(reverse("set_day_mood"), {"day_id": day.id, "mood": "good"})
-    assert response.status_code == 302
-    day.refresh_from_db()
-    assert day.mood == "good"
-    assert b"is-selected" in client.get(reverse("home")).content
-
-
-@pytest.mark.django_db
-def test_progress_counts_only_own_recent_days(client, django_user_model):
-    user = django_user_model.objects.create_user(username="u3", password="pass12345")
-    other = django_user_model.objects.create_user(username="u4", password="pass12345")
-    today = date.today()
-    Day.objects.create(user=user, date=today - timedelta(days=1), mood="good", notes="a line")
-    Day.objects.create(user=user, date=today - timedelta(days=2), mood="bad")
-    Day.objects.create(user=other, date=today - timedelta(days=1), mood="good", notes="private")
-    client.force_login(user)
-    ctx = client.get(reverse("home")).context
-    assert ctx["checkins_week"] == 2
-    assert ctx["notes_days"] == 1
-    assert ctx["mood_total"] == 2
-
-
-@pytest.mark.django_db
-def test_closed_day_has_no_mood_form(client, django_user_model):
-    user = django_user_model.objects.create_user(username="u5", password="pass12345")
-    Day.objects.create(user=user, date=date.today(), mood="good", is_closed=True)
-    client.force_login(user)
-    html = client.get(reverse("home")).content.decode()
-    assert 'name="mood"' not in html
-
-
-@pytest.mark.django_db
-def test_home_shows_saved_quote_matching_mood(client, django_user_model):
-    from planner.models import Quote
-    Quote.objects.all().delete()
-    Quote.objects.create(text="General kindness.", mood=None)
-    Quote.objects.create(text="Hard days pass.", mood="very_bad")
-    user = django_user_model.objects.create_user(username="q1", password="pass12345")
-    client.force_login(user)
-    assert "General kindness." in client.get(reverse("home")).content.decode()
-    Day.objects.filter(user=user, date=date.today()).update(mood="very_bad")
-    html = client.get(reverse("home")).content.decode()
-    assert "Hard days pass." in html and "General kindness." not in html
-
-
-@pytest.mark.django_db
-def test_home_falls_back_without_quotes(client, django_user_model):
-    from planner.models import Quote
-    Quote.objects.all().delete()
-    user = django_user_model.objects.create_user(username="q2", password="pass12345")
-    client.force_login(user)
-    assert client.get(reverse("home")).status_code == 200
-
-
-@pytest.mark.django_db
-def test_guest_landing_only_shows_general_quotes(client):
-    from planner.models import Quote
-    Quote.objects.all().delete()
-    Quote.objects.create(text="General kindness.", mood=None)
-    Quote.objects.create(text="Mood specific.", mood="good")
-    for _ in range(5):
-        html = client.get(reverse("home")).content.decode()
-        assert "General kindness." in html and "Mood specific." not in html
-
-
-@pytest.mark.django_db
-def test_landing_shows_app_screenshot_and_trust_facts(client):
-    html = client.get(reverse("home")).content.decode()
-    assert "app-today.png" in html
-    assert "No analytics or advertising trackers." in html
-    assert reverse("privacy_policy") in html
 
 
 @pytest.mark.django_db
@@ -128,26 +136,3 @@ def test_demo_is_public_and_saves_nothing(client):
     assert "<form" not in html                # nothing can be posted
     assert "csrfmiddlewaretoken" not in html
     assert Day.objects.count() == before
-
-
-@pytest.mark.django_db
-def test_landing_links_to_demo(client):
-    assert reverse("demo") in client.get(reverse("home")).content.decode()
-
-
-@pytest.mark.django_db
-def test_returning_user_sees_welcome_back(client, django_user_model):
-    user = django_user_model.objects.create_user(username="r1", password="pass12345")
-    Day.objects.create(user=user, date=date.today() - timedelta(days=3), mood="good")
-    client.force_login(user)
-    html = client.get(reverse("home")).content.decode()
-    assert "Welcome back to" in html
-
-
-@pytest.mark.django_db
-def test_first_visit_ends_after_first_checkin(client, django_user_model):
-    user = django_user_model.objects.create_user(username="r2", password="pass12345")
-    client.force_login(user)
-    assert client.get(reverse("home")).context["is_first_visit"] is True
-    Day.objects.filter(user=user, date=date.today()).update(mood="good")
-    assert client.get(reverse("home")).context["is_first_visit"] is False

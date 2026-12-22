@@ -207,7 +207,7 @@ def test_trial_warning_shows_only_in_the_last_week(client, enforced, user):
     now = timezone.now()
     Subscription.objects.filter(pk=sub.pk).update(trial_started_at=now - timedelta(days=26), trial_ends_at=now + timedelta(days=4))
     html = client.get(reverse("search")).content.decode()
-    assert "trial-banner" in html and "ends in 4 days" in html
+    assert "trial-banner" in html and "se termină în 4 zile" in html
 
 
 @pytest.mark.django_db

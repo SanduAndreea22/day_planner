@@ -28,17 +28,12 @@ from .models import (
     Habit, HabitLog, BrainDumpItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER
+from .ro import date_ro, greeting
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
 from .decorators import ratelimit_post
 
 logger = logging.getLogger(__name__)
 
-HOME_PREVIEW_CARDS = [
-    {"title": "Today", "description": "Pick a mood, write a journal entry, and plan the day in time blocks: slots like 09:00 – 10:00 · Study."},
-    {"title": "Evening reflection", "description": "Close the day with two optional questions: what drained you, and one small thing you appreciate. Closing locks the day, so it can't be edited afterward."},
-    {"title": "Calendar", "description": "A month at a glance. Each day shows the mood you picked as an emoji, tinted with the day's color. Tap a day to open it."},
-    {"title": "Your week", "description": "See which days you checked in and how many time blocks you finished. No ranking."},
-]
 
 # The home check-in offers five emotions, but the existing Day.mood field is a
 # five-step scale (very_bad..very_good). Until a dedicated emotion field exists
@@ -257,95 +252,6 @@ def delete_account_view(request):
         return redirect("delete_account")
     return render(request, "planner/auth/delete_account.html")
 
-def _daily_quote_text(day_obj, today):
-    """A saved encouragement for today, stable across refreshes.
-
-    Matches today's mood when one is set, otherwise uses the general quotes
-    (no mood). Falls back to the built-in daily messages if none are saved.
-    """
-    quotes = Quote.objects.filter(active=True)
-    if day_obj.mood:
-        matched = quotes.filter(mood=day_obj.mood)
-        if matched.exists():
-            quotes = matched
-    else:
-        general = quotes.filter(mood__isnull=True) | quotes.filter(mood="")
-        if general.exists():
-            quotes = general
-    ids = sorted(quotes.values_list("id", flat=True))
-    if ids:
-        return Quote.objects.get(id=ids[today.toordinal() % len(ids)]).text
-    return DAILY_MESSAGES[today.toordinal() % len(DAILY_MESSAGES)]
-
-
-def build_home_context(user, today):
-    """Everything the signed-in home page shows, from existing Day data only.
-
-    Deliberately no scores, streaks or targets: just a calm reflection of what
-    the user has already recorded.
-    """
-    day_obj, _ = Day.objects.get_or_create(user=user, date=today)
-    mood_labels = dict(Day.MOOD_CHOICES)
-    recent = list(
-        Day.objects.filter(user=user, date__gt=today - timedelta(days=30), date__lte=today)
-    )
-    by_date = {d.date: d for d in recent}
-
-    week_start = today - timedelta(days=6)
-    checkins_week = sum(1 for d in recent if d.mood and d.date >= week_start)
-    notes_days = sum(1 for d in recent if d.notes.strip())
-
-    # Last 14 days, oldest first, for the mood-pattern strip.
-    strip = []
-    for offset in range(13, -1, -1):
-        d = today - timedelta(days=offset)
-        entry = by_date.get(d)
-        strip.append({
-            "date": d,
-            "mood": entry.mood if entry and entry.mood else "",
-            "label": mood_labels.get(entry.mood, "") if entry and entry.mood else "",
-            "is_today": d == today,
-        })
-
-    counts = Counter(d.mood for d in recent if d.mood)
-    total = sum(counts.values())
-    patterns = [
-        {
-            "value": value,
-            "label": label,
-            "count": counts.get(value, 0),
-            "percent": round(counts.get(value, 0) * 100 / total) if total else 0,
-        }
-        for value, label in reversed(Day.MOOD_CHOICES)
-    ]
-
-    latest = sorted((d for d in recent if d.mood), key=lambda d: d.date, reverse=True)[:3]
-
-    # "Welcome back" only makes sense once there is something to come back to.
-    has_history = Day.objects.filter(user=user).exclude(
-        (Q(mood__isnull=True) | Q(mood="")) & Q(notes="") & Q(is_closed=False)
-    ).exists()
-
-    return {
-        "is_first_visit": not has_history,
-        "day": day_obj,
-        "today": today,
-        "daily_message": _daily_quote_text(day_obj, today),
-        "mood_checkins": MOOD_CHECKINS,
-        "current_mood_label": mood_labels.get(day_obj.mood, ""),
-        "current_checkin_label": {m["value"]: m["label"] for m in MOOD_CHECKINS}.get(day_obj.mood, ""),
-        "checkins_week": checkins_week,
-        "notes_days": notes_days,
-        "mood_strip": strip,
-        "mood_patterns": patterns,
-        "mood_total": total,
-        "latest_checkins": [
-            {"date": d.date, "mood": d.mood, "label": mood_labels[d.mood]} for d in latest
-        ],
-        "nickname": getattr(getattr(user, "profile", None), "nickname", ""),
-    }
-
-
 def demo_view(request):
     """Try the daily check-in without an account.
 
@@ -365,18 +271,41 @@ def demo_view(request):
     })
 
 
+def _azi_context(user, today):
+    """What the signed-in home page ("Azi") shows: today's habits, today's
+    schedule and a way into the brain dump."""
+    habits = list(Habit.objects.filter(user=user, archived=False))
+    done_ids = set(
+        HabitLog.objects.filter(habit__in=habits, date=today).values_list("habit_id", flat=True)
+    )
+    rows = [{"habit": h, "done": h.id in done_ids} for h in habits]
+    blocks = list(
+        TimeBlock.objects.filter(day__user=user, day__date=today).order_by("start_time")
+    )
+    profile = getattr(user, "profile", None)
+    name = (getattr(profile, "nickname", "") or user.first_name or "").strip()
+    done_count = len(done_ids)
+    return {
+        "today": today,
+        "today_label": date_ro(today),
+        "greeting": greeting(timezone.localtime().hour),
+        "name": name,
+        "habit_rows": rows,
+        "habits_done": done_count,
+        "habits_total": len(rows),
+        "day_complete": bool(rows) and done_count == len(rows),
+        "blocks": blocks,
+    }
+
+
 def home_view(request):
     if request.user.is_authenticated:
-        return render(request, "planner/home_member.html", build_home_context(request.user, date.today()))
+        return render(request, "planner/azi.html", _azi_context(request.user, date.today()))
 
-    # A visitor has no mood yet, so only show the general (mood-less) quotes.
-    general = Quote.objects.filter(active=True, mood__isnull=True) | Quote.objects.filter(active=True, mood="")
-    quote = _random_quote(general) or _random_quote(Quote.objects.filter(active=True))
     return render(request, "planner/home.html", {
-        "quote": quote,
-        "today": date.today(),
-        "preview_cards": HOME_PREVIEW_CARDS,
-        "mood_checkins": MOOD_CHECKINS,
+        "price_year": settings.ZORI_PRICE_YEAR,
+        "price_month": settings.ZORI_PRICE_MONTH,
+        "refund_days": settings.ZORI_REFUND_DAYS,
     })
 
 @login_required
@@ -934,7 +863,8 @@ def toggle_habit(request, habit_id):
     log, created = HabitLog.objects.get_or_create(habit=habit, date=target)
     if not created:
         log.delete()
-    return redirect("habits")
+    # The "Azi" page ticks habits too and wants to come back to itself.
+    return redirect("home" if request.POST.get("next") == "home" else "habits")
 
 
 @login_required

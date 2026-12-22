@@ -1,0 +1,39 @@
+/* The signed-in home page ("Azi"). */
+.azi { max-width: 980px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.azi-date { color: var(--text-muted); margin: 0 0 0.3rem; }
+.azi h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1.8rem; }
+.azi-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.4rem; align-items: start; }
+.azi-card { background: #fff; border-radius: var(--radius-lg); padding: 1.7rem; box-shadow: var(--shadow); }
+.azi-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.1rem; }
+.azi-card-head h2 { font-size: 1.55rem; margin: 0; }
+.azi-card-head span { color: var(--text-muted); font-size: 0.95rem; }
+.azi-empty { color: var(--text-muted); margin: 0 0 1rem; }
+.azi-link { display: inline-block; margin-top: 1rem; color: var(--text-main); font-weight: 500; }
+
+.habit-line { display: flex; align-items: center; gap: 0.9rem; background: var(--bg-main); border-radius: 16px; padding: 0.55rem 1rem 0.55rem 0.8rem; }
+.habit-line + .habit-line { margin-top: 0.6rem; }
+.habit-line-name { flex: 1; font-size: 1.05rem; }
+.habit-line.done .habit-line-name { color: var(--text-muted); }
+.habit-check { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; position: relative; cursor: pointer; color: #fff; font-size: 0.95rem; font-weight: 700; flex: none; padding: 0; }
+.habit-check::before { content: ""; z-index: -1; position: absolute; inset: 8px; border-radius: 50%; border: 2px solid var(--sage); }
+.habit-line.done .habit-check::before { background: var(--primary); border-color: var(--primary); }
+.habit-check:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.habit-check { z-index: 0; }
+.habit-check { line-height: 44px; }
+.habit-line.done .habit-check { color: #fff; }
+
+.habits.complete { padding-bottom: 7rem; --sun-size: 140px; }
+.complete-msg { font-family: var(--font-serif); font-size: 1.35rem; margin: 1.3rem 0 0; text-align: center; position: relative; z-index: 1; }
+
+.program-line { display: flex; gap: 1rem; padding: 0.45rem 0; font-size: 1.05rem; }
+.program-line.done { color: var(--text-muted); text-decoration: line-through; }
+.program-time { color: var(--text-muted); width: 3.2rem; flex: none; }
+
+.dump-bar { margin-top: 1.4rem; background: var(--text-main); color: var(--bg-main); border-radius: var(--radius-lg); padding: 1.5rem 1.8rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.dump-bar-text { font-family: var(--font-serif); font-size: 1.6rem; margin: 0; }
+.dump-bar-text em { color: var(--rose); }
+
+@media (max-width: 860px) {
+    .azi { padding: 1.4rem 1rem 1rem; }
+    .azi-grid { grid-template-columns: 1fr; }
+}

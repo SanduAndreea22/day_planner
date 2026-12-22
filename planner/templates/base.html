@@ -1,143 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Emotional Planner - Track your emotions and plan your well-being.">
-
-    <title>{% block title %}Home{% endblock %} | Emotional Planner</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="description" content="Zori este plannerul tău în română: obiceiuri, brain dump care se sortează singur și un jurnal cu întrebarea zilei.">
+    <title>{% block title %}Acasă{% endblock %} | Zori</title>
+    <link rel="preload" href="{% static 'planner/fonts/fraunces-normal-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'planner/fonts.css' %}">
     <link rel="icon" type="image/svg+xml" href="{% static 'planner/favicon.svg' %}">
     <link rel="stylesheet" href="{% static 'planner/style.css' %}">
     <link rel="stylesheet" href="{% static 'planner/ui.css' %}">
-    <style>
-        footer { text-align: center; margin: 4rem auto 0; padding: 2.5rem 1.5rem 3rem; border-top: 1px solid var(--border); max-width: 1000px; }
-        .main-container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
-
-        /* ---------- Navigation ---------- */
-        header.topbar {
-            position: sticky; top: 0; z-index: 50;
-            background: color-mix(in srgb, var(--bg-main) 88%, transparent);
-            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
-        }
-        .nav-container { max-width: 1080px; margin: 0 auto; padding: 0.7rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-        .nav-logo { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 500; color: var(--heading); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
-        .nav-logo:hover { color: var(--heading); }
-        .nav-logo svg { color: var(--olive); transition: transform 0.6s ease; }
-        .logo-accent { stroke: var(--secondary); fill: var(--rose); }
-        .nav-logo:hover svg { transform: rotate(-12deg) scale(1.08); }
-        body.dark .nav-logo svg { color: var(--sage); }
-        .nav-menu { display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap; }
-        .nav-item { position: relative; box-sizing: border-box; padding: 0.5rem 0.9rem; border-radius: 999px; color: var(--text-main); font-size: 0.93rem; font-weight: 500; text-decoration: none; transition: background 0.25s, color 0.25s; text-align: center; }
-        .nav-item:hover { background: var(--bg-soft); color: var(--text-main); }
-        .nav-item[aria-current="page"] { background: var(--bg-soft); }
-        .nav-item[aria-current="page"]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--secondary); }
-        .nav-item.highlight { background: var(--primary); color: var(--on-primary); }
-        .nav-item.highlight:hover { background: var(--primary-hover); color: var(--on-primary); }
-        .nav-item.logout { color: var(--text-muted); }
-        .nav-logout { display: contents; }
-        button.nav-item.logout { background: none; border: none; font: inherit; font-size: 0.93rem; font-weight: 500; cursor: pointer; }
-        .nav-item.dark-toggle { background: none; cursor: pointer; border: none; font-size: 1.05rem; line-height: 1; padding: 0.55rem 0.7rem; color: var(--text-muted); }
-        .nav-item.dark-toggle:hover { background: var(--bg-soft); color: var(--text-main); }
-
-        .nav-mobile-cta { display: none; margin-left: auto; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 0.88rem; white-space: nowrap; text-decoration: none; }
-        .nav-mobile-cta:hover { color: var(--on-primary); background: var(--primary-hover); }
-        .nav-hamburger { display: none; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.95rem; color: var(--text-main); cursor: pointer; padding: 0.4rem 0.85rem; font-family: inherit; }
-
-        .app-messages { max-width: 900px; margin: 1rem auto 0; padding: 0 1.5rem; }
-
-        /* ---------- Footer ---------- */
-        .footer-cards { display: flex; justify-content: center; gap: 0.4rem 2rem; margin-bottom: 1.5rem; flex-wrap: wrap; font-family: var(--font-serif); font-style: italic; font-size: 1.25rem; color: var(--text-muted); }
-        .footer-sprig { color: var(--sage); margin-bottom: 0.8rem; }
-        .footer-meta { color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 0.3rem; }
-        .footer-meta a { color: var(--text-muted); }
-        .footer-meta a:hover { color: var(--primary); }
-
-        @media (max-width: 960px) {
-            .nav-container { padding: 0.6rem 1rem; }
-            .nav-hamburger { display: block; }
-            .nav-mobile-cta { display: inline-block; }
-            .nav-cta-dup { display: none; }
-            .nav-logo { font-size: 1.3rem; }
-            .nav-menu { flex-direction: column; align-items: stretch; flex: 1 1 100%; width: 100%; display: none; margin: 0.6rem 0 0.4rem; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
-            .nav-menu.open { display: flex; }
-            .nav-item { width: 100%; padding: 0.8rem 1rem; text-align: left; }
-            .nav-item[aria-current="page"]::after { display: none; }
-            .nav-item.dark-toggle { text-align: left; }
-        }
-        @media (max-width: 400px) {
-            .hb-label { display: none; }
-            .nav-logo { font-size: 1.15rem; }
-            .nav-logo svg { width: 24px; height: 24px; }
-            .nav-mobile-cta { padding: 0.35rem 0.7rem; font-size: 0.82rem; }
-        }
-    </style>
-
+    <link rel="stylesheet" href="{% static 'planner/zori.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body{% if user.is_authenticated and not billing_locked %} class="has-tabbar"{% endif %}>
-    <a href="#main" class="skip-link">Skip to content</a>
-    <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');}catch(e){}</script>
-    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'weekly_score' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}
+<body{% if user.is_authenticated and not billing_locked %} class="has-tabbar has-sidebar"{% endif %}>
+    <a href="#main" class="skip-link">Sari la conținut</a>
+    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'weekly_score' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}{% url 'habits' as habits_url %}{% url 'brain_dump' as dump_url %}
+    <div class="shell">
     <header class="topbar">
         <div class="nav-container">
-            <a href="{% url 'home' %}" class="nav-logo" aria-label="Emotional Planner, home">
-                <svg class="logo-mark" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6 .5-9 0-14" stroke="currentColor"/><path d="M12 13c-3.5 0-6-2.2-6-6 3.8 0 6 2.4 6 6z" stroke="currentColor"/><path d="M12 10c0-3.2 2-5.6 5.6-6 .2 3.6-2 6-5.6 6z" class="logo-accent"/></svg>
-                <span>Emotional Planner</span>
+            <a href="{% url 'home' %}" class="nav-logo" aria-label="Zori, acasă">
+                <span class="logo-sun" aria-hidden="true"></span><span>zori</span>
             </a>
-            {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Create account</a>{% endif %}
-            <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-menu"><span class="hb-icon" aria-hidden="true">☰</span><span class="hb-label"> Menu</span></button>
-            <nav class="nav-menu" id="nav-menu" aria-label="Main">
+            {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Încep acum</a>{% endif %}
+            <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="Deschide meniul" aria-expanded="false" aria-controls="nav-menu"><span class="hb-icon" aria-hidden="true">☰</span><span class="hb-label"> Meniu</span></button>
+            <nav class="nav-menu" id="nav-menu" aria-label="Principal">
                 {% if user.is_authenticated and billing_locked %}
-                    <a href="{% url 'subscription' %}" class="nav-item" {% if request.path == '/subscription/' %}aria-current="page"{% endif %}>Subscription</a>
-                    <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profile</a>
-                    <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Log out</button></form>
+                    <a href="{% url 'subscription' %}" class="nav-item" {% if request.path == '/subscription/' %}aria-current="page"{% endif %}>Abonament</a>
+                    <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profil</a>
+                    <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Ieși din cont</button></form>
                 {% elif user.is_authenticated %}
-                    <a href="{% url 'home' %}" class="nav-item" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
-                    <a href="{{ today_url }}" class="nav-item" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>My day</a>
-                    <a href="{{ calendar_url }}" class="nav-item" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Calendar</a>
-                    <a href="{{ week_url }}" class="nav-item" {% if request.path == week_url %}aria-current="page"{% endif %}>Your week</a>
-                    <a href="{{ search_url }}" class="nav-item" {% if request.path == search_url %}aria-current="page"{% endif %}>Search</a>
-                    <details class="nav-more">
-                        <summary class="nav-item">More</summary>
-                        <div class="nav-more-list">
-                            <a href="{% url 'habits' %}">Habits</a>
-                            <a href="{% url 'brain_dump' %}">Brain dump</a>
-                            <a href="{% url 'monthly_overview' %}">Month overview</a>
-                            <a href="{% url 'mood_chart' %}">Mood chart</a>
-                            <a href="{% url 'productivity_chart' %}">Time blocks chart</a>
-                            <a href="{% url 'feedback' %}">Feedback</a>
-                        </div>
-                    </details>
-                    <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profile</a>
-                    <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Log out</button></form>
+                    <a href="{% url 'home' %}" class="nav-item" {% if request.path == '/' %}aria-current="page"{% endif %}>Azi</a>
+                    <a href="{{ habits_url }}" class="nav-item" {% if request.path == habits_url %}aria-current="page"{% endif %}>Obiceiuri</a>
+                    <a href="{{ dump_url }}" class="nav-item" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>
+                    <a href="{{ today_url }}" class="nav-item" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>
+                    <span class="nav-group">Privire de ansamblu</span>
+                    <a href="{{ calendar_url }}" class="nav-item" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Luna</a>
+                    <a href="{{ week_url }}" class="nav-item" {% if request.path == week_url %}aria-current="page"{% endif %}>Săptămâna</a>
+                    <a href="{{ search_url }}" class="nav-item" {% if request.path == search_url %}aria-current="page"{% endif %}>Căutare</a>
+                    <a href="{% url 'monthly_overview' %}" class="nav-item" {% if request.path == '/monthly-overview/' %}aria-current="page"{% endif %}>Rezumatul lunii</a>
+                    <span class="nav-group">Contul tău</span>
+                    <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profil</a>
+                    <a href="{% url 'feedback' %}" class="nav-item" {% if request.path == '/feedback/' %}aria-current="page"{% endif %}>Spune-ne ce crezi</a>
+                    <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Ieși din cont</button></form>
                 {% else %}
-                    <a href="{% url 'demo' %}" class="nav-item" {% if request.path == '/demo/' %}aria-current="page"{% endif %}>Try the demo</a>
-                    <a href="{{ guide_url }}" class="nav-item" {% if request.path == guide_url %}aria-current="page"{% endif %}>How it works</a>
-                    <a href="{{ login_url }}" class="nav-item" {% if request.path == login_url %}aria-current="page"{% endif %}>Log in</a>
-                    <a href="{% url 'register' %}" class="nav-item highlight nav-cta-dup">Create account</a>
+                    <a href="{% url 'home' %}#ce-face" class="nav-item">Ce face</a>
+                    <a href="{% url 'home' %}#preturi" class="nav-item">Prețuri</a>
+                    <a href="{% url 'home' %}#intrebari" class="nav-item">Întrebări</a>
+                    <a href="{{ login_url }}" class="nav-item nav-outline" {% if request.path == login_url %}aria-current="page"{% endif %}>Intră în cont</a>
                 {% endif %}
-                <button type="button" id="theme-toggle" class="nav-item dark-toggle" aria-label="Toggle dark mode" title="Toggle dark / light mode">☾</button>
             </nav>
         </div>
     </header>
 
-    {% if user.is_authenticated and not billing_locked %}
-    <nav class="tabbar" aria-label="Quick navigation">
-        <a href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
-        <a href="{{ today_url }}" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>My day</a>
-        <a href="{{ calendar_url }}" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Calendar</a>
-        <a href="{{ week_url }}" {% if request.path == week_url %}aria-current="page"{% endif %}>Your week</a>
-        <a href="{{ search_url }}" {% if request.path == search_url %}aria-current="page"{% endif %}>Search</a>
-    </nav>
-    {% endif %}
-
+    <div class="shell-main">
     {% if billing.show_trial_warning %}
-    <div class="trial-banner" role="status">Your free trial ends in {{ billing.trial_days_left }} day{{ billing.trial_days_left|pluralize }}. <a href="{% url 'subscription' %}">See your subscription</a></div>
+    <div class="trial-banner" role="status">Perioada ta de probă se termină în {{ billing.trial_days_left }} {% if billing.trial_days_left == 1 %}zi{% else %}zile{% endif %}. <a href="{% url 'subscription' %}">Vezi abonamentul</a></div>
     {% endif %}
 
     <main class="app-main" id="main">
@@ -152,67 +71,38 @@
     </main>
 
     <footer>
-        <div class="footer-sprig" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6 .5-9 0-14"/><path d="M12 13c-3.5 0-6-2.2-6-6 3.8 0 6 2.4 6 6z"/><path d="M12 10c0-3.2 2-5.6 5.6-6 .2 3.6-2 6-5.6 6z"/></svg></div>
-        {% block footer_cards %}
-        <div class="footer-cards">
-            {% if user.is_authenticated %}
-            <div class="footer-card">You’ve done enough today.</div>
-            <div class="footer-card">Rest counts too.</div>
-            <div class="footer-card">Tomorrow is a new day.</div>
-            {% endif %}
-        </div>
-        {% endblock %}
-        <div class="footer-meta muted">© {% now "Y" %} Andreea Sandu · Emotional Planner</div>
+        {% block footer_cards %}{% endblock %}
+        <div class="footer-meta muted">© {% now "Y" %} Zori</div>
         <div class="footer-meta muted">
-            <a href="{% url 'guide' %}">How it works</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Feedback</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Privacy Policy</a> · <a href="{% url 'terms' %}">Terms of Service</a>
+            <a href="{% url 'guide' %}">Cum funcționează</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Feedback</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Confidențialitate</a> · <a href="{% url 'terms' %}">Termeni și condiții</a>
         </div>
     </footer>
+    </div>
+    </div>
+
+    {% if user.is_authenticated and not billing_locked %}
+    <nav class="tabbar" aria-label="Navigare rapidă">
+        <a href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Azi</a>
+        <a href="{{ habits_url }}" {% if request.path == habits_url %}aria-current="page"{% endif %}>Obiceiuri</a>
+        <a href="{{ dump_url }}" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>
+        <a href="{{ today_url }}" {% if request.path == today_url or '/day/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>
+        <a href="{{ calendar_url }}" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Luna</a>
+    </nav>
+    {% endif %}
 
     <script>
-        const toggle = document.getElementById('theme-toggle');
-
-        function applyTheme(theme) {
-            if(theme === 'dark') {
-                document.body.classList.add('dark');
-                toggle.textContent = '☀︎';
-                toggle.title = toggle.ariaLabel = 'Switch to light mode';
-            } else {
-                document.body.classList.remove('dark');
-                toggle.textContent = '☾';
-                toggle.title = toggle.ariaLabel = 'Switch to dark mode';
-            }
-            localStorage.setItem('theme', theme);
-        }
-
-        toggle.addEventListener('click', () => {
-            const isDark = document.body.classList.contains('dark');
-            applyTheme(isDark ? 'light' : 'dark');
-        });
-
-        const savedTheme = localStorage.getItem('theme');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        applyTheme(savedTheme || (systemPrefersDark ? 'dark' : 'light'));
-
         const hamburger = document.getElementById('nav-hamburger');
         const navMenu = document.getElementById('nav-menu');
 
-        hamburger.addEventListener('click', () => {
-            const isOpen = navMenu.classList.toggle('open');
-            hamburger.setAttribute('aria-expanded', isOpen);
-            hamburger.querySelector('.hb-icon').textContent = isOpen ? '✕' : '☰';
-            hamburger.querySelector('.hb-label').textContent = isOpen ? ' Close' : ' Menu';
-        });
-
-        navMenu.addEventListener('click', (event) => {
-            if (event.target.closest('a')) {
-                navMenu.classList.remove('open');
-                hamburger.setAttribute('aria-expanded', 'false');
-                hamburger.querySelector('.hb-icon').textContent = '☰';
-                hamburger.querySelector('.hb-label').textContent = ' Menu';
-            }
-        });
+        function setMenu(open) {
+            navMenu.classList.toggle('open', open);
+            hamburger.setAttribute('aria-expanded', open);
+            hamburger.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
+            hamburger.querySelector('.hb-icon').textContent = open ? '✕' : '☰';
+            hamburger.querySelector('.hb-label').textContent = open ? ' Închide' : ' Meniu';
+        }
+        hamburger.addEventListener('click', () => setMenu(!navMenu.classList.contains('open')));
+        navMenu.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
     </script>
 </body>
 </html>
-
-

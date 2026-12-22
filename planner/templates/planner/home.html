@@ -1,97 +1,87 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}A private space for your days{% endblock %}
-
-{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/home.css' %}">{% endblock %}
+{% block title %}Plannerul tău pentru anul care vine{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/landing.css' %}">{% endblock %}
 
 {% block content %}
-<div class="sanctuary">
-    <div class="sanctuary-bg" aria-hidden="true"></div>
+<div class="landing">
 
-    <header class="hero rise d1">
-        <p class="eyebrow">Mood journal and day planner</p>
-        <h1>Notice how your days <em>actually</em> feel.</h1>
-        <p class="hero-sub">Tap how you feel, write a few lines, and plan your day in time blocks. Everything stays private to your account.</p>
-        <div class="cta-row">
-            <a href="{% url 'register' %}" class="btn btn-primary">Create free account</a>
-            <a href="{% url 'demo' %}" class="btn btn-ghost">Try the demo</a>
-        </div>
-        <p class="cta-note">Free to use. Sign-up takes under a minute: just an email and a password.</p>
-        <p class="cta-note" style="margin-top:0.3rem;">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
-        <p class="audience">A short daily check-in for anyone who wants a private record of how their days go. It never scores or ranks you.</p>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="label">Plannerul tău în română</p>
+      <h1>Ziua ta, <em>în ordine</em>, cu blândețe.</h1>
+      <p class="lead">Obiceiuri, gânduri și jurnal într-un singur loc. Scrii tot ce ai în cap, iar Zori îl pune la locul lui.</p>
+      <div class="cta-row">
+        <a href="{% url 'register' %}" class="btn btn-primary">Vreau plannerul</a>
+        <span class="cta-note">Garanție de retur {{ refund_days|default:"[NUMĂR]" }} zile</span>
+      </div>
+    </div>
+    <div class="today-card rises" aria-label="Exemplu: ecranul Azi">
+      <div class="today-head"><h2>Azi</h2><span>marți, 5 ianuarie</span></div>
+      <div class="demo-habit"><span class="demo-check done" aria-hidden="true">✓</span><span class="demo-name">Skincare de dimineață</span><span class="demo-streak"><i class="sun"></i>12 zile</span></div>
+      <div class="demo-habit"><span class="demo-check" aria-hidden="true"></span><span class="demo-name">8 pahare cu apă</span><span class="demo-streak"><i class="sun sage"></i>5 zile</span></div>
+      <div class="demo-habit"><span class="demo-check" aria-hidden="true"></span><span class="demo-name">20 de pagini citite</span><span class="demo-streak"><i class="sun sage"></i>3 zile</span></div>
+    </div>
+  </section>
 
-        <div class="peek" aria-label="A preview of the daily check-in">
-            <p class="peek-label">What a check-in looks like</p>
-            <a class="card peek-card" href="{% url 'demo' %}" aria-label="Try the demo check-in">
-                <p class="peek-title" aria-hidden="true">How are you feeling today?</p>
-                <ul class="mood-grid" aria-hidden="true">
-                    {% for mood in mood_checkins %}
-                    <li class="mood-option mood-{{ mood.key }}">
-                        <div class="peek-tile{% if mood.key == 'calm' %} is-picked{% endif %}">
-                            {% include "planner/partials/mood_icon.html" with key=mood.key %}
-                            <span class="mood-text"><span class="mood-name">{{ mood.label }}</span></span>
-                        </div>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </a>
-            <p class="peek-note">Tap the card to try it. In the app, a tap saves your mood to today, and everything after that is optional.</p>
+  <section id="ce-face" class="section">
+    <h2 class="section-title">Tot ce ai nevoie, <em>fără să configurezi nimic</em></h2>
+    <div class="feature-grid">
+      <article class="feature">
+        <h3>Brain dump</h3>
+        <p>Scrie liber tot ce ai în minte. Task-urile, obiectivele și notele se despart singure.</p>
+        <div class="peek">
+          <div class="peek-row"><span>Cadou pentru mama</span><span class="chip"><i class="dot t"></i>Task</span></div>
+          <div class="peek-row"><span>Citesc 20 de cărți</span><span class="chip"><i class="dot o"></i>Obiectiv</span></div>
+          <div class="peek-row"><span>Seară de film cu fetele</span><span class="chip"><i class="dot n"></i>Notă</span></div>
         </div>
-    </header>
+      </article>
+      <article class="feature">
+        <h3>Obiceiuri cu streak-uri</h3>
+        <p>Vezi cum se adună zilele bune. Dacă ratezi una, o iei de la capăt fără reproșuri.</p>
+        <div class="peek">
+          <div class="peek-row"><span>Mișcare 20 de minute</span><span class="demo-streak"><i class="sun"></i>7 zile</span></div>
+          <div class="peek-row"><span>20 de pagini citite</span><span class="demo-streak"><i class="sun sage"></i>1 zi</span></div>
+          <div class="peek-row peek-note"><span>Ai ratat ieri? Începem din nou azi.</span></div>
+        </div>
+      </article>
+      <article class="feature">
+        <h3>Jurnal cu întrebarea zilei</h3>
+        <p>În fiecare zi, o întrebare nouă. Cinci minute pentru tine, fără pagina goală.</p>
+        <div class="peek"><p class="peek-question">Ce lucru mic ți-a făcut <em>ziua mai bună</em>?</p></div>
+      </article>
+    </div>
+  </section>
 
-    <section class="section rise d2" aria-labelledby="how-title">
-        <div class="section-head">
-            <p class="eyebrow">What you get</p>
-            <h2 id="how-title">Four pages, one daily routine</h2>
-        </div>
-        <div class="steps">
-            {% for card in preview_cards %}
-            <article class="card step lift">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    {% if forloop.counter == 1 %}<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>
-                    {% elif forloop.counter == 2 %}<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>
-                    {% elif forloop.counter == 3 %}<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>
-                    {% else %}<path d="M4 17c3-1 4-7 8-7s5 6 8 5"/><path d="M4 21h16"/>{% endif %}
-                </svg>
-                <h3>{{ card.title }}</h3>
-                <p>{{ card.description }}</p>
-            </article>
-            {% endfor %}
-        </div>
-    </section>
+  <section id="preturi" class="section pricing">
+    <h2 class="section-title center">Alege cum vrei <em>să începi</em></h2>
+    <div class="plans">
+      <div class="plan plan-dark">
+        <p class="label">Cel mai ales</p>
+        <p class="price">{{ price_year|default:"[PREȚ]" }} lei</p>
+        <p>o dată, pentru tot anul</p>
+        <a href="{% url 'register' %}" class="btn btn-rose">Vreau plannerul</a>
+      </div>
+      <div class="plan plan-light">
+        <p class="label">Flexibil</p>
+        <p class="price">{{ price_month|default:"[PREȚ]" }} lei</p>
+        <p>pe lună, anulezi oricând</p>
+        <a href="{% url 'register' %}" class="btn btn-ghost">Încep lunar</a>
+      </div>
+    </div>
+    <p class="plans-note">Garanție de retur {{ refund_days|default:"[NUMĂR]" }} zile, la ambele variante.</p>
+  </section>
 
-    <section class="section rise d3" id="example-day" aria-labelledby="example-title">
-        <div class="section-head">
-            <p class="eyebrow">The Today page</p>
-            <h2 id="example-title">One day, all in one place</h2>
-        </div>
-        <div class="card shot lift">
-            <img src="{% static 'planner/app-today.png' %}" width="1040" height="1966" loading="lazy"
-                 alt="The Today page: five mood tiles with Calm selected, five day colors with Steady selected, and a journal entry.">
-        </div>
-        <p class="cta-note" style="text-align:center;">You can search every journal entry you've written and see each month's moods on one calendar. <a href="{% url 'guide' %}">See how it works</a>.</p>
-        <p class="cta-row" style="margin-top:1rem;"><a href="{% url 'demo' %}" class="btn btn-ghost">Try this yourself in the demo</a></p>
-    </section>
+  <section id="intrebari" class="section faq">
+    <h2 class="section-title">Întrebări <em>pe care le primim</em></h2>
+    <div class="faq-list">
+      <details open><summary>Ce se întâmplă dacă ratez o zi?</summary><p>Streak-ul o ia de la capăt, fără reproșuri. Zilele bune de până atunci rămân în istoric.</p></details>
+      <details open><summary>Cum știe Zori unde să pună ce scriu?</summary><p>Citește textul și îl împarte în task-uri, obiective și note. Dacă a pus ceva la locul greșit, muți rândul cu un clic.</p></details>
+      <details open><summary>Ce se întâmplă cu jurnalul meu?</summary><p>Rămâne privat, în contul tău. Îl poți exporta sau șterge oricând, odată cu contul. <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a></p></details>
+      <details open><summary>Cum primesc banii înapoi?</summary><p>[de completat: pașii pentru retur, în limita celor {{ refund_days|default:"[NUMĂR]" }} zile]</p></details>
+    </div>
+  </section>
 
-    <section class="section rise d3 tinted" aria-labelledby="trust-title">
-        <div class="section-head">
-            <p class="eyebrow">Your privacy</p>
-            <h2 id="trust-title">What you write stays yours</h2>
-        </div>
-        <div class="trust">
-            <div class="trust-item"><strong>No ad tracking</strong><span>No analytics or advertising trackers.</span></div>
-            <div class="trust-item"><strong>Export or delete</strong><span>Download everything you wrote, or delete your account, any time.</span></div>
-            <div class="trust-item"><strong>A journal, not therapy</strong><span>Emotional Planner is not a medical or mental health service.</span></div>
-        </div>
-        <p class="trust-links" style="max-width:42rem; margin-left:auto; margin-right:auto;">Your entries are stored in a database hosted on Neon, and the app runs on Render. Only the cookies needed to keep you logged in are used.</p>
-        <p class="trust-links"><a href="{% url 'privacy_policy' %}">Privacy Policy</a> · <a href="{% url 'terms' %}">Terms of Service</a></p>
-    </section>
-
-    <section class="gentle" aria-label="A gentle note">
-        <p class="eyebrow" style="text-align:center;">A thought to keep</p>
-        {% if quote %}<p class="closing-quote">“{{ quote.text }}”</p>{% else %}<p class="closing-quote">Today, it's enough just to be here.</p>{% endif %}
-        <div class="cta-row"><a href="{% url 'register' %}" class="btn btn-primary">Create free account</a></div>
-    </section>
 </div>
 {% endblock %}

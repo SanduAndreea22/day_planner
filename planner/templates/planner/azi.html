@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Azi{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/landing.css' %}"><link rel="stylesheet" href="{% static 'planner/azi.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="azi">
+  <p class="azi-date">{{ today_label }}</p>
+  <h1>{% if day_complete %}Zi <em>completă</em>{% else %}{{ greeting }}{% endif %}{% if name %}, <em>{{ name }}</em>{% endif %}</h1>
+
+  <div class="azi-grid">
+    <section class="azi-card habits{% if day_complete %} rises complete{% endif %}" aria-labelledby="habits-title">
+      <div class="azi-card-head">
+        <h2 id="habits-title">Obiceiurile de azi</h2>
+        {% if habits_total %}<span>{{ habits_done }} din {{ habits_total }}</span>{% endif %}
+      </div>
+      {% for row in habit_rows %}
+        <form method="post" action="{% url 'toggle_habit' row.habit.id %}" class="habit-line{% if row.done %} done{% endif %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="home">
+          <button type="submit" class="habit-check" aria-pressed="{% if row.done %}true{% else %}false{% endif %}" aria-label="{{ row.habit.name }}: {% if row.done %}bifat, apasă ca să debifezi{% else %}nebifat, apasă ca să bifezi{% endif %}">{% if row.done %}✓{% endif %}</button>
+          <span class="habit-line-name">{{ row.habit.name }}</span>
+        </form>
+      {% empty %}
+        <p class="azi-empty">Încă n-ai niciun obicei. Începe cu unul care ți se pare ușor.</p>
+        <a href="{% url 'habits' %}" class="btn btn-outline">Adaugă un obicei</a>
+      {% endfor %}
+      {% if day_complete %}<p class="complete-msg">Ai avut grijă de tine azi.</p>{% endif %}
+    </section>
+
+    <section class="azi-card" aria-labelledby="program-title">
+      <div class="azi-card-head"><h2 id="program-title">Programul zilei</h2></div>
+      {% for block in blocks %}
+        <div class="program-line{% if block.completed %} done{% endif %}">
+          <span class="program-time">{{ block.start_time|time:"H:i" }}</span>
+          <span>{{ block.title }}</span>
+        </div>
+      {% empty %}
+        <p class="azi-empty">Nimic programat pentru azi.</p>
+      {% endfor %}
+      <a href="{% url 'today' %}" class="azi-link">Deschide ziua</a>
+    </section>
+  </div>
+
+  <div class="dump-bar">
+    <p class="dump-bar-text">Ai ceva în cap? <em>Scrie-l aici.</em></p>
+    <a href="{% url 'brain_dump' %}" class="btn btn-rose">Brain dump</a>
+  </div>
+</div>
+{% endblock %}

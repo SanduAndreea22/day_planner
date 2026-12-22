@@ -211,3 +211,10 @@ if SENTRY_DSN:
     )
 
 
+
+
+# Landing page offer. Left empty until the real values are decided: the page then
+# shows "[PREȚ]" / "[NUMĂR]" so nothing invented is ever shown as fact.
+ZORI_PRICE_YEAR = os.getenv("ZORI_PRICE_YEAR", "").strip()
+ZORI_PRICE_MONTH = os.getenv("ZORI_PRICE_MONTH", "").strip()
+ZORI_REFUND_DAYS = os.getenv("ZORI_REFUND_DAYS", "").strip()

@@ -1,60 +1,38 @@
 :root {
-    /* Soft Editorial Wellness palette */
-    --ivory: #F5F1EB;
-    --sage: #B7C9B5;
-    --rose: #E9BFC5;
-    --olive: #6D7469;
-    --lavender: #E8E3EF;
-    --charcoal: #343A35;
+    /* Zori palette (brand sheet): cream, powder pink, terracotta, sage, dark brown. */
+    --ivory: #FBF4EC;
+    --sage: #A9B8A0;
+    --rose: #E8A5A0;
+    --olive: #3B2A26;
+    --lavender: #FBF4EC;
+    --charcoal: #3B2A26;
 
     /* Semantic tokens used by every page */
-    --primary: #5F6A5B;          /* actions + links (4.9:1 on ivory) */
-    --primary-hover: #484f45;
-    --secondary: #8E5C68;        /* deep dusty rose for hover/secondary actions */
+    --primary: #C8654A;          /* actions: terracotta */
+    --primary-hover: #B4573D;
+    --secondary: #C8654A;
     --on-primary: #ffffff;
-    --heading: #343A35;
-    --bg-main: #F5F1EB;
-    --bg-card: rgba(255, 255, 255, 0.72);
-    --bg-soft: rgba(183, 201, 181, 0.22);
-    --border: rgba(109, 116, 105, 0.22);
-    --text-main: #343A35;
-    --text-primary: #343A35;
-    --text-muted: #5C6359;
-    --radius-lg: 28px;
+    --heading: #3B2A26;
+    --bg-main: #FBF4EC;
+    --bg-card: #ffffff;
+    --bg-soft: rgba(169, 184, 160, 0.22);
+    --border: rgba(59, 42, 38, 0.12);
+    --text-main: #3B2A26;
+    --text-primary: #3B2A26;
+    --text-muted: #6F5F5A;
+    --radius-lg: 24px;
     --radius-md: 16px;
-    --shadow: 0 1px 2px rgba(52, 58, 53, 0.04), 0 12px 32px -12px rgba(52, 58, 53, 0.14);
-    --shadow-hover: 0 2px 4px rgba(52, 58, 53, 0.05), 0 22px 44px -14px rgba(52, 58, 53, 0.2);
-    --highlight: #D9B77A;
-    --toast-bg: #DCE6DA;
-    --toast-text: #2f3a2d;
-    --danger: #A8485B;
-    --font-serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+    --shadow: 0 8px 28px rgba(59, 42, 38, 0.07);
+    --shadow-hover: 0 12px 34px rgba(59, 42, 38, 0.11);
+    --highlight: #E8A5A0;
+    --toast-bg: #E9EFE5;
+    --toast-text: #3B2A26;
+    --danger: #B04A33;
+    --font-serif: 'Fraunces', Georgia, serif;
     --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Single source of truth for dark mode: the .dark class on <body>,
-   toggled by the script in base.html (manual toggle, defaulting to the
-   OS preference on first visit). Pages must not add their own
-   prefers-color-scheme overrides — it creates two competing mechanisms. */
-body.dark {
-    --primary: #B7C9B5;
-    --primary-hover: #cfdccd;
-    --secondary: #E9BFC5;
-    --on-primary: #1f2421;
-    --heading: #F5F1EB;
-    --bg-main: #232824;
-    --bg-card: rgba(255, 255, 255, 0.05);
-    --bg-soft: rgba(183, 201, 181, 0.1);
-    --border: rgba(245, 241, 235, 0.14);
-    --text-main: #F5F1EB;
-    --text-primary: #F5F1EB;
-    --text-muted: #B4BCAF;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px -12px rgba(0, 0, 0, 0.5);
-    --shadow-hover: 0 22px 44px -14px rgba(0, 0, 0, 0.6);
-    --toast-bg: #34402f;
-    --toast-text: #DCE6DA;
-    --danger: #F0A3B1;
-}
+/* One palette only: the Zori brand has no dark theme. */
 
 html { scroll-behavior: smooth; }
 
@@ -71,7 +49,6 @@ body {
 h1, h2, h3 {
     font-family: var(--font-serif);
     font-weight: 500;
-    letter-spacing: -0.01em;
     color: var(--heading);
     line-height: 1.15;
 }
@@ -358,3 +335,12 @@ input, textarea, select, .preview-card { box-sizing: border-box; max-width: 100%
 canvas { max-width: 100%; height: auto; }
 .calendar-title { font-family: var(--font-serif) !important; font-size: 1.7rem !important; font-weight: 500 !important; }
 .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 0.35em; vertical-align: -0.05em; border: 1px solid var(--border); }
+
+/* Key word in a heading: italic terracotta (brand rule). */
+h1 em, h2 em, h3 em, .em { font-style: italic; color: var(--primary); }
+
+/* The Zori sun: a small rounded half circle. */
+.sun { display: inline-block; width: 22px; height: 11px; border-radius: 22px 22px 0 0; background: var(--rose); }
+.sun.sage { background: var(--sage); }
+.rises { position: relative; overflow: hidden; }
+.rises::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--sun-size, 72px); height: calc(var(--sun-size, 72px) / 2); transform: translateX(-50%); border-radius: 999px 999px 0 0; background: var(--rose); box-shadow: 0 0 0 calc(var(--sun-size, 72px) * 0.12) rgba(232, 165, 160, 0.28); }
