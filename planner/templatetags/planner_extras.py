@@ -48,12 +48,14 @@ def zile(n):
 
 @register.filter
 def data_ro(value, style=""):
-    """15 martie 2027 | ("scurt") 15 martie | ("zi") luni, 15 martie.
+    """15 martie 2027 | ("scurt") 15 martie | ("zi") luni, 15 martie | ("luna") martie 2027.
     Django's own Romanian month names start with a capital letter, which looks
     odd in the middle of a sentence."""
     from planner.ro import MONTHS, WEEKDAYS
     try:
         text = f"{value.day} {MONTHS[value.month - 1]}"
+        if style == "luna":
+            return f"{MONTHS[value.month - 1]} {value.year}"
         if style == "zi":
             return f"{WEEKDAYS[value.weekday()]}, {text}"
         return text if style == "scurt" else f"{text} {value.year}"

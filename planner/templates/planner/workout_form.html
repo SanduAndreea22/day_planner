@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if workout %}Editează antrenamentul{% else %}Antrenament nou{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/workouts.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="wo-page narrow">
+    <p class="wo-kicker"><a href="{% url 'workouts' %}">‹ Toate antrenamentele</a></p>
+    <h1>{% if workout %}Editează <em>antrenamentul</em>{% else %}Un antrenament <em>nou</em>{% endif %}</h1>
+    <form method="post" class="wo-form">{% csrf_token %}
+        <label for="w-date">Când</label>
+        <input id="w-date" type="date" name="date" max="{{ today|date:'Y-m-d' }}" value="{% if workout %}{{ workout.date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}">
+        <label for="w-kind">Ce ai făcut?</label>
+        <select id="w-kind" name="kind">{% for value, label in kinds %}<option value="{{ value }}"{% if workout.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label for="w-min">Câte minute?</label>
+        <input id="w-min" type="number" name="minutes" min="1" max="600" required inputmode="numeric" value="{{ workout.minutes|default:'' }}" placeholder="ex. 30">
+        <fieldset class="feel"><legend>Cum te-ai simțit? (opțional)</legend>
+            {% for value, label in feelings %}<label><input type="radio" name="feeling" value="{{ value }}"{% if workout.feeling == value %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+        </fieldset>
+        <label for="w-note">O notă (opțional)</label>
+        <input id="w-note" name="note" maxlength="200" autocomplete="off" value="{{ workout.note|default:'' }}" placeholder="ex. În parc, cu Ana">
+        <button type="submit" class="btn btn-primary">{% if workout %}Salvează{% else %}Notează{% endif %}</button>
+    </form>
+    {% if workout %}
+    <form method="post" class="wo-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge antrenamentul</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

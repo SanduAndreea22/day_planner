@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Antrenamente{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/workouts.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="wo-page">
+    <p class="wo-kicker">Mișcare, în ritmul tău</p>
+    <h1>Antrenamentele <em>tale</em></h1>
+    <p><a href="{% url 'workout_new' %}" class="btn btn-primary">Notează un antrenament</a></p>
+
+    <section class="wo-week" aria-label="Săptămâna aceasta">
+        <h2>Săptămâna aceasta</h2>
+        {% if week_summary.count %}
+        <p><strong>{{ week_summary.count }}</strong> antrenament{{ week_summary.count|pluralize:"e" }} · <strong>{{ week_summary.minutes }}</strong> de minute · {{ week_summary.days }} zi{{ week_summary.days|pluralize:",le" }} în care te-ai mișcat</p>
+        {% else %}<p class="muted">Încă niciun antrenament săptămâna aceasta. O plimbare de zece minute tot contează.</p>{% endif %}
+    </section>
+
+    <nav class="wo-months" aria-label="Alege luna">
+        {% if prev %}<a href="?luna={{ prev }}">‹ Luna dinainte</a>{% else %}<span></span>{% endif %}
+        <strong>{{ first|data_ro:"luna" }}</strong>
+        {% if next %}<a href="?luna={{ next }}">Luna următoare ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+
+    {% if month_summary.count %}
+    <p class="wo-summary">{{ month_summary.count }} antrenament{{ month_summary.count|pluralize:"e" }} · {{ month_summary.minutes }} minute · {{ month_summary.days }} zile active{% if month_summary.kinds %} · {% for k in month_summary.kinds %}{{ k.label|lower }} ×{{ k.count }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    <ul class="wo-list">
+        {% for w in workouts %}
+        <li><a href="{% url 'workout_edit' w.id %}">
+            <span class="when">{{ w.date|data_ro:"zi" }}</span>
+            <span class="what"><strong>{{ w.get_kind_display }}</strong> · {{ w.minutes }} min{% if w.feeling %} · {{ w.get_feeling_display|lower }}{% endif %}</span>
+            {% if w.note %}<span class="note">{{ w.note }}</span>{% endif %}
+        </a></li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Niciun antrenament notat în luna aceasta.</p>{% endif %}
+</div>
+{% endblock %}

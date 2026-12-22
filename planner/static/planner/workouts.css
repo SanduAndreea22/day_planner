@@ -1,0 +1,30 @@
+.wo-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.wo-page.narrow { max-width: 620px; }
+.wo-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.wo-kicker a { color: var(--text-muted); }
+.wo-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; }
+.wo-week { background: #fff; border-radius: 20px; box-shadow: var(--shadow); border-top: 4px solid var(--rose); padding: 1.1rem 1.3rem; margin: 1.2rem 0; }
+.wo-week h2 { font-size: 1.15rem; margin: 0 0 0.3rem; }
+.wo-week p { margin: 0; }
+.muted { color: var(--text-muted); }
+.wo-months { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.6rem 0 0.6rem; flex-wrap: wrap; }
+.wo-months a { color: var(--text-main); text-decoration: none; padding: 0.55rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.wo-summary { color: var(--text-muted); margin: 0 0 0.8rem; }
+.wo-list { list-style: none; padding: 0; margin: 0; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 0.3rem 1.1rem; }
+.wo-list li { border-bottom: 1px solid var(--border); }
+.wo-list li:last-child { border-bottom: 0; }
+.wo-list a { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.8rem 0; color: var(--text-main); text-decoration: none; min-height: 44px; box-sizing: border-box; }
+.wo-list .when { font-size: 0.85rem; color: var(--text-muted); }
+.wo-list .note { font-size: 0.9rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.wo-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.wo-form label, .wo-form legend { font-weight: 500; font-size: 0.9rem; }
+.wo-form input:not([type=radio]), .wo-form select { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.wo-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.feel { border: 0; padding: 0; margin: 0.3rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.feel legend { padding: 0; margin-bottom: 0.4rem; width: 100%; }
+.feel label { position: relative; font-weight: 400; }
+.feel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.feel span { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); cursor: pointer; }
+.feel input:checked + span { background: var(--rose); border-color: var(--rose); font-weight: 600; }
+.feel input:focus-visible + span { outline: 2px solid var(--text-main); outline-offset: 2px; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }

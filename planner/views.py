@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Antrenamente",
+              Workout.objects.filter(user=user, note__icontains=query),
+              lambda w: {"title": f"{w.get_kind_display()}, {date_ro(w.date)}", "text": w.note, "url": reverse("workout_edit", args=[w.id])})
         group("Provocări",
               Challenge.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query)),
               lambda c: {"title": c.name, "text": c.description, "url": reverse("challenge", args=[c.id])})
@@ -869,6 +872,11 @@ def export_data_view(request):
         ),
     )
 
+    workouts_csv = _rows_to_csv(
+        ["date", "kind", "minutes", "feeling", "note"],
+        ([w.date, w.kind, w.minutes, w.feeling, w.note] for w in Workout.objects.filter(user=user).order_by("date", "id")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -901,6 +909,7 @@ def export_data_view(request):
         zf.writestr("goals.csv", goals_csv)
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
+        zf.writestr("workouts.csv", workouts_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
         zf.writestr("year_month_themes.csv", year_themes_csv)
         zf.writestr("year_goals.csv", year_goals_csv)
@@ -1369,6 +1378,114 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Workouts
+
+MAX_WORKOUTS_PER_DAY = 10
+MAX_WORKOUTS = 5000
+
+
+def _workout_fields(post):
+    kind = post.get("kind", "")
+    if kind not in dict(Workout.KIND_CHOICES):
+        return None, "Alege tipul antrenamentului."
+    try:
+        minutes = int(post.get("minutes", ""))
+    except ValueError:
+        minutes = 0
+    if not 1 <= minutes <= 600:
+        return None, "Durata trebuie să fie între 1 și 600 de minute."
+    when = _date_or_none(post.get("date", "").strip() or date.today().isoformat())
+    if when is None or not date(2000, 1, 1) <= when <= date.today():
+        return None, "Data trebuie să fie de azi sau din trecut."
+    feeling = None
+    if post.get("feeling", "").strip():
+        try:
+            feeling = int(post.get("feeling"))
+        except ValueError:
+            feeling = 0
+        if feeling not in dict(Workout.FEELING_CHOICES):
+            return None, "Alege dintre variantele din listă."
+    return {"kind": kind, "minutes": minutes, "date": when, "feeling": feeling,
+            "note": " ".join(post.get("note", "").split())[:200]}, None
+
+
+def _workout_summary(qs):
+    rows = list(qs.values_list("date", "kind", "minutes"))
+    kinds = Counter(k for _, k, _ in rows)
+    labels = dict(Workout.KIND_CHOICES)
+    return {
+        "count": len(rows),
+        "minutes": sum(m for _, _, m in rows),
+        "days": len({d for d, _, _ in rows}),
+        "kinds": [{"label": labels[k], "count": c} for k, c in kinds.most_common()],
+    }
+
+
+@login_required
+def workouts_view(request):
+    today = date.today()
+    raw = request.GET.get("luna", "")
+    try:
+        year, month = (int(x) for x in raw.split("-"))
+        first = date(year, month, 1)
+    except (ValueError, TypeError):
+        first = today.replace(day=1)
+    if not date(today.year - 5, 1, 1) <= first <= today.replace(day=1):
+        first = today.replace(day=1)
+    next_first = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    prev_first = (first - timedelta(days=1)).replace(day=1)
+    mine = Workout.objects.filter(user=request.user)
+    month_qs = mine.filter(date__gte=first, date__lt=next_first)
+    week_start = monday_of(today)
+    return render(request, "planner/workouts.html", {
+        "workouts": list(month_qs),
+        "month_summary": _workout_summary(month_qs),
+        "week_summary": _workout_summary(mine.filter(date__gte=week_start, date__lte=week_start + timedelta(days=6))),
+        "first": first, "is_current": first == today.replace(day=1),
+        "prev": prev_first.strftime("%Y-%m") if prev_first >= date(today.year - 5, 1, 1) else None,
+        "next": next_first.strftime("%Y-%m") if next_first <= today.replace(day=1) else None,
+    })
+
+
+@login_required
+def workout_new_view(request):
+    if request.method == "POST":
+        fields, error = _workout_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("workout_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            mine = Workout.objects.filter(user=request.user)
+            if mine.count() >= MAX_WORKOUTS or mine.filter(date=fields["date"]).count() >= MAX_WORKOUTS_PER_DAY:
+                messages.error(request, "Ai atins limita de antrenamente pentru ziua aceea sau pentru jurnal.")
+                return redirect("workouts")
+            Workout.objects.create(user=request.user, **fields)
+        messages.success(request, "Antrenament notat. Bravo că ai apărut.")
+        return redirect("workouts")
+    return render(request, "planner/workout_form.html", {"workout": None, "kinds": Workout.KIND_CHOICES, "feelings": Workout.FEELING_CHOICES, "today": date.today()})
+
+
+@login_required
+def workout_edit_view(request, workout_id):
+    workout = get_object_or_404(Workout, id=workout_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            workout.delete()
+            messages.success(request, "Antrenamentul a fost șters.")
+            return redirect("workouts")
+        fields, error = _workout_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("workout_edit", workout_id=workout.id)
+        for key, value in fields.items():
+            setattr(workout, key, value)
+        workout.save()
+        messages.success(request, "Salvat.")
+        return redirect("workouts")
+    return render(request, "planner/workout_form.html", {"workout": workout, "kinds": Workout.KIND_CHOICES, "feelings": Workout.FEELING_CHOICES, "today": date.today()})
 
 
 # ---------------------------------------------------------------- Challenges

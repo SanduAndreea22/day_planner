@@ -741,3 +741,32 @@ class ChallengeLog(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["challenge", "date"], name="one_challenge_log_per_day")]
+
+
+class Workout(models.Model):
+    """One workout in a simple diary: when, what kind, how long, how it felt."""
+    KIND_CHOICES = [
+        ("walk", "Plimbare"),
+        ("run", "Alergare"),
+        ("strength", "Forță"),
+        ("yoga", "Yoga sau stretching"),
+        ("dance", "Dans"),
+        ("swim", "Înot"),
+        ("bike", "Bicicletă"),
+        ("other", "Altceva"),
+    ]
+    FEELING_CHOICES = [(1, "A fost greu"), (2, "Ok"), (3, "Mi-a făcut bine")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="workouts")
+    date = models.DateField()
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default="other")
+    minutes = models.PositiveSmallIntegerField()
+    feeling = models.PositiveSmallIntegerField(null=True, blank=True, choices=FEELING_CHOICES)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["user", "date"])]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(minutes__gte=1) & models.Q(minutes__lte=600), name="workout_minutes_1_to_600"),
+            models.CheckConstraint(condition=models.Q(feeling__isnull=True) | (models.Q(feeling__gte=1) & models.Q(feeling__lte=3)), name="workout_feeling_1_to_3"),
+        ]

@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    workouts_view, workout_new_view, workout_edit_view,
     challenges_view, challenge_new_view, challenge_detail_view, challenge_day, challenge_edit_view,
     bucket_view, bucket_new_view, bucket_item_view, bucket_toggle,
     goals_view, goal_new_view, goal_detail_view, goal_edit_view, goal_toggle, goal_step_add, goal_step_action,
@@ -91,6 +92,9 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('antrenamente/', workouts_view, name='workouts'),
+    path('antrenamente/nou/', workout_new_view, name='workout_new'),
+    path('antrenamente/<int:workout_id>/', workout_edit_view, name='workout_edit'),
     path('provocari/', challenges_view, name='challenges'),
     path('provocari/noua/', challenge_new_view, name='challenge_new'),
     path('provocari/<int:challenge_id>/', challenge_detail_view, name='challenge'),
