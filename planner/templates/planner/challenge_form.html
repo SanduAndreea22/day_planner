@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if challenge %}Editează provocarea{% else %}Provocare nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/challenges.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="ch-page narrow">
+    <p class="ch-kicker"><a href="{% if challenge %}{% url 'challenge' challenge.id %}{% else %}{% url 'challenges' %}{% endif %}">‹ Înapoi</a></p>
+    <h1>{% if challenge %}Editează <em>provocarea</em>{% else %}O provocare <em>nouă</em>{% endif %}</h1>
+
+    {% if not challenge %}
+    <section aria-labelledby="presets-h">
+        <h2 id="presets-h" class="ch-group">Idei gata făcute</h2>
+        <div class="presets">
+            {% for p in presets %}<a href="?model={{ p.slug }}" class="preset{% if chosen and chosen.slug == p.slug %} on{% endif %}"><strong>{{ p.name }}</strong><span>{{ p.description }}</span></a>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <form method="post" class="ch-form">{% csrf_token %}
+        <label for="c-name">Cum se numește?</label>
+        <input id="c-name" name="name" maxlength="60" required autocomplete="off" value="{{ initial.name }}" placeholder="ex. 30 de zile de mișcare">
+        <label for="c-desc">Ce faci, pe scurt? (opțional)</label>
+        <input id="c-desc" name="description" maxlength="160" autocomplete="off" value="{{ initial.description }}">
+        {% if not challenge %}
+        <label for="c-days">Câte zile?</label>
+        <select id="c-days" name="days">{% for d in durations %}<option value="{{ d }}"{% if initial.days == d %} selected{% endif %}>{{ d }} zile</option>{% endfor %}</select>
+        <label for="c-start">Începe pe</label>
+        <input id="c-start" type="date" name="start_date" value="{{ today|date:'Y-m-d' }}">
+        {% else %}<p class="hint">Durata și data de început nu se schimbă, ca să nu se piardă zilele bifate.</p>{% endif %}
+        <button type="submit" class="btn btn-primary">{% if challenge %}Salvează{% else %}Pornește provocarea{% endif %}</button>
+    </form>
+    {% if challenge %}
+    <form method="post" class="ch-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge provocarea</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Provocări{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/challenges.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="ch-page">
+    <p class="ch-kicker">O zi după alta</p>
+    <h1>Provocările <em>tale</em></h1>
+    <p><a href="{% url 'challenge_new' %}" class="btn btn-primary">O provocare nouă</a></p>
+
+    {% if active %}<h2 class="ch-group">În desfășurare</h2>
+    <div class="ch-list">{% for ch in active %}{% include "planner/partials/challenge_card.html" %}{% endfor %}</div>{% endif %}
+    {% if upcoming %}<h2 class="ch-group">Urmează</h2>
+    <div class="ch-list">{% for ch in upcoming %}{% include "planner/partials/challenge_card.html" %}{% endfor %}</div>{% endif %}
+    {% if finished %}<h2 class="ch-group">Încheiate</h2>
+    <div class="ch-list">{% for ch in finished %}{% include "planner/partials/challenge_card.html" %}{% endfor %}</div>{% endif %}
+
+    {% if not total %}<p class="ch-empty">Încă nu ai nicio provocare. Alege una gata făcută sau scrie-o pe a ta: contează să apari, nu să fii perfectă.</p>{% endif %}
+</div>
+{% endblock %}

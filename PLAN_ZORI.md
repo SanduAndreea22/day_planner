@@ -31,7 +31,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 8 | **Anul tău** | ✅ | selector de an (cu 5 ani înapoi și 3 înainte de anul curent, deci merge și în 2028 fără modificări), cuvântul anului + ce vrea să simtă, o temă pe lună (luna curentă marcată „acum"), până la 12 obiective bifabile, recapitularea („ce a mers bine" / „ce las în urmă") doar pentru anul curent și cele trecute. Obiectivele de aici sunt scurte; pagina 9 „Obiective" va fi cea detaliată |
 | 9 | **Obiective** | ✅ | listă cu filtre (Toate / În lucru / Atinse), pagină separată „Obiectiv nou", pagina fiecărui obiectiv: „de ce contează", categorie, termen (trecut = formulat blând), pași bifabili (max 20) cu progres calculat singur; fără pași se marchează „atins" de mână. Intră în căutare, export, ștergerea contului. Nu e legat de „Anul tău" (acolo sunt obiective scurte) |
 | 10 | **Bucket list** | ✅ | dorințe cu 5 categorii (Călătorii, Experiențe, De învățat, Creative, Altele), filtre pe stare + categorie, bifare rapidă din listă (data = azi) sau din pagina dorinței cu dată + amintire scurtă (max 600 caractere, data nu poate fi în viitor). Redeschiderea păstrează amintirea. Max 200 de dorințe. Intră în căutare, export, ștergerea contului. Fără poze |
-| 11 | **Provocări** | ⬜ | ex. 30 de zile; se poate lega de obiceiuri |
+| 11 | **Provocări** | ✅ | provocări de 7/10/14/21/30/60/100 de zile, cu 6 idei gata făcute (texte proprii) care completează formularul + provocări proprii; grilă de zile bifabile (și zile trecute), o zi ratată nu o oprește, mesaje blânde la final. Grupate: în desfășurare / urmează / încheiate. Durata și data de început nu se pot schimba după creare (ca să nu se piardă bifele). Max 30. Intră în căutare, export, ștergerea contului. **Nu e legată de Obiceiuri sau de Azi încă** |
 | 12 | **Antrenamente** | ⬜ | |
 | 13 | **Mese și rețete** | ⬜ | planificator de mese pe săptămână; rețete proprii |
 | 14 | **Ciclu (Glow & cycle)** | ⬜ | ⚠ **date de sănătate (GDPR art. 9): consimțământ explicit separat, textul de confidențialitate actualizat, posibilitate de ștergere și export. Nu începe fără politica de confidențialitate în română gata** |
@@ -57,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Bucket list e doar pe branch până cere Andreea.
-- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Provocările sunt doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări.
 
 ## Următorul pas
 
-**Pagina 11: Provocări.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (provocări de 7/21/30 de zile? bifat zilnic? gata făcute sau create de ea?), apoi construiește.
+**Pagina 12: Antrenamente.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (jurnal de antrenamente? planuri? exerciții și serii? durată?), apoi construiește.
 
 Apoi, în ordine: ...

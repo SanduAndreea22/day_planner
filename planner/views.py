@@ -25,13 +25,14 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
 from .routines import routines_for_day, MAX_ROUTINES, MAX_STEPS, MAX_MINUTES
 from .body import parse_hours, sleep_overview
 from .week import monday_of, clamp_week, habits_done_per_day
+from .challenges import DURATIONS, PRESETS, preset as challenge_preset
 from .ro import date_ro, WEEKDAYS, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
@@ -723,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Provocări",
+              Challenge.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query)),
+              lambda c: {"title": c.name, "text": c.description, "url": reverse("challenge", args=[c.id])})
         group("Bucket list",
               BucketItem.objects.filter(user=user).filter(Q(text__icontains=query) | Q(memory__icontains=query)),
               lambda b: {"title": b.text, "text": b.memory, "url": reverse("bucket_item", args=[b.id])})
@@ -857,6 +861,14 @@ def export_data_view(request):
         ([b.text, b.category, b.done, b.done_date, b.memory] for b in BucketItem.objects.filter(user=user).order_by("id")),
     )
 
+    challenges_csv = _rows_to_csv(
+        ["challenge", "description", "days", "start_date", "ticked_dates"],
+        (
+            [c.name, c.description, c.days, c.start_date, " ".join(str(l.date) for l in sorted(c.logs.all(), key=lambda l: l.date))]
+            for c in Challenge.objects.filter(user=user).prefetch_related("logs").order_by("id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -888,6 +900,7 @@ def export_data_view(request):
         zf.writestr("notes.csv", notes_csv)
         zf.writestr("goals.csv", goals_csv)
         zf.writestr("bucket_list.csv", bucket_csv)
+        zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
         zf.writestr("year_month_themes.csv", year_themes_csv)
         zf.writestr("year_goals.csv", year_goals_csv)
@@ -1356,6 +1369,128 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Challenges
+
+MAX_CHALLENGES = 30
+
+
+def _challenge_fields(post, creating):
+    name = " ".join(post.get("name", "").split())[:60]
+    if not name:
+        return None, "Dă provocării un nume."
+    fields = {"name": name, "description": " ".join(post.get("description", "").split())[:160]}
+    if creating:
+        try:
+            days = int(post.get("days", ""))
+        except ValueError:
+            days = 0
+        if days not in DURATIONS:
+            return None, "Alege durata din listă."
+        raw = post.get("start_date", "").strip()
+        start = _date_or_none(raw) if raw else date.today()
+        today = date.today()
+        if start is None or not today - timedelta(days=7) <= start <= today + timedelta(days=90):
+            return None, "Începutul poate fi cel mult cu o săptămână în urmă sau peste trei luni."
+        fields.update(days=days, start_date=start)
+    return fields, None
+
+
+def _challenge_state(ch, today):
+    if today < ch.start_date:
+        return "upcoming"
+    return "finished" if today > ch.end_date else "active"
+
+
+@login_required
+def challenges_view(request):
+    today = date.today()
+    items = list(Challenge.objects.filter(user=request.user).annotate(done_count=Count("logs")))
+    groups = {"active": [], "upcoming": [], "finished": []}
+    for ch in items:
+        ch.state = _challenge_state(ch, today)
+        ch.day_no = (today - ch.start_date).days + 1 if ch.state == "active" else None
+        ch.percent = round(100 * ch.done_count / ch.days)
+        groups[ch.state].append(ch)
+    return render(request, "planner/challenges.html", {
+        "active": groups["active"], "upcoming": groups["upcoming"], "finished": groups["finished"],
+        "total": len(items),
+    })
+
+
+@login_required
+def challenge_new_view(request):
+    if request.method == "POST":
+        fields, error = _challenge_fields(request.POST, creating=True)
+        if error:
+            messages.error(request, error)
+            return redirect("challenge_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Challenge.objects.filter(user=request.user).count() >= MAX_CHALLENGES:
+                messages.error(request, f"Sunt destule provocări: cel mult {MAX_CHALLENGES}. Șterge una încheiată.")
+                return redirect("challenges")
+            ch = Challenge.objects.create(user=request.user, **fields)
+        messages.success(request, "Provocarea a pornit. O zi ratată nu o strică, o continui când vrei.")
+        return redirect("challenge", challenge_id=ch.id)
+    chosen = challenge_preset(request.GET.get("model", ""))
+    return render(request, "planner/challenge_form.html", {
+        "challenge": None, "presets": PRESETS, "chosen": chosen, "durations": DURATIONS, "today": date.today(),
+        "initial": {"name": chosen["name"], "description": chosen["description"], "days": chosen["days"]} if chosen else {"name": "", "description": "", "days": 30},
+    })
+
+
+@login_required
+def challenge_detail_view(request, challenge_id):
+    ch = get_object_or_404(Challenge, id=challenge_id, user=request.user)
+    today = date.today()
+    ticked = set(ch.logs.values_list("date", flat=True))
+    grid = []
+    for n in range(ch.days):
+        d = ch.start_date + timedelta(days=n)
+        grid.append({"n": n + 1, "date": d, "done": d in ticked, "is_today": d == today, "future": d > today})
+    state = _challenge_state(ch, today)
+    return render(request, "planner/challenge_detail.html", {
+        "ch": ch, "grid": grid, "state": state, "done_count": len(ticked),
+        "percent": round(100 * len(ticked) / ch.days),
+        "day_no": (today - ch.start_date).days + 1 if state == "active" else None,
+    })
+
+
+@login_required
+@require_POST
+def challenge_day(request, challenge_id):
+    ch = get_object_or_404(Challenge, id=challenge_id, user=request.user)
+    day = _date_or_none(request.POST.get("date", ""))
+    if day is None or not ch.start_date <= day <= ch.end_date or day > date.today():
+        messages.error(request, "Poți bifa doar zilele provocării care au început.")
+        return redirect("challenge", challenge_id=ch.id)
+    log = ChallengeLog.objects.filter(challenge=ch, date=day)
+    if log.exists():
+        log.delete()
+    else:
+        ChallengeLog.objects.get_or_create(challenge=ch, date=day)
+    return redirect("challenge", challenge_id=ch.id)
+
+
+@login_required
+def challenge_edit_view(request, challenge_id):
+    ch = get_object_or_404(Challenge, id=challenge_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            ch.delete()
+            messages.success(request, "Provocarea a fost ștearsă.")
+            return redirect("challenges")
+        fields, error = _challenge_fields(request.POST, creating=False)
+        if error:
+            messages.error(request, error)
+            return redirect("challenge_edit", challenge_id=ch.id)
+        ch.name, ch.description = fields["name"], fields["description"]
+        ch.save(update_fields=["name", "description"])
+        messages.success(request, "Salvat.")
+        return redirect("challenge", challenge_id=ch.id)
+    return render(request, "planner/challenge_form.html", {"challenge": ch, "initial": {"name": ch.name, "description": ch.description}})
 
 
 # ---------------------------------------------------------------- Bucket list

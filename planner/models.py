@@ -711,3 +711,33 @@ class BucketItem(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class Challenge(models.Model):
+    """A fixed-length challenge ("30 days of movement"). Each ticked day is a ChallengeLog;
+    a missed day never ends it."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="challenges")
+    name = models.CharField(max_length=60)
+    description = models.CharField(max_length=160, blank=True)
+    days = models.PositiveSmallIntegerField()
+    start_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-start_date", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(days__gte=1) & models.Q(days__lte=100), name="challenge_days_1_to_100")]
+
+    @property
+    def end_date(self):
+        return self.start_date + timedelta(days=self.days - 1)
+
+    def __str__(self):
+        return self.name
+
+
+class ChallengeLog(models.Model):
+    challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name="logs")
+    date = models.DateField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["challenge", "date"], name="one_challenge_log_per_day")]

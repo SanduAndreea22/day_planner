@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{{ ch.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/challenges.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="ch-page narrow">
+    <p class="ch-kicker"><a href="{% url 'challenges' %}">‹ Toate provocările</a></p>
+    <h1>{{ ch.name }}</h1>
+    {% if ch.description %}<p class="desc">{{ ch.description }}</p>{% endif %}
+    <p class="meta">{{ ch.start_date|data_ro:"scurt" }} – {{ ch.end_date|data_ro }} · {{ ch.days }} zile · <a href="{% url 'challenge_edit' ch.id %}">Editează</a></p>
+
+    <div class="bar big" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Zile bifate"><span style="width: {{ percent }}%"></span></div>
+    <p class="status">
+        {% if state == "active" %}<strong>Ziua {{ day_no }} din {{ ch.days }}</strong> · {{ done_count }} zile bifate. O zi ratată nu strică nimic: continui de azi.
+        {% elif state == "upcoming" %}<strong>Începe pe {{ ch.start_date|data_ro }}.</strong> Până atunci, nimic de făcut.
+        {% else %}<strong>{{ done_count }} din {{ ch.days }} zile bifate.</strong> {% if done_count %}Fiecare zi bifată a contat.{% else %}Se întâmplă. Poți începe oricând una nouă.{% endif %}{% endif %}
+    </p>
+
+    <ol class="days" aria-label="Zilele provocării">
+        {% for g in grid %}
+        <li>
+            {% if g.future %}
+                <span class="day future" aria-label="Ziua {{ g.n }}, {{ g.date|data_ro:'scurt' }}, nu a început încă">{{ g.n }}</span>
+            {% else %}
+            <form method="post" action="{% url 'challenge_day' ch.id %}">{% csrf_token %}<input type="hidden" name="date" value="{{ g.date|date:'Y-m-d' }}">
+                <button type="submit" class="day{% if g.done %} done{% endif %}{% if g.is_today %} today{% endif %}" aria-pressed="{% if g.done %}true{% else %}false{% endif %}" aria-label="Ziua {{ g.n }}, {{ g.date|data_ro:'scurt' }}{% if g.is_today %}, azi{% endif %}">{{ g.n }}</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</div>
+{% endblock %}

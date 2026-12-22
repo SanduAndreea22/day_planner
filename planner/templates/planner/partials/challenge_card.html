@@ -1,0 +1,12 @@
+{% load planner_extras %}
+<article class="ch-card {{ ch.state }}">
+    <h3><a href="{% url 'challenge' ch.id %}">{{ ch.name }}</a></h3>
+    {% if ch.description %}<p class="desc">{{ ch.description }}</p>{% endif %}
+    <div class="bar" role="progressbar" aria-valuenow="{{ ch.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Zile bifate: {{ ch.name }}"><span style="width: {{ ch.percent }}%"></span></div>
+    <p class="meta">
+        {% if ch.state == "active" %}Ziua {{ ch.day_no }} din {{ ch.days }} · {{ ch.done_count }} bifate
+        {% elif ch.state == "upcoming" %}Începe pe {{ ch.start_date|data_ro:"scurt" }} · {{ ch.days }} zile
+        {% else %}{{ ch.done_count }} din {{ ch.days }} zile bifate{% endif %}
+        <a href="{% url 'challenge' ch.id %}">Deschide</a>
+    </p>
+</article>
