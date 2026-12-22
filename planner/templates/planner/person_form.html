@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if person %}Editează persoana{% else %}O persoană nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/people.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="pp-page narrow">
+    <p class="pp-kicker"><a href="{% if person %}{% url 'person' person.id %}{% else %}{% url 'people' %}{% endif %}">‹ Înapoi</a></p>
+    <h1>{% if person %}Editează <em>persoana</em>{% else %}O persoană <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="pp-form">{% csrf_token %}
+        <label for="p-name">Prenume</label>
+        <input id="p-name" name="name" maxlength="60" required autocomplete="off" value="{{ person.name|default:'' }}">
+        <label for="p-rel">Cine e pentru tine?</label>
+        <select id="p-rel" name="relation">{% for value, label in relations %}<option value="{{ value }}"{% if person.relation == value or not person and value == "friends" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <fieldset><legend>Ziua de naștere (opțional)</legend>
+            <div class="three">
+                <div><label for="p-day">Ziua</label><input id="p-day" type="number" name="birth_day" min="1" max="31" inputmode="numeric" value="{{ person.birth_day|default_if_none:'' }}"></div>
+                <div><label for="p-month">Luna</label><select id="p-month" name="birth_month"><option value="">–</option>{% for n, label in months %}<option value="{{ n }}"{% if person.birth_month == n %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div><label for="p-year">Anul (opțional)</label><input id="p-year" type="number" name="birth_year" min="1900" max="2100" inputmode="numeric" value="{{ person.birth_year|default_if_none:'' }}"></div>
+            </div>
+        </fieldset>
+        <label for="p-every">Cât de des vrei să ții legătura? (opțional)</label>
+        <select id="p-every" name="contact_every"><option value="">Nu mă ține minte</option>{% for value, label in everys %}<option value="{{ value }}"{% if person.contact_every == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label for="p-last">Ultima oară când ați vorbit (opțional)</label>
+        <input id="p-last" type="date" name="last_contact" value="{{ person.last_contact|date:'Y-m-d' }}">
+        <label for="p-gift">Idei de cadouri (opțional)</label>
+        <textarea id="p-gift" name="gift_ideas" maxlength="500" rows="3">{{ person.gift_ideas }}</textarea>
+        <label for="p-note">Notă (opțional)</label>
+        <textarea id="p-note" name="note" maxlength="500" rows="3">{{ person.note }}</textarea>
+        <p class="hint">Nu nota aici telefoane, adrese sau alte date personale ale altora.</p>
+        <button type="submit" class="btn btn-primary">{% if person %}Salvează{% else %}Adaugă persoana{% endif %}</button>
+    </form>
+    {% if person %}
+    <form method="post" class="pp-delete">{% csrf_token %}<input type="hidden" name="action" value="delete"><button type="submit" class="btn-text">Șterge persoana</button></form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem, Person,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Oamenii mei",
+              Person.objects.filter(user=user).filter(Q(name__icontains=query) | Q(gift_ideas__icontains=query) | Q(note__icontains=query)),
+              lambda p: {"title": p.name, "text": p.note or p.gift_ideas, "url": reverse("person", args=[p.id])})
         group("Cumpărături",
               ShoppingItem.objects.filter(user=user, text__icontains=query),
               lambda i: {"title": i.text, "text": i.get_section_display(), "url": reverse("shopping")})
@@ -926,6 +929,12 @@ def export_data_view(request):
         ),
     )
 
+    people_csv = _rows_to_csv(
+        ["name", "relation", "birth_day", "birth_month", "birth_year", "contact_every_days", "last_contact", "gift_ideas", "note"],
+        ([p.name, p.relation, p.birth_day, p.birth_month, p.birth_year, p.contact_every, p.last_contact, p.gift_ideas, p.note]
+         for p in Person.objects.filter(user=user).order_by("id")),
+    )
+
     shopping_csv = _rows_to_csv(
         ["item", "section", "bought"],
         ([i.text, i.section, i.bought] for i in ShoppingItem.objects.filter(user=user).order_by("id")),
@@ -974,6 +983,7 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("people.csv", people_csv)
         zf.writestr("shopping.csv", shopping_csv)
         zf.writestr("chores.csv", chores_csv)
         zf.writestr("home_repairs.csv", repairs_csv)
@@ -1450,6 +1460,149 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- People
+
+MAX_PEOPLE = 200
+PEOPLE_TEXT_MAX = 500
+BIRTHDAY_WINDOW_DAYS = 30
+
+
+def _person_fields(post):
+    name = " ".join(post.get("name", "").split())[:60]
+    if not name:
+        return None, "Scrie un prenume."
+    relation = post.get("relation", "friends")
+    if relation not in dict(Person.RELATION_CHOICES):
+        return None, "Alege relația din listă."
+    raw_day, raw_month, raw_year = (post.get(k, "").strip() for k in ("birth_day", "birth_month", "birth_year"))
+    day = month = year = None
+    if raw_day or raw_month or raw_year:
+        try:
+            day, month = int(raw_day), int(raw_month)
+            year = int(raw_year) if raw_year else None
+            date(2000, month, day)                  # 2000 is a leap year, so 29 February is allowed
+            if year is not None and not 1900 <= year <= 2100:
+                raise ValueError
+        except ValueError:
+            return None, "Ziua de naștere nu e validă: scrie ziua și luna (anul e opțional)."
+    every = None
+    if post.get("contact_every", "").strip():
+        try:
+            every = int(post["contact_every"])
+        except ValueError:
+            every = 0
+        if every not in dict(Person.EVERY_CHOICES):
+            return None, "Alege din listă cât de des vrei să ții legătura."
+    last = None
+    if post.get("last_contact", "").strip():
+        last = _date_or_none(post["last_contact"])
+        if last is None or not date(2000, 1, 1) <= last <= date.today():
+            return None, "Data ultimei discuții nu e validă."
+    return {
+        "name": name, "relation": relation, "birth_day": day, "birth_month": month, "birth_year": year,
+        "contact_every": every, "last_contact": last,
+        "gift_ideas": post.get("gift_ideas", "").strip()[:PEOPLE_TEXT_MAX],
+        "note": post.get("note", "").strip()[:PEOPLE_TEXT_MAX],
+    }, None
+
+
+def _person_form_context(person):
+    return {"person": person, "relations": Person.RELATION_CHOICES, "everys": Person.EVERY_CHOICES,
+            "months": list(enumerate(MONTHS, start=1))}
+
+
+@login_required
+def people_view(request):
+    today = date.today()
+    relation = request.GET.get("relatie", "")
+    everyone = list(Person.objects.filter(user=request.user))
+    counts = {key: sum(1 for p in everyone if p.relation == key) for key, _ in Person.RELATION_CHOICES}
+    if relation not in counts:
+        relation = ""
+    people = [p for p in everyone if not relation or p.relation == relation]
+    birthdays, reach = [], []
+    for p in everyone:
+        nxt = p.next_birthday(today)
+        if nxt and (nxt - today).days <= BIRTHDAY_WINDOW_DAYS:
+            p.birthday_in = (nxt - today).days
+            p.birthday_on = nxt
+            p.turning_age = p.turning(today)
+            birthdays.append(p)
+        due = p.reach_out_date()
+        if due and due <= today:
+            p.quiet_days = (today - p.last_contact).days if p.last_contact else None
+            reach.append(p)
+    birthdays.sort(key=lambda p: (p.birthday_in, p.id))
+    reach.sort(key=lambda p: (p.reach_out_date(), p.id))
+    return render(request, "planner/people.html", {
+        "people": people, "birthdays": birthdays, "reach": reach, "counts": counts, "total": len(everyone),
+        "relation": relation, "relations": Person.RELATION_CHOICES,
+    })
+
+
+@login_required
+def person_new_view(request):
+    if request.method == "POST":
+        fields, error = _person_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("person_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Person.objects.filter(user=request.user).count() >= MAX_PEOPLE:
+                messages.error(request, f"Ai {MAX_PEOPLE} de persoane, limita. Șterge câteva.")
+                return redirect("people")
+            person = Person.objects.create(user=request.user, **fields)
+        messages.success(request, "Persoana a fost adăugată.")
+        return redirect("person", person_id=person.id)
+    return render(request, "planner/person_form.html", _person_form_context(None))
+
+
+@login_required
+def person_detail_view(request, person_id):
+    person = get_object_or_404(Person, id=person_id, user=request.user)
+    today = date.today()
+    nxt = person.next_birthday(today)
+    due = person.reach_out_date()
+    return render(request, "planner/person_detail.html", {
+        "person": person, "next_birthday": nxt, "birthday_in": (nxt - today).days if nxt else None,
+        "turning": person.turning(today), "reach_due": bool(due and due <= today), "talked_today": person.last_contact == today,
+    })
+
+
+@login_required
+def person_edit_view(request, person_id):
+    person = get_object_or_404(Person, id=person_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            person.delete()
+            messages.success(request, "Persoana a fost ștearsă.")
+            return redirect("people")
+        fields, error = _person_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("person_edit", person_id=person.id)
+        for key, value in fields.items():
+            setattr(person, key, value)
+        person.save()
+        messages.success(request, "Salvat.")
+        return redirect("person", person_id=person.id)
+    return render(request, "planner/person_form.html", _person_form_context(person))
+
+
+@login_required
+@require_POST
+def person_contacted(request, person_id):
+    """'We talked today': from the list or from the person's page."""
+    person = get_object_or_404(Person, id=person_id, user=request.user)
+    person.last_contact = date.today()
+    person.save(update_fields=["last_contact"])
+    messages.success(request, "Bine că ați vorbit.")
+    if request.POST.get("next") == "people":
+        return redirect("people")
+    return redirect("person", person_id=person.id)
 
 
 # ---------------------------------------------------------------- Shopping

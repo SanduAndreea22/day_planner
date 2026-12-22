@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Oamenii mei{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/people.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="pp-page">
+    <p class="pp-kicker">Cei de care îți pasă</p>
+    <h1>Oamenii <em>mei</em></h1>
+    <p><a href="{% url 'person_new' %}" class="btn btn-primary">O persoană nouă</a></p>
+
+    {% if birthdays %}
+    <section aria-labelledby="bd-h"><h2 id="bd-h" class="pp-group">Zile de naștere în curând</h2>
+        <ul class="pp-box">{% for p in birthdays %}
+            <li><a href="{% url 'person' p.id %}" class="pp-row"><span class="pp-name">{{ p.name }}</span>
+                <span class="pp-meta">{{ p.birthday_on|data_ro:"scurt" }}{% if p.turning_age %} · împlinește {{ p.turning_age }} ani{% endif %} ·
+                    <strong>{% if p.birthday_in == 0 %}azi{% elif p.birthday_in == 1 %}mâine{% else %}peste {{ p.birthday_in }} zile{% endif %}</strong></span></a></li>
+        {% endfor %}</ul></section>
+    {% endif %}
+
+    {% if reach %}
+    <section aria-labelledby="re-h"><h2 id="re-h" class="pp-group">Ți-ar prinde bine să scrii</h2>
+        <ul class="pp-box">{% for p in reach %}
+            <li class="with-action"><a href="{% url 'person' p.id %}" class="pp-row"><span class="pp-name">{{ p.name }}</span>
+                <span class="pp-meta">{% if p.quiet_days is None %}nu ai notat încă nicio discuție{% elif p.quiet_days == 1 %}ați vorbit ieri{% else %}ultima oară acum {{ p.quiet_days }} zile{% endif %}</span></a>
+                <form method="post" action="{% url 'person_contacted' p.id %}">{% csrf_token %}<input type="hidden" name="next" value="people"><button type="submit" class="btn btn-rose">Am vorbit</button></form></li>
+        {% endfor %}</ul></section>
+    {% endif %}
+
+    {% if total %}
+    <nav class="filters" aria-label="Filtrează după relație">
+        <a href="{% url 'people' %}" {% if not relation %}class="on" aria-current="true"{% endif %}>Toți <span>{{ total }}</span></a>
+        {% for value, label in relations %}<a href="?relatie={{ value }}" {% if relation == value %}class="on" aria-current="true"{% endif %}>{{ label }} <span>{% if value == "family" %}{{ counts.family }}{% elif value == "friends" %}{{ counts.friends }}{% elif value == "work" %}{{ counts.work }}{% else %}{{ counts.other }}{% endif %}</span></a>{% endfor %}
+    </nav>
+    <ul class="pp-box">{% for p in people %}
+        <li><a href="{% url 'person' p.id %}" class="pp-row"><span class="pp-name">{{ p.name }}</span><span class="pp-meta">{{ p.get_relation_display }}</span></a></li>
+    {% empty %}<li class="pp-none">Nimeni aici.</li>{% endfor %}</ul>
+    {% else %}
+    <p class="pp-empty">Încă nu ai adăugat pe nimeni. Începe cu o persoană apropiată: un prenume și, dacă vrei, ziua ei de naștere.</p>
+    {% endif %}
+</div>
+{% endblock %}

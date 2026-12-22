@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{{ person.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/people.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="pp-page narrow">
+    <p class="pp-kicker"><a href="{% url 'people' %}">‹ Toți oamenii</a></p>
+    <h1>{{ person.name }}</h1>
+    <p class="pp-meta">{{ person.get_relation_display }} · <a href="{% url 'person_edit' person.id %}">Editează</a></p>
+
+    {% if next_birthday %}
+    <section class="pp-card"><h2>Ziua de naștere</h2>
+        <p>{{ next_birthday|data_ro:"scurt" }}{% if turning %}, împlinește {{ turning }} ani{% endif %} ·
+            <strong>{% if birthday_in == 0 %}azi{% elif birthday_in == 1 %}mâine{% else %}peste {{ birthday_in }} zile{% endif %}</strong></p></section>
+    {% endif %}
+
+    <section class="pp-card"><h2>Ținem legătura</h2>
+        <p>{% if person.last_contact %}Ultima oară ați vorbit pe {{ person.last_contact|data_ro }}.{% else %}Nu ai notat când ați vorbit ultima oară.{% endif %}
+           {% if person.contact_every %}Ritm dorit: {{ person.get_contact_every_display|lower }}.{% if reach_due and not talked_today %} Ți-ar prinde bine să-i scrii.{% endif %}{% endif %}</p>
+        {% if talked_today %}<p class="pp-meta">Ați vorbit azi.</p>
+        {% else %}<form method="post" action="{% url 'person_contacted' person.id %}">{% csrf_token %}<button type="submit" class="btn btn-rose">Am vorbit azi</button></form>{% endif %}
+    </section>
+
+    {% if person.gift_ideas %}<section class="pp-card"><h2>Idei de cadouri</h2><p class="text">{{ person.gift_ideas|linebreaksbr }}</p></section>{% endif %}
+    {% if person.note %}<section class="pp-card"><h2>Notă</h2><p class="text">{{ person.note|linebreaksbr }}</p></section>{% endif %}
+</div>
+{% endblock %}

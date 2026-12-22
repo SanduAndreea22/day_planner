@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    people_view, person_new_view, person_detail_view, person_edit_view, person_contacted,
     shopping_view, shopping_add, shopping_item_action, shopping_clear, recipe_to_shopping,
     home_care_view, chore_new_view, chore_edit_view, chore_done, repair_add, repair_action,
     trips_view, trip_new_view, trip_detail_view, trip_edit_view, packing_add, packing_item_action,
@@ -98,6 +99,11 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('oameni/', people_view, name='people'),
+    path('oameni/nou/', person_new_view, name='person_new'),
+    path('oameni/<int:person_id>/', person_detail_view, name='person'),
+    path('oameni/<int:person_id>/editeaza/', person_edit_view, name='person_edit'),
+    path('oameni/<int:person_id>/am-vorbit/', person_contacted, name='person_contacted'),
     path('cumparaturi/', shopping_view, name='shopping'),
     path('cumparaturi/adauga/', shopping_add, name='shopping_add'),
     path('cumparaturi/sterge-cumparate/', shopping_clear, name='shopping_clear'),

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -967,3 +967,58 @@ class ShoppingItem(models.Model):
     class Meta:
         ordering = ["id"]
         indexes = [models.Index(fields=["user", "bought"])]
+
+
+class Person(models.Model):
+    """Someone close to her. Deliberately small: a first name, a birthday, a rhythm of keeping in touch,
+    gift ideas and a short note. No phone, address or email."""
+    RELATION_CHOICES = [("family", "Familie"), ("friends", "Prieteni"), ("work", "Colegi"), ("other", "Alții")]
+    EVERY_CHOICES = [(7, "La o săptămână"), (14, "La 2 săptămâni"), (30, "O dată pe lună"), (90, "La 3 luni"), (180, "La 6 luni")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="people")
+    name = models.CharField(max_length=60)
+    relation = models.CharField(max_length=8, choices=RELATION_CHOICES, default="friends")
+    birth_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    birth_month = models.PositiveSmallIntegerField(null=True, blank=True)
+    birth_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    contact_every = models.PositiveSmallIntegerField(null=True, blank=True, choices=EVERY_CHOICES)
+    last_contact = models.DateField(null=True, blank=True)
+    gift_ideas = models.TextField(blank=True, max_length=500)
+    note = models.TextField(blank=True, max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [Lower("name"), "id"]
+        indexes = [models.Index(fields=["user"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(birth_day__isnull=True, birth_month__isnull=True, birth_year__isnull=True)
+                           | models.Q(birth_day__isnull=False, birth_month__isnull=False,
+                                      birth_day__gte=1, birth_day__lte=31, birth_month__gte=1, birth_month__lte=12)),
+                name="person_birthday_complete"),
+            models.CheckConstraint(
+                condition=models.Q(birth_year__isnull=True) | (models.Q(birth_year__gte=1900) & models.Q(birth_year__lte=2100)),
+                name="person_birth_year_range"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def next_birthday(self, today):
+        if not (self.birth_day and self.birth_month):
+            return None
+        for year in (today.year, today.year + 1):
+            try:
+                day = date(year, self.birth_month, self.birth_day)
+            except ValueError:                       # 29 February in a year without one
+                day = date(year, 2, 28)
+            if day >= today:
+                return day
+
+    def turning(self, today):
+        nxt = self.next_birthday(today)
+        return nxt.year - self.birth_year if nxt and self.birth_year else None
+
+    def reach_out_date(self):
+        if not self.contact_every:
+            return None
+        return (self.last_contact or timezone.localdate(self.created_at)) + timedelta(days=self.contact_every)

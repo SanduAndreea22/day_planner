@@ -1,0 +1,38 @@
+.pp-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.pp-page.narrow { max-width: 640px; }
+.pp-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.pp-kicker a, .pp-meta a { color: var(--text-muted); }
+.pp-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; overflow-wrap: anywhere; }
+.pp-group { font-size: 1.2rem; margin: 1.7rem 0 0.6rem; }
+.pp-empty { color: var(--text-muted); max-width: 36rem; }
+.pp-box { list-style: none; padding: 0.2rem 1.1rem; margin: 0 0 1rem; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.pp-box li { border-bottom: 1px solid var(--border); }
+.pp-box li:last-child { border-bottom: 0; }
+.pp-box li.with-action { display: flex; align-items: center; gap: 0.6rem; }
+.pp-box li form { flex: none; }
+.pp-row { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 0.7rem 0; min-height: 44px; box-sizing: border-box; color: var(--text-main); text-decoration: none; }
+.pp-name { overflow-wrap: anywhere; font-weight: 500; }
+.pp-meta { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
+.pp-row .pp-meta strong { color: var(--terracotta, #C8654A); }
+.pp-none { padding: 0.8rem 0; color: var(--text-muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 1rem; }
+.filters a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-main); text-decoration: none; }
+.filters a span { font-size: 0.8rem; color: var(--text-muted); }
+.filters a.on { background: var(--rose); border-color: var(--rose); }
+.pp-card { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.2rem 1.4rem; margin-top: 1.1rem; }
+.pp-card h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+.pp-card p { margin: 0 0 0.6rem; }
+.pp-card strong { color: var(--terracotta, #C8654A); }
+.pp-card .text { overflow-wrap: anywhere; line-height: 1.6; }
+.pp-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.pp-form label { font-weight: 500; font-size: 0.9rem; }
+.pp-form input, .pp-form select, .pp-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.pp-form textarea { border-radius: 18px; padding: 0.8rem 1rem; line-height: 1.6; resize: vertical; }
+.pp-form fieldset { border: 0; padding: 0; margin: 0; }
+.pp-form legend { font-weight: 500; font-size: 0.9rem; padding: 0; margin-bottom: 0.3rem; }
+.pp-form .three { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 0.6rem; }
+@media (max-width: 460px) { .pp-form .three { grid-template-columns: 1fr; } }
+.pp-form .hint { font-size: 0.88rem; color: var(--text-muted); margin: 0; }
+.pp-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }
