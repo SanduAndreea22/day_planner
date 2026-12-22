@@ -1,0 +1,68 @@
+# Zori: planul de lucru
+
+Aplicația se numește **Zori**, un planner de viață în română, pentru femei. Se construiește peste aplicația existentă (`day_planner`, fostul „Emotional Planner"), nu separat. Heyglowly.com e doar inspirație pentru structură: textele, imaginile, exemplele și aspectul nu se copiază.
+
+Fișier scris pentru Andreea și pentru orice sesiune viitoare. Citește-l la început, înainte să faci orice.
+
+## Reguli de lucru (stabilite de Andreea)
+
+1. **Un pas pe rând, apoi te oprești.** După fiecare pagină: arată ce s-a făcut, spune ce nu e făcut, întreabă înainte de următoarea. Nu înlănțui pagini.
+2. **Totul în română**, natural și cald. Răspunsurile către ea tot în română. Feedback sincer, argumentat, nu doar aprobare.
+3. **Brandul Zori**: crem `#FBF4EC`, roz pudră `#E8A5A0`, terracotta `#C8654A`, salvie `#A9B8A0`, maro închis `#3B2A26`. Titluri Fraunces cu cuvântul-cheie în italic, text Inter. Soarele care răsare din marginea de jos a cardurilor e elementul semnătură. Fără alte culori, fără poze stock, emoji rar. Ton încurajator („un streak pierdut nu e un eșec").
+4. **Fiecare pagină are teste** (inclusiv: datele unui utilizator nu apar la altul, text escapat, limite). Suita trebuie să treacă înainte de commit. `makemigrations --check` curat.
+5. **Git**: lucrează pe `claude/nice-einstein-bjx893`. Pe `main` se pune **doar când Andreea cere explicit**, fiindcă Render face deploy automat de acolo. Fast-forward, fără force-push. Fără PR dacă nu cere.
+6. **Nimic inventat**: prețuri, zile de retur, texte legale rămân `[de completat]` până decide ea.
+7. **Auditul final** cu skill-ul `audit-cod-django` e obligatoriu înainte să spui „gata". Nu e făcut încă.
+
+## Ordinea paginilor (cea din captura heyglowly, aleasă de Andreea)
+
+Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
+
+| # | Pagină | Stare | Note |
+|---|--------|-------|------|
+| 1 | **Azi** | ✅ | obiceiuri de azi, program, brain dump, starea „zi completă" |
+| 2 | **Săptămâna** (Week plan) | ⬜ | **urmează**. Vedere pe 7 zile: program pe zile, obiective ale săptămânii, obiceiuri. Refolosește `TimeBlock`/`Day`. Pagina veche „weekly score" e în engleză și se înlocuiește |
+| 3 | **Obiceiuri și corp** | 🟡 | obiceiuri gata (țintă pe zi, rețea lunară, streak blând). Lipsește partea „corp": greutate/măsurători opționale, apă, somn. De decis cu Andreea ce vrea |
+| 4 | **Rutine** | ⬜ | rutină de dimineață/seară = listă ordonată de pași bifabili zilnic; se leagă de „Azi" |
+| 5 | **Proiecte** | ⬜ | proiect cu nume, descriere, pași, stare; fără poze stock (culoare sau emoji ales de ea) |
+| 6 | **Note** | ⬜ | note libere, căutabile (se leagă de căutarea existentă) |
+| 7 | **Jurnal** | ✅ | întrebarea zilei, 4 stări, zilele trecute. Lipsește salvarea automată |
+| 8 | **Anul tău** | ⬜ | **cu selector de an** (2027, 2028, ...): Andreea vrea să poată fi folosită și în 2028. Nimic legat de un an fix |
+| 9 | **Obiective** | ⬜ | brain dump trimite deja aici lucrurile de tip „dorință"; pagina dedicată lipsește |
+| 10 | **Bucket list** | ⬜ | |
+| 11 | **Provocări** | ⬜ | ex. 30 de zile; se poate lega de obiceiuri |
+| 12 | **Antrenamente** | ⬜ | |
+| 13 | **Mese și rețete** | ⬜ | planificator de mese pe săptămână; rețete proprii |
+| 14 | **Ciclu (Glow & cycle)** | ⬜ | ⚠ **date de sănătate (GDPR art. 9): consimțământ explicit separat, textul de confidențialitate actualizat, posibilitate de ștergere și export. Nu începe fără politica de confidențialitate în română gata** |
+| 15 | **Bani** | ⬜ | ⚠ date financiare personale: nu se cer niciodată date de card/cont; doar evidență manuală. Verifică și textele legale |
+| 16 | **Bibliotecă** | ⬜ | cărți citite/de citit |
+| 17 | **De învățat** | ⬜ | |
+| 18 | **Călătorii** | ⬜ | |
+| 19 | **Casă** | ⬜ | treburi casnice recurente |
+| 20 | **Cumpărături** | ⬜ | listă, bifabilă; se poate lega de mese |
+| 21 | **Oamenii mei** | ⬜ | zile de naștere, lucruri de ținut minte despre cei dragi. Date despre terți: păstrează minim |
+
+Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Dorințe și obiective / Note și idei, cu reguli în română, fără AI extern.
+
+## Pași tehnici paraleli (nu uita de ei)
+
+- **Pagini încă în engleză**: calendar, săptămâna veche, căutare, rezumatul lunii, ghid „cum funcționează", abonament, feedback, 404/500, paginile legale (confidențialitate, termeni).
+- **Pagini vechi de curățat** într-un commit separat (ca să se poată recupera): pagina zilei (`day.html`), calendar, grafice, reflecție de seară, „închide ziua", culoarea zilei, cele 5 stări vechi. Cod mort rămas în `views.py` (`MOOD_CHECKINS`, `demo_view`, `evening_reflection`...).
+- **Salvare automată** la jurnal (mock-ul o arăta).
+- **Oferta și prețul**: pe pagina de prezentare apar `[PREȚ]`, `[NUMĂR]`. Se setează prin `ZORI_PRICE_YEAR`, `ZORI_PRICE_MONTH`, `ZORI_REFUND_DAYS`. Andreea decide: o dată pe an, lunar sau probă + abonament. Plata Stripe e construită dar oprită (`BILLING_ENFORCED`, `BILLING_CHECKOUT_ENABLED`).
+- **Înainte de bani reali**: cont Stripe + entitate (PFA/SRL) + TVA, texte legale în română (inclusiv dreptul de retragere de 14 zile la conținut digital), audit de cod, teste pe PostgreSQL (`pytest --ds=core.settings_test_postgres`, 17 teste sărite local).
+- **Contrast**: alb pe terracotta ≈ 4,2:1, puțin sub AA pentru text mic. Culoarea e din fișa de brand; ținem minte.
+- **Idee de validare**: înainte să construiască toate cele 21 de pagini, Andreea ar putea lansa o versiune mică la preț de lansare și vedea dacă cumpără (skill `plan-validare-idee`).
+
+## Starea la zi
+
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română.
+- Gata: Azi, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- 381 de teste trec, 17 sărite (PostgreSQL).
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal.
+
+## Următorul pas
+
+**Pagina 2: Săptămâna.** Înainte de cod: propune-i Andreei structura (ce arată fiecare zi, ce se poate face din pagină), așteaptă confirmarea, apoi construiește, testează, arată capturi, oprește-te.
+
+Apoi, în ordine: 3 (partea „corp", după ce decide ce vrea), 4 Rutine, 5 Proiecte, 6 Note, 8 Anul tău, 9 Obiective, 10 Bucket list, ...
