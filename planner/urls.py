@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    sleep_save,
     week_view, week_priority_add, week_priority_action, week_block_add, week_block_action, plan_dump_item,
     journal_view,
     home_view,
@@ -68,6 +69,7 @@ urlpatterns = [
     path('search/', search_view, name='search'),
     path('export-data/', export_data_view, name='export_data'),
     path('habits/', habits_view, name='habits'),
+    path('habits/sleep/', sleep_save, name='sleep_save'),
     path('habits/<int:habit_id>/toggle/', toggle_habit, name='toggle_habit'),
     path('habits/<int:habit_id>/archive/', archive_habit, name='archive_habit'),
     path('habits/<int:habit_id>/restore/', restore_habit, name='restore_habit'),

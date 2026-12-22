@@ -25,10 +25,11 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
+from .body import parse_hours, sleep_overview
 from .week import monday_of, clamp_week, habits_done_per_day
 from .ro import date_ro, WEEKDAYS, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
@@ -775,6 +776,14 @@ def export_data_view(request):
         ),
     )
 
+    sleep_csv = _rows_to_csv(
+        ["date", "hours_slept", "felt", "energy_1_to_5"],
+        (
+            [n.date, n.hours if n.hours is not None else "", n.get_rested_display(), n.energy or ""]
+            for n in SleepLog.objects.filter(user=user).order_by("date")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -800,6 +809,7 @@ def export_data_view(request):
         zf.writestr("brain_dump.csv", brain_dump_csv)
         zf.writestr("journal.csv", journal_csv)
         zf.writestr("week_priorities.csv", priorities_csv)
+        zf.writestr("sleep.csv", sleep_csv)
 
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="emotional_planner_export.zip"'
@@ -813,6 +823,7 @@ HABIT_TARGET_MAX = 50
 MAX_HABITS = 20
 MAX_HABITS_TOTAL = 100   # active + put away, so archiving can't be used to pile up rows
 HABIT_BACKFILL_DAYS = 14   # how far back a day can still be ticked
+SLEEP_BACKFILL_DAYS = 14
 
 
 def _month_param(request, source):
@@ -875,8 +886,45 @@ def habits_view(request):
         "prev_month": older.strftime("%Y-%m") if parse_month(older.strftime("%Y-%m"), today) == older else "",
         "next_month": next_month(first).strftime("%Y-%m") if first < this_month else "",
         "target_max": HABIT_TARGET_MAX,
+        "sleep": sleep_overview(request.user, today),
+        "rested_choices": SleepLog.RESTED_CHOICES,
         "archived": list(Habit.objects.filter(user=request.user, archived=True)),
     })
+
+
+@login_required
+@require_POST
+def sleep_save(request):
+    """Note (or change, or clear) one night. Saving with nothing filled in
+    removes that day's entry."""
+    today = date.today()
+    day = _date_or_none(request.POST.get("date", "")) or today
+    if day > today or day < today - timedelta(days=SLEEP_BACKFILL_DAYS):
+        raise Http404
+    raw_hours = request.POST.get("hours", "").strip()
+    hours = parse_hours(raw_hours) if raw_hours else None
+    rested = request.POST.get("rested", "")
+    if rested not in dict(SleepLog.RESTED_CHOICES):
+        rested = ""
+    try:
+        energy = int(request.POST.get("energy", "") or 0)
+    except ValueError:
+        energy = -1
+    if raw_hours and hours is None:
+        messages.error(request, "Orele de somn: un număr între 0 și 16, de exemplu 7 sau 7,5.")
+        return redirect("habits")
+    if energy not in range(0, 6):
+        messages.error(request, "Energia: o notă de la 1 la 5.")
+        return redirect("habits")
+    if hours is None and not rested and not energy:
+        SleepLog.objects.filter(user=request.user, date=day).delete()
+        return redirect("habits")
+    SleepLog.objects.update_or_create(
+        user=request.user, date=day,
+        defaults={"hours": hours, "rested": rested, "energy": energy or None},
+    )
+    messages.success(request, "Salvat.")
+    return redirect("habits")
 
 
 @login_required

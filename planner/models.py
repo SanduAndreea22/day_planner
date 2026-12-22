@@ -447,3 +447,36 @@ class WeekPriority(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class SleepLog(models.Model):
+    """How the night went, noted on the morning it ended. Everything is
+    optional except that an entry holds at least one of the three."""
+    RESTED_CHOICES = [
+        ("great", "Foarte odihnită"),
+        ("ok", "Odihnită"),
+        ("tired", "Cam obosită"),
+        ("drained", "Epuizată"),
+    ]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sleep_logs")
+    date = models.DateField()
+    hours = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    rested = models.CharField(max_length=8, choices=RESTED_CHOICES, blank=True)
+    energy = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="one_sleep_log_per_user_per_day"),
+            models.CheckConstraint(
+                condition=models.Q(hours__isnull=True) | (models.Q(hours__gte=0) & models.Q(hours__lte=16)),
+                name="sleep_hours_between_0_and_16",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(energy__isnull=True) | (models.Q(energy__gte=1) & models.Q(energy__lte=5)),
+                name="sleep_energy_between_1_and_5",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Somn {self.date}"

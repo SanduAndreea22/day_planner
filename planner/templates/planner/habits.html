@@ -11,6 +11,66 @@
     <h1>Obiceiurile <em>tale</em></h1>
     <p class="habits-intro">Atinge o zi ca s-o bifezi. Dacă ratezi una, o iei de la capăt, fără reproșuri: zilele bune rămân în istoric.</p>
 
+    <section class="body-card" aria-labelledby="body-title">
+        <h2 id="body-title">Corpul <em>tău</em></h2>
+        <p class="body-sub">Cum ai dormit. Doar pentru tine, fără ținte și fără note bune sau rele.</p>
+
+        <form method="post" action="{% url 'sleep_save' %}" class="sleep-form">
+            {% csrf_token %}
+            <div class="sleep-field">
+                <label for="sleep-date">Noaptea de</label>
+                <select id="sleep-date" name="date">
+                    {% for d in sleep.form_days %}<option value="{{ d|date:'Y-m-d' }}"{% if forloop.first %} selected{% endif %}>{% if forloop.first %}azi dimineață{% elif forloop.counter == 2 %}ieri{% else %}{{ d|date:"l, j F" }}{% endif %}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="sleep-field">
+                <label for="sleep-hours">Ore dormite</label>
+                <input id="sleep-hours" name="hours" inputmode="decimal" placeholder="ex. 7,5" value="{% if sleep.today_log.hours is not None %}{{ sleep.today_log.hours|floatformat:'-1' }}{% endif %}">
+            </div>
+            <fieldset class="sleep-rested">
+                <legend>Cum te simți</legend>
+                {% for value, label in rested_choices %}
+                <label class="chip"><input type="radio" name="rested" value="{{ value }}"{% if sleep.today_log.rested == value %} checked{% endif %}><span>{{ label }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <fieldset class="sleep-energy">
+                <legend>Energia, de la 1 la 5</legend>
+                {% for n in "12345" %}
+                <label class="chip round"><input type="radio" name="energy" value="{{ n }}"{% if sleep.today_log.energy|stringformat:"s" == n %} checked{% endif %}><span>{{ n }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Salvează</button>
+        </form>
+
+        <div class="sleep-chart" role="img" aria-label="Orele de somn din ultimele 14 zile">
+            {% for bar in sleep.bars %}
+            <div class="bar-col{% if bar.is_today %} today{% endif %}" title="{{ bar.date|date:'j F' }}{% if bar.hours is not None %}: {{ bar.hours|floatformat:'-1' }} ore{% endif %}">
+                <div class="bar-track"><div class="bar" style="height: {{ bar.height }}%"></div></div>
+                <span>{{ bar.date|date:"j" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% if sleep.avg_hours is not None %}
+        <p class="sleep-avg">În ultima săptămână, în {{ sleep.avg_days|zile }} notate: <strong>{{ sleep.avg_hours|floatformat:1 }} ore</strong> în medie{% if sleep.avg_energy %}, cu energie medie <strong>{{ sleep.avg_energy|floatformat:1 }}</strong> din 5{% endif %}.</p>
+        {% else %}
+        <p class="sleep-avg">Notează câteva dimineți și aici apare cum ai dormit.</p>
+        {% endif %}
+    </section>
+
+    <script>
+    // The form is filled in with this morning's values. Picking another night starts it empty,
+    // so one night's numbers are never saved onto a different night by accident.
+    (function () {
+        var select = document.getElementById('sleep-date');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            var form = select.form;
+            form.elements['hours'].value = '';
+            form.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+        });
+    })();
+    </script>
+
     <form method="post" class="habit-add">
         {% csrf_token %}
         <div class="habit-add-name">

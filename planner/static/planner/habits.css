@@ -50,3 +50,26 @@ button.cell:hover { border-color: var(--primary); }
     .month-grid { grid-template-columns: repeat(7, 1fr); }
     .cell { height: 40px; }
 }
+
+/* Body card: sleep and energy */
+.body-card { background: #fff; border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 2rem; }
+.body-card h2 { font-size: 1.5rem; margin: 0 0 0.2rem; }
+.body-sub { color: var(--text-muted); margin: 0 0 1.1rem; }
+.sleep-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 1.4rem; }
+.sleep-field label, .sleep-form legend { display: block; font-weight: 500; font-size: 0.9rem; margin-bottom: 0.3rem; padding: 0; }
+.sleep-field input, .sleep-field select { border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); color: var(--text-main); font: inherit; padding: 0.55rem 1rem; min-height: 44px; box-sizing: border-box; }
+.sleep-field input { width: 7.5rem; }
+.sleep-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sleep-form fieldset legend { width: 100%; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-block; min-height: 44px; box-sizing: border-box; line-height: 2.1; padding: 0 1rem; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; font-size: 0.9rem; }
+.chip.round span { width: 44px; padding: 0; text-align: center; }
+.chip input:checked + span { background: var(--rose); border-color: var(--rose); font-weight: 600; }
+.chip input:focus-visible + span { outline: 2px solid var(--text-main); outline-offset: 2px; }
+.sleep-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.bar-col { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--text-muted); }
+.bar-track { height: 90px; width: 100%; display: flex; align-items: flex-end; background: var(--bg-main); border-radius: 8px; overflow: hidden; }
+.bar { width: 100%; background: var(--sage); border-radius: 8px 8px 0 0; }
+.bar-col.today .bar { background: var(--primary); }
+.bar-col.today span { color: var(--text-main); font-weight: 600; }
+.sleep-avg { color: var(--text-muted); margin: 0.9rem 0 0; }
