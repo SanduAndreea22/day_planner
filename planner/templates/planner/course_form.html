@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if course %}Editează subiectul{% else %}Un subiect nou{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/learning.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="lr-page narrow">
+    <p class="lr-kicker"><a href="{% if course %}{% url 'course' course.id %}{% else %}{% url 'courses' %}{% endif %}">‹ Înapoi</a></p>
+    <h1>{% if course %}Editează <em>subiectul</em>{% else %}Un subiect <em>nou</em>{% endif %}</h1>
+    <form method="post" class="lr-form">{% csrf_token %}
+        <label for="c-name">Ce înveți?</label>
+        <input id="c-name" name="name" maxlength="80" required autocomplete="off" value="{{ course.name|default:'' }}" placeholder="ex. Design în Canva">
+        <label for="c-source">De unde? (opțional)</label>
+        <input id="c-source" name="source" maxlength="100" autocomplete="off" value="{{ course.source|default:'' }}" placeholder="ex. Un curs online, o carte, un prieten">
+        <label for="c-url">Link (opțional)</label>
+        <input id="c-url" type="url" name="url" maxlength="200" autocomplete="off" value="{{ course.url|default:'' }}" placeholder="https://…">
+        {% if has_lessons %}
+        <p class="hint">Starea se schimbă singură, după lecțiile bifate.</p>
+        {% else %}
+        <label for="c-status">La ce punct ești?</label>
+        <select id="c-status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if course.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">{% if course %}Salvează{% else %}Adaugă subiectul{% endif %}</button>
+    </form>
+    {% if course %}
+    <form method="post" class="lr-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge subiectul</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

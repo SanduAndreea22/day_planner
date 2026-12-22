@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ course.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/learning.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="lr-page narrow">
+    <p class="lr-kicker"><a href="{% url 'courses' %}">‹ Toată învățarea</a></p>
+    <h1>{{ course.name }}</h1>
+    <p class="by">{% if course.source %}{{ course.source }} · {% endif %}{{ course.get_status_display }}{% if course.url %} · <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer nofollow">Deschide linkul</a>{% endif %} · <a href="{% url 'course_edit' course.id %}">Editează</a></p>
+
+    <div class="bar big" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres"><span style="width: {{ progress }}%"></span></div>
+    <p class="meta"><strong>{% if course.status == "done" %}Terminat{% else %}{{ progress }}%{% endif %}</strong>{% if lessons %} · {{ lessons_done }} din {{ lessons|length }} lecții{% endif %}</p>
+
+    <section class="lr-box">
+        <h2>Lecții</h2>
+        {% if lessons %}
+        <ul class="lessons">
+            {% for l in lessons %}
+            <li class="{% if l.done %}done{% endif %}">
+                <form method="post" action="{% url 'lesson' l.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="check" aria-pressed="{% if l.done %}true{% else %}false{% endif %}" aria-label="{% if l.done %}Debifează{% else %}Bifează{% endif %}: {{ l.text }}"></button>
+                </form>
+                <span class="text">{{ l.text }}</span>
+                <form method="post" action="{% url 'lesson' l.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                    <button type="submit" class="del" aria-label="Șterge: {{ l.text }}">×</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="hint">Împarte subiectul în lecții sau module mici. Cu lecții, progresul se calculează singur.</p>{% endif %}
+        {% if can_add %}
+        <form method="post" action="{% url 'lesson_add' course.id %}" class="add-lesson">{% csrf_token %}
+            <label for="new-lesson" class="visually-hidden">O lecție nouă</label>
+            <input id="new-lesson" name="text" maxlength="100" autocomplete="off" placeholder="ex. Modulul 1: bazele">
+            <button type="submit" class="btn btn-rose">Adaugă</button>
+        </form>
+        {% else %}<p class="hint">Ai ajuns la limita de lecții. Poți grupa mai multe într-una.</p>{% endif %}
+    </section>
+
+    <section class="lr-box">
+        <h2>Ce am învățat</h2>
+        <form method="post" class="take-form">{% csrf_token %}
+            <label for="take" class="visually-hidden">Ce ai învățat</label>
+            <textarea id="take" name="takeaway" maxlength="600" rows="5" placeholder="Câteva rânduri, ca să-ți amintești…">{{ course.takeaway }}</textarea>
+            <button type="submit" class="btn btn-primary">Salvează notița</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Învățare",
+              Course.objects.filter(user=user).filter(Q(name__icontains=query) | Q(source__icontains=query) | Q(takeaway__icontains=query)),
+              lambda c: {"title": c.name, "text": c.takeaway or c.source, "url": reverse("course", args=[c.id])})
         group("Bibliotecă",
               Book.objects.filter(user=user).filter(Q(title__icontains=query) | Q(author__icontains=query) | Q(takeaway__icontains=query)),
               lambda b: {"title": b.title, "text": b.takeaway or b.author, "url": reverse("book_edit", args=[b.id])})
@@ -898,6 +901,14 @@ def export_data_view(request):
         ([b.title, b.author, b.status, b.rating, b.finished_date, b.takeaway] for b in Book.objects.filter(user=user).order_by("id")),
     )
 
+    courses_csv = _rows_to_csv(
+        ["subject", "source", "url", "status", "lessons", "takeaway"],
+        (
+            [c.name, c.source, c.url, c.status, " | ".join(f"{'[x]' if l.done else '[ ]'} {l.text}" for l in c.lessons.all()), c.takeaway]
+            for c in Course.objects.filter(user=user).prefetch_related("lessons").order_by("id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -931,6 +942,7 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("learning.csv", courses_csv)
         zf.writestr("library.csv", library_csv)
         zf.writestr("recipes.csv", recipes_csv)
         zf.writestr("meals.csv", meals_csv)
@@ -1402,6 +1414,151 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Learning
+
+MAX_COURSES = 100
+MAX_LESSONS = 40
+COURSE_TAKEAWAY_MAX = 600
+
+
+def _course_fields(post):
+    name = " ".join(post.get("name", "").split())[:80]
+    if not name:
+        return None, "Dă subiectului un nume."
+    status = post.get("status", "to_start")
+    if status not in dict(Course.STATUS_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    url = post.get("url", "").strip()
+    if url:
+        # Only plain web links: a stored "javascript:" address would run when clicked.
+        if len(url) > 200 or not url.lower().startswith(("http://", "https://")) or " " in url:
+            return None, "Linkul trebuie să înceapă cu http:// sau https://."
+    return {"name": name, "source": " ".join(post.get("source", "").split())[:100], "url": url, "status": status}, None
+
+
+def _sync_course(course):
+    """With lessons, the status follows them: none done = to start, some = learning, all = done."""
+    total = course.lessons.count()
+    if total:
+        done = course.lessons.filter(done=True).count()
+        course.status = "done" if done == total else ("learning" if done else "to_start")
+        course.save(update_fields=["status"])
+
+
+def _course_progress(course, total, done):
+    if total:
+        return round(100 * done / total)
+    return 100 if course.status == "done" else 0
+
+
+@login_required
+def courses_view(request):
+    state = request.GET.get("stare", "")
+    qs = Course.objects.filter(user=request.user).annotate(
+        lessons_total=Count("lessons"), lessons_done=Count("lessons", filter=Q(lessons__done=True)))
+    counts = {key: qs.filter(status=key).count() for key, _ in Course.STATUS_CHOICES}
+    if state in counts:
+        qs = qs.filter(status=state)
+    else:
+        state = ""
+    courses = list(qs)
+    for c in courses:
+        c.progress = _course_progress(c, c.lessons_total, c.lessons_done)
+    return render(request, "planner/courses.html", {
+        "courses": courses, "state": state, "counts": counts, "total": sum(counts.values()), "statuses": Course.STATUS_CHOICES,
+    })
+
+
+@login_required
+def course_new_view(request):
+    if request.method == "POST":
+        fields, error = _course_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("course_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Course.objects.filter(user=request.user).count() >= MAX_COURSES:
+                messages.error(request, f"Ai {MAX_COURSES} de subiecte, limita. Șterge unul terminat.")
+                return redirect("courses")
+            course = Course.objects.create(user=request.user, **fields)
+        messages.success(request, "Subiectul a fost adăugat. Poți să-l împarți în lecții.")
+        return redirect("course", course_id=course.id)
+    return render(request, "planner/course_form.html", {"course": None, "statuses": Course.STATUS_CHOICES})
+
+
+@login_required
+def course_detail_view(request, course_id):
+    course = get_object_or_404(Course, id=course_id, user=request.user)
+    if request.method == "POST":
+        course.takeaway = request.POST.get("takeaway", "").strip()[:COURSE_TAKEAWAY_MAX]
+        course.save(update_fields=["takeaway"])
+        messages.success(request, "Notița a fost salvată.")
+        return redirect("course", course_id=course.id)
+    lessons = list(course.lessons.all())
+    done = sum(1 for l in lessons if l.done)
+    return render(request, "planner/course_detail.html", {
+        "course": course, "lessons": lessons, "lessons_done": done,
+        "progress": _course_progress(course, len(lessons), done), "can_add": len(lessons) < MAX_LESSONS,
+    })
+
+
+@login_required
+def course_edit_view(request, course_id):
+    course = get_object_or_404(Course, id=course_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            course.delete()
+            messages.success(request, "Subiectul a fost șters.")
+            return redirect("courses")
+        fields, error = _course_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("course_edit", course_id=course.id)
+        if course.lessons.exists():
+            fields.pop("status")                    # with lessons, ticking them decides the status
+        for key, value in fields.items():
+            setattr(course, key, value)
+        course.save()
+        messages.success(request, "Salvat.")
+        return redirect("course", course_id=course.id)
+    return render(request, "planner/course_form.html", {"course": course, "statuses": Course.STATUS_CHOICES, "has_lessons": course.lessons.exists()})
+
+
+@login_required
+@require_POST
+def lesson_add(request, course_id):
+    course = get_object_or_404(Course, id=course_id, user=request.user)
+    text = " ".join(request.POST.get("text", "").split())[:100]
+    if not text:
+        messages.error(request, "Scrie lecția.")
+    else:
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            count = course.lessons.count()
+            if count >= MAX_LESSONS:
+                messages.error(request, f"Cel mult {MAX_LESSONS} de lecții. Poți grupa mai multe într-una.")
+            else:
+                Lesson.objects.create(course=course, text=text, position=count)
+                _sync_course(course)
+    return redirect("course", course_id=course.id)
+
+
+@login_required
+@require_POST
+def lesson_action(request, lesson_id):
+    lesson = get_object_or_404(Lesson, id=lesson_id, course__user=request.user)
+    course = lesson.course
+    action = request.POST.get("action")
+    if action == "toggle":
+        lesson.done = not lesson.done
+        lesson.save(update_fields=["done"])
+    elif action == "delete":
+        lesson.delete()
+    _sync_course(course)
+    return redirect("course", course_id=course.id)
 
 
 # ---------------------------------------------------------------- Library

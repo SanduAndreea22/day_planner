@@ -16,7 +16,7 @@
 </head>
 <body{% if user.is_authenticated and not billing_locked %} class="has-tabbar has-sidebar"{% endif %}>
     <a href="#main" class="skip-link">Sari la conținut</a>
-    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'week' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}{% url 'habits' as habits_url %}{% url 'brain_dump' as dump_url %}{% url 'journal' as journal_url %}{% url 'routines' as routines_url %}{% url 'projects' as projects_url %}{% url 'notes' as notes_url %}{% url 'year' as year_url %}{% url 'goals' as goals_url %}{% url 'bucket' as bucket_url %}{% url 'challenges' as challenges_url %}{% url 'workouts' as workouts_url %}{% url 'meals' as meals_url %}{% url 'library' as library_url %}
+    {% url 'today' as today_url %}{% url 'calendar' as calendar_url %}{% url 'week' as week_url %}{% url 'search' as search_url %}{% url 'profile' as profile_url %}{% url 'guide' as guide_url %}{% url 'login' as login_url %}{% url 'habits' as habits_url %}{% url 'brain_dump' as dump_url %}{% url 'journal' as journal_url %}{% url 'routines' as routines_url %}{% url 'projects' as projects_url %}{% url 'notes' as notes_url %}{% url 'year' as year_url %}{% url 'goals' as goals_url %}{% url 'bucket' as bucket_url %}{% url 'challenges' as challenges_url %}{% url 'workouts' as workouts_url %}{% url 'meals' as meals_url %}{% url 'library' as library_url %}{% url 'courses' as courses_url %}
     <div class="shell">
     <header class="topbar">
         <div class="nav-container">
@@ -40,6 +40,7 @@
                     <a href="{{ challenges_url }}" class="nav-item" {% if '/provocari/' in request.path %}aria-current="page"{% endif %}>Provocări</a>
                     <a href="{{ bucket_url }}" class="nav-item" {% if '/bucket-list/' in request.path %}aria-current="page"{% endif %}>Bucket list</a>
                     <a href="{{ projects_url }}" class="nav-item" {% if '/proiecte/' in request.path %}aria-current="page"{% endif %}>Proiecte</a>
+                    <a href="{{ courses_url }}" class="nav-item" {% if '/invatare/' in request.path %}aria-current="page"{% endif %}>Învățare</a>
                     <a href="{{ library_url }}" class="nav-item" {% if '/biblioteca/' in request.path %}aria-current="page"{% endif %}>Bibliotecă</a>
                     <a href="{{ notes_url }}" class="nav-item" {% if '/note/' in request.path %}aria-current="page"{% endif %}>Note</a>
                     <a href="{{ dump_url }}" class="nav-item" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>

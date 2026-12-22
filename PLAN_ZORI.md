@@ -57,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Biblioteca e doar pe branch până cere Andreea.
-- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Bibliotecă, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Învățarea e doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Bibliotecă, Învățare, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă, 0040 învățare.
 
 ## Următorul pas
 
-**Pagina 17: Învățare.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (cursuri cu progres? lecții? ore învățate? legătura cu Biblioteca?), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu.
+**Pagina 18: Călătorii.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (călătorii planificate cu date? listă de bagaje? buget? itinerar pe zile?), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu. **Meniul are 15 intrări: propune-i gruparea (Zi de zi / Obiective / Corp / Viață) înainte să crească.**
 
 Apoi, în ordine: ...

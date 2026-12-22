@@ -845,3 +845,33 @@ class Book(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Course(models.Model):
+    """Something she is learning: a course, a skill, a language. Lessons are optional;
+    with lessons the status follows them."""
+    STATUS_CHOICES = [("to_start", "De început"), ("learning", "În lucru"), ("done", "Terminat")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="courses")
+    name = models.CharField(max_length=80)
+    source = models.CharField(max_length=100, blank=True)
+    url = models.URLField(max_length=200, blank=True)
+    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default="to_start")
+    takeaway = models.TextField(blank=True, max_length=600)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "status"])]
+
+    def __str__(self):
+        return self.name
+
+
+class Lesson(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="lessons")
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
