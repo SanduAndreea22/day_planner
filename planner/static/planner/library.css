@@ -1,0 +1,31 @@
+.lib-page { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.lib-page.narrow { max-width: 640px; }
+.lib-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.lib-kicker a { color: var(--text-muted); }
+.lib-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; }
+.lib-year { color: var(--text-muted); margin: 0.6rem 0 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.filters a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-main); text-decoration: none; }
+.filters a span { font-size: 0.8rem; color: var(--text-muted); }
+.filters a.on { background: var(--rose); border-color: var(--rose); }
+.books { list-style: none; padding: 0.3rem 1.1rem; margin: 0; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.books li { border-bottom: 1px solid var(--border); }
+.books li:last-child { border-bottom: 0; }
+.books a { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.85rem 0; color: var(--text-main); text-decoration: none; min-height: 44px; box-sizing: border-box; overflow-wrap: anywhere; }
+.by { font-size: 0.88rem; color: var(--text-muted); }
+.stars { color: var(--terracotta, #C8654A); letter-spacing: 0.1em; font-size: 0.95rem; }
+.take { font-size: 0.9rem; color: var(--text-muted); font-style: italic; }
+.books .empty { display: block; color: var(--text-muted); padding: 1rem 0; }
+.lib-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.lib-form label, .lib-form legend { font-weight: 500; font-size: 0.9rem; }
+.lib-form input:not([type=radio]), .lib-form select, .lib-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.lib-form textarea { border-radius: 18px; padding: 0.9rem 1rem; line-height: 1.6; resize: vertical; }
+.lib-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.rate { border: 0; padding: 0; margin: 0.3rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.rate legend { padding: 0; margin-bottom: 0.4rem; width: 100%; }
+.rate label { position: relative; font-weight: 400; }
+.rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rate span { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); cursor: pointer; }
+.rate input:checked + span { background: var(--rose); border-color: var(--rose); font-weight: 600; }
+.rate input:focus-visible + span { outline: 2px solid var(--text-main); outline-offset: 2px; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }

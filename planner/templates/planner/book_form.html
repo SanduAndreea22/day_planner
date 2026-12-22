@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if book %}{{ book.title }}{% else %}O carte nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/library.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="lib-page narrow">
+    <p class="lib-kicker"><a href="{% url 'library' %}">‹ Toată biblioteca</a></p>
+    <h1>{% if book %}Editează <em>cartea</em>{% else %}O carte <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="lib-form">{% csrf_token %}
+        <label for="b-title">Titlul</label>
+        <input id="b-title" name="title" maxlength="100" required autocomplete="off" value="{{ book.title|default:'' }}">
+        <label for="b-author">Autorul (opțional)</label>
+        <input id="b-author" name="author" maxlength="80" autocomplete="off" value="{{ book.author|default:'' }}">
+        <label for="b-status">La ce punct ești?</label>
+        <select id="b-status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if book.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <fieldset class="rate"><legend>Evaluarea ta (opțional)</legend>
+            {% for n in "12345" %}<label><input type="radio" name="rating" value="{{ n }}"{% if book.rating|stringformat:"d" == n %} checked{% endif %}><span>{{ n }} ★</span></label>{% endfor %}
+        </fieldset>
+        <label for="b-date">Când ai terminat-o (dacă e citită; implicit azi)</label>
+        <input id="b-date" type="date" name="finished_date" max="{{ today|date:'Y-m-d' }}" value="{{ book.finished_date|date:'Y-m-d' }}">
+        <label for="b-take">Ce ai reținut (opțional)</label>
+        <textarea id="b-take" name="takeaway" maxlength="600" rows="5" placeholder="Câteva rânduri, ca să-ți amintești de ea…">{{ book.takeaway }}</textarea>
+        <button type="submit" class="btn btn-primary">{% if book %}Salvează{% else %}Adaugă în bibliotecă{% endif %}</button>
+    </form>
+    {% if book %}
+    <form method="post" class="lib-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge cartea</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

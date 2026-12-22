@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    library_view, book_new_view, book_edit_view,
     meals_view, meal_day, recipes_view, recipe_new_view, recipe_detail_view, recipe_edit_view,
     workouts_view, workout_new_view, workout_edit_view,
     challenges_view, challenge_new_view, challenge_detail_view, challenge_day, challenge_edit_view,
@@ -93,6 +94,9 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('biblioteca/', library_view, name='library'),
+    path('biblioteca/noua/', book_new_view, name='book_new'),
+    path('biblioteca/<int:book_id>/', book_edit_view, name='book_edit'),
     path('mese/', meals_view, name='meals'),
     path('mese/zi/', meal_day, name='meal_day'),
     path('mese/<int:year>/<int:month>/<int:day>/', meals_view, name='meals_week'),

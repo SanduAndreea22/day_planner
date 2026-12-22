@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Bibliotecă",
+              Book.objects.filter(user=user).filter(Q(title__icontains=query) | Q(author__icontains=query) | Q(takeaway__icontains=query)),
+              lambda b: {"title": b.title, "text": b.takeaway or b.author, "url": reverse("book_edit", args=[b.id])})
         group("Rețete",
               Recipe.objects.filter(user=user).filter(Q(name__icontains=query) | Q(ingredients__icontains=query)),
               lambda r: {"title": r.name, "text": r.ingredients.replace("\n", ", "), "url": reverse("recipe", args=[r.id])})
@@ -890,6 +893,11 @@ def export_data_view(request):
         ([m.date, m.slot, m.label] for m in MealEntry.objects.filter(user=user).select_related("recipe").order_by("date", "slot")),
     )
 
+    library_csv = _rows_to_csv(
+        ["title", "author", "status", "rating", "finished_date", "takeaway"],
+        ([b.title, b.author, b.status, b.rating, b.finished_date, b.takeaway] for b in Book.objects.filter(user=user).order_by("id")),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -923,6 +931,7 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("library.csv", library_csv)
         zf.writestr("recipes.csv", recipes_csv)
         zf.writestr("meals.csv", meals_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
@@ -1393,6 +1402,96 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Library
+
+MAX_BOOKS = 500
+BOOK_TAKEAWAY_MAX = 600
+
+
+def _book_fields(post):
+    title = " ".join(post.get("title", "").split())[:100]
+    if not title:
+        return None, "Scrie titlul cărții."
+    status = post.get("status", "to_read")
+    if status not in dict(Book.STATUS_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    rating = None
+    if post.get("rating", "").strip():
+        try:
+            rating = int(post.get("rating"))
+        except ValueError:
+            rating = 0
+        if not 1 <= rating <= 5:
+            return None, "Evaluarea e între 1 și 5 stele."
+    finished = None
+    if status == "read":
+        raw = post.get("finished_date", "").strip()
+        if raw:
+            finished = _date_or_none(raw)
+            if finished is None or not date(1950, 1, 1) <= finished <= date.today():
+                return None, "Data trebuie să fie de azi sau din trecut."
+        else:
+            finished = date.today()
+    return {
+        "title": title, "author": " ".join(post.get("author", "").split())[:80], "status": status,
+        "rating": rating, "finished_date": finished, "takeaway": post.get("takeaway", "").strip()[:BOOK_TAKEAWAY_MAX],
+    }, None
+
+
+@login_required
+def library_view(request):
+    state = request.GET.get("stare", "")
+    mine = Book.objects.filter(user=request.user)
+    counts = {key: mine.filter(status=key).count() for key, _ in Book.STATUS_CHOICES}
+    books = mine.filter(status=state) if state in counts else mine
+    if state not in counts:
+        state = ""
+    year = date.today().year
+    return render(request, "planner/library.html", {
+        "books": list(books), "state": state, "counts": counts, "total": sum(counts.values()),
+        "statuses": Book.STATUS_CHOICES, "year": year,
+        "read_this_year": mine.filter(status="read", finished_date__year=year).count(),
+    })
+
+
+@login_required
+def book_new_view(request):
+    if request.method == "POST":
+        fields, error = _book_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("book_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Book.objects.filter(user=request.user).count() >= MAX_BOOKS:
+                messages.error(request, f"Biblioteca a ajuns la {MAX_BOOKS} de cărți, limita.")
+                return redirect("library")
+            Book.objects.create(user=request.user, **fields)
+        messages.success(request, "Cartea a intrat în bibliotecă.")
+        return redirect("library")
+    return render(request, "planner/book_form.html", {"book": None, "statuses": Book.STATUS_CHOICES, "today": date.today()})
+
+
+@login_required
+def book_edit_view(request, book_id):
+    book = get_object_or_404(Book, id=book_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            book.delete()
+            messages.success(request, "Cartea a fost ștearsă din bibliotecă.")
+            return redirect("library")
+        fields, error = _book_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("book_edit", book_id=book.id)
+        for key, value in fields.items():
+            setattr(book, key, value)
+        book.save()
+        messages.success(request, "Salvat.")
+        return redirect("library")
+    return render(request, "planner/book_form.html", {"book": book, "statuses": Book.STATUS_CHOICES, "today": date.today()})
 
 
 # ---------------------------------------------------------------- Meals and recipes

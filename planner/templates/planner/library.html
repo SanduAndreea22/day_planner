@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Bibliotecă{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/library.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="lib-page">
+    <p class="lib-kicker">Ce citești și ce vrei să citești</p>
+    <h1>Biblioteca <em>ta</em></h1>
+    <p><a href="{% url 'book_new' %}" class="btn btn-primary">O carte nouă</a></p>
+    {% if read_this_year %}<p class="lib-year"><strong>{{ read_this_year }}</strong> carte{{ read_this_year|pluralize:",i" }} citit{{ read_this_year|pluralize:"ă,e" }} în {{ year }}</p>{% endif %}
+
+    {% if total %}
+    <nav class="filters" aria-label="Filtrează cărțile">
+        <a href="{% url 'library' %}" {% if not state %}class="on" aria-current="true"{% endif %}>Toate <span>{{ total }}</span></a>
+        {% for value, label in statuses %}<a href="?stare={{ value }}" {% if state == value %}class="on" aria-current="true"{% endif %}>{{ label }} <span>{% if value == "to_read" %}{{ counts.to_read }}{% elif value == "reading" %}{{ counts.reading }}{% else %}{{ counts.read }}{% endif %}</span></a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <ul class="books">
+    {% for b in books %}
+        <li><a href="{% url 'book_edit' b.id %}">
+            <strong>{{ b.title }}</strong>
+            <span class="by">{% if b.author %}{{ b.author }} · {% endif %}{{ b.get_status_display }}{% if b.finished_date %} · {{ b.finished_date|data_ro }}{% endif %}</span>
+            {% if b.rating %}<span class="stars" aria-label="{{ b.rating }} din 5 stele">{% for n in "12345" %}{% if forloop.counter <= b.rating %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
+            {% if b.takeaway %}<span class="take">{{ b.takeaway|truncatechars:140 }}</span>{% endif %}
+        </a></li>
+    {% empty %}
+        <li class="empty">{% if total %}Nicio carte aici.{% else %}Încă nu ai nicio carte. Începe cu cea de pe noptieră.{% endif %}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

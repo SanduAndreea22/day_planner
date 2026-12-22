@@ -822,3 +822,26 @@ class MealEntry(models.Model):
     @property
     def label(self):
         return self.recipe.name if self.recipe_id else self.text
+
+
+class Book(models.Model):
+    """A book in the library: to read, reading now, or read (with a rating and what she took from it)."""
+    STATUS_CHOICES = [("to_read", "De citit"), ("reading", "O citesc acum"), ("read", "Citită")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="books")
+    title = models.CharField(max_length=100)
+    author = models.CharField(max_length=80, blank=True)
+    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default="to_read")
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    finished_date = models.DateField(null=True, blank=True)
+    takeaway = models.TextField(blank=True, max_length=600)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "status"])]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(rating__isnull=True) | (models.Q(rating__gte=1) & models.Q(rating__lte=5)), name="book_rating_1_to_5"),
+        ]
+
+    def __str__(self):
+        return self.title

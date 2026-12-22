@@ -36,7 +36,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 13 | **Mese și rețete** | ✅ | rețete proprii (nume, tip, timp, porții, ingrediente unul pe rând, pași; max 200) cu listă filtrabilă și pagină separată pentru fiecare + plan pe săptămână (7 zile × mic dejun/prânz/cină: o rețetă din listă sau text liber, salvat pe zi), navigare pe săptămâni. Ștergerea unei rețete păstrează numele în zilele planificate. **Fără calorii/macronutrienți.** Intră în căutare, export, ștergerea contului. **Lista de cumpărături NU e legată încă** (se leagă la pagina 20) |
 | 14 | **Ciclu (Glow & cycle)** | ⬜ | ⚠ **date de sănătate (GDPR art. 9): consimțământ explicit separat, textul de confidențialitate actualizat, posibilitate de ștergere și export. Nu începe fără politica de confidențialitate în română gata** |
 | 15 | **Bani** | ⬜ | ⚠ date financiare personale: nu se cer niciodată date de card/cont; doar evidență manuală. Verifică și textele legale |
-| 16 | **Bibliotecă** | ⬜ | cărți citite/de citit |
+| 16 | **Bibliotecă** | ✅ | cărți cu autor, stare (De citit / O citesc acum / Citită), evaluare 1–5 stele (opțională), dată de terminare (implicit azi când e citită, ștearsă dacă nu mai e citită), „ce am reținut" (max 600). Filtre pe stare cu numărătoare, „N cărți citite în <an>". Max 500. Fără copertă. **Doar cărți** (filme/podcasturi/citate nu sunt incluse). Intră în căutare, export, ștergerea contului |
 | 17 | **De învățat** | ⬜ | |
 | 18 | **Călătorii** | ⬜ | |
 | 19 | **Casă** | ⬜ | treburi casnice recurente |
@@ -57,13 +57,13 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Starea la zi
 
-- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Mese și rețete sunt doar pe branch până cere Andreea.
-- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
+- Pe `main` (live, Render): pașii 1–3 + autentificare în română. Biblioteca e doar pe branch până cere Andreea.
+- Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Bibliotecă, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
 - 381 de teste trec, 17 sărite (PostgreSQL).
-- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete.
+- Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă.
 
 ## Următorul pas
 
-**Pagina 14: Strălucire și ciclu — SEMAFOR ROȘU.** Nu începe fără politică de confidențialitate în română și consimțământ separat, explicit (ciclul = date de sănătate, GDPR art. 9). Spune-i asta lui Andreea și întreab-o dacă vrea să o sari și să mergi la 16 Bibliotecă.
+**Pagina 17: Învățare.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (cursuri cu progres? lecții? ore învățate? legătura cu Biblioteca?), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu.
 
 Apoi, în ordine: ...
