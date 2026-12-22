@@ -99,6 +99,12 @@ if DATABASE_URL and SECRET_KEY == _INSECURE_SECRET_KEY:
         "SECRET_KEY is not set. Define it in the environment before deploying."
     )
 
+# How many trusted reverse proxies sit in front of the app. Used to read the
+# real client IP from X-Forwarded-For for rate limiting (see planner/decorators.py).
+# 0 locally; 1 on Render unless NUM_PROXIES says otherwise (e.g. 2 behind an
+# extra CDN). Too low a number only makes limits stricter, never weaker.
+NUM_PROXIES = int(os.getenv("NUM_PROXIES", "1" if DATABASE_URL else "0"))
+
 if DATABASE_URL:
     SECURE_SSL_REDIRECT = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

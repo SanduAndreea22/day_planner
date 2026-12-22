@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Habits{% endblock %}
+{% block extra_head %}{% load static %}<link rel="stylesheet" href="{% static 'planner/tools.css' %}">{% endblock %}
+
+{% block content %}
+<div class="legal-card tool-card">
+    <h1 class="title-gradient">Habits</h1>
+    <p class="updated-date">Little things you like to come back to. Tap a day to mark it. Missing a day takes nothing away, and there is no streak to protect.</p>
+
+    <form method="post" class="tool-form">
+        {% csrf_token %}
+        <label for="habit-name">Add a habit</label>
+        <input id="habit-name" type="text" name="name" maxlength="60" placeholder="e.g. a glass of water in the morning" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    {% for row in rows %}
+    <div class="habit-row">
+        <div>
+            <div class="habit-name">{{ row.habit.name }}</div>
+            <div class="habit-meta">{{ row.month_count }} day{{ row.month_count|pluralize }} in {{ month_name }}</div>
+        </div>
+        <div class="habit-days" role="group" aria-label="Last 7 days for {{ row.habit.name }}">
+            {% for cell in row.cells %}
+            <form method="post" action="{% url 'toggle_habit' row.habit.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="date" value="{{ cell.date|date:'Y-m-d' }}">
+                <button type="submit" class="habit-dot{% if cell.done %} done{% endif %}{% if cell.is_today %} today{% endif %}" aria-pressed="{% if cell.done %}true{% else %}false{% endif %}" aria-label="{{ row.habit.name }}, {{ cell.date|date:'l j F' }}{% if cell.is_today %} (today){% endif %}">
+                    <span aria-hidden="true">{{ cell.date|date:"D"|slice:":2" }}</span>
+                    <span aria-hidden="true">{{ cell.date|date:"j" }}</span>
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+        <div class="habit-actions">
+            <form method="post" action="{% url 'archive_habit' row.habit.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-text">Put this habit away</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <p class="updated-date">No habits yet. Start with one that feels easy.</p>
+    {% endfor %}
+
+    {% if archived %}
+    <h2 class="habit-name" style="margin-top:2.5rem">Put away</h2>
+    {% for habit in archived %}
+    <div class="habit-row">
+        <div class="habit-name">{{ habit.name }}</div>
+        <div class="habit-actions" style="grid-column:auto;display:flex;gap:0.4rem">
+            <form method="post" action="{% url 'restore_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text">Bring back</button></form>
+            <form method="post" action="{% url 'delete_habit' habit.id %}">{% csrf_token %}<button type="submit" class="btn-text danger" aria-label="Delete {{ habit.name }} for good">Delete for good</button></form>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

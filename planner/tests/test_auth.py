@@ -110,12 +110,13 @@ def test_auth_error_messages_are_plain(client):
 
 
 @pytest.mark.django_db
-def test_login_locks_after_repeated_failures_per_account(client):
+def test_login_locks_after_repeated_failures_per_account(client, settings):
     from django.core.cache import cache
+    settings.NUM_PROXIES = 1  # behind one trusted proxy, the last forwarded address is the caller's
     cache.clear()
     User.objects.create_user(username="lk", email="lk@example.com", password="ParolaTare123!")
     for i in range(10):
-        # a different forged IP each time must not reset the per-account counter
+        # a different IP each time must not reset the per-account counter
         client.post(reverse("login"), {"email": "lk@example.com", "password": "bad"}, HTTP_X_FORWARDED_FOR=f"10.0.0.{i}")
     r = client.post(reverse("login"), {"email": "lk@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.9.9.9", follow=True)
     assert "Too many failed attempts" in r.content.decode()
@@ -165,3 +166,31 @@ def test_password_length_is_capped(client):
     r = client.post(reverse("register"), {"email": "long@example.com", "password1": "A1!" * 500, "password2": "A1!" * 500})
     assert r.status_code == 200
     assert not User.objects.filter(email="long@example.com").exists()
+
+
+def test_client_ip_ignores_forged_forwarded_for(rf, settings):
+    from planner.decorators import _client_ip
+    settings.NUM_PROXIES = 1
+    # the client forged "1.1.1.1"; our proxy appended the address it really saw
+    request = rf.get("/", HTTP_X_FORWARDED_FOR="1.1.1.1, 203.0.113.7", REMOTE_ADDR="10.0.0.1")
+    assert _client_ip(request) == "203.0.113.7"
+
+
+def test_client_ip_without_trusted_proxy_uses_remote_addr(rf, settings):
+    from planner.decorators import _client_ip
+    settings.NUM_PROXIES = 0
+    request = rf.get("/", HTTP_X_FORWARDED_FOR="1.1.1.1", REMOTE_ADDR="10.0.0.1")
+    assert _client_ip(request) == "10.0.0.1"
+
+
+@pytest.mark.django_db
+def test_register_limit_cannot_be_dodged_by_forging_header(client, settings):
+    from django.core.cache import cache
+    cache.clear()
+    settings.NUM_PROXIES = 1
+    for i in range(6):
+        client.post(reverse("register"), {"email": f"x{i}@example.com", "password1": "a", "password2": "b"},
+                    HTTP_X_FORWARDED_FOR=f"9.9.9.{i}, 203.0.113.7")
+    from django.core.cache import cache as c
+    assert c.get("ratelimit:register:203.0.113.7") == 5
+    cache.clear()

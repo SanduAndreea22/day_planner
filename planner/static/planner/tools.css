@@ -1,0 +1,28 @@
+/* Habits and brain dump. Uses the shared tokens from style.css only. */
+.tool-card { max-width: 860px; margin: 0 auto; }
+.tool-form { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1.2rem 0 2rem; }
+.tool-form input[type=text] { flex: 1 1 220px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text-main); }
+.tool-form textarea { flex: 1 1 100%; min-height: 150px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); font-family: inherit; line-height: 1.6; resize: vertical; }
+.tool-form label { flex: 1 1 100%; font-weight: 500; }
+
+.habit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem 1.2rem; align-items: center; padding: 1.1rem 0; border-top: 1px solid var(--border); }
+.habit-name { font-family: var(--font-serif); font-size: 1.35rem; color: var(--heading); }
+.habit-meta { color: var(--text-muted); font-size: 0.9rem; }
+.habit-days { display: flex; gap: 0.35rem; }
+.habit-days form { display: contents; }
+.habit-dot { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; color: var(--text-muted); font: inherit; font-size: 0.78rem; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.habit-dot:hover { border-color: var(--primary); }
+.habit-dot.done { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.habit-dot.today { border-width: 2.5px; }
+.habit-dot:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+.habit-actions { grid-column: 1 / -1; }
+
+.dump-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.dump-col { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.1rem 1.2rem; }
+.dump-col h2 { margin: 0 0 0.6rem; font-size: 1.25rem; font-family: var(--font-serif); }
+.dump-item { display: flex; gap: 0.4rem; align-items: flex-start; padding: 0.5rem 0; border-top: 1px solid var(--border); }
+.dump-item:first-of-type { border-top: 0; }
+.dump-item .text { flex: 1; overflow-wrap: anywhere; }
+.dump-item.done .text { text-decoration: line-through; color: var(--text-muted); }
+.dump-item select { min-height: 44px; max-width: 8.5rem; font-size: 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text-main); }
+.dump-empty { color: var(--text-muted); font-size: 0.92rem; }

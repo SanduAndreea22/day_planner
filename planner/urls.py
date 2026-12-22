@@ -25,6 +25,14 @@ from .views import (
     delete_account_view,
     search_view,
     export_data_view,
+    habits_view,
+    toggle_habit,
+    archive_habit,
+    restore_habit,
+    delete_habit,
+    brain_dump_view,
+    brain_dump_item_action,
+    brain_dump_clear_done,
 )
 
 urlpatterns = [
@@ -53,6 +61,14 @@ urlpatterns = [
     path('delete-account/', delete_account_view, name='delete_account'),
     path('search/', search_view, name='search'),
     path('export-data/', export_data_view, name='export_data'),
+    path('habits/', habits_view, name='habits'),
+    path('habits/<int:habit_id>/toggle/', toggle_habit, name='toggle_habit'),
+    path('habits/<int:habit_id>/archive/', archive_habit, name='archive_habit'),
+    path('habits/<int:habit_id>/restore/', restore_habit, name='restore_habit'),
+    path('habits/<int:habit_id>/delete/', delete_habit, name='delete_habit'),
+    path('brain-dump/', brain_dump_view, name='brain_dump'),
+    path('brain-dump/clear-done/', brain_dump_clear_done, name='brain_dump_clear_done'),
+    path('brain-dump/<int:item_id>/', brain_dump_item_action, name='brain_dump_item'),
 
     path('how-it-works/', TemplateView.as_view(
         template_name='planner/guide.html',
