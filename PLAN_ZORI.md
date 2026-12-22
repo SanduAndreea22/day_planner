@@ -67,3 +67,16 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 **Toate paginile rămase sunt gata (1–13, 15–21); pagina 14 (Glow & Ciclu) a fost anulată de Andreea.** Înainte de orice „gata": **auditul obligatoriu cu skill-ul `audit-cod-django`**, testele pe PostgreSQL, politica de confidențialitate în română și curățarea codului vechi englezesc (vezi lista de la „Rămas"; **făcut parțial: șterse `/demo/`, scorul săptămânal și graficul de productivitate, care nu mai erau legate de nicăieri**; pagina Luna, ziua, reflecția de seară, rezumatul lunii și graficul de dispoziție sunt încă LEGATE din meniu și rămân, în engleză, până decide Andreea dacă le traducem sau le scoatem).
 
 Apoi, în ordine: ...
+
+
+## Traducerea paginilor vechi în română (în lucru)
+
+Decis de Andreea: se traduc, nu se scot. Politica de confidențialitate și Termenii se traduc fidel (ea spune că nu sunt texte juridice); singura schimbare e numele „Emotional Planner" → „Zori".
+
+**Făcut (pe branch, netrimis pe main):** șabloanele `calendar`, `day`, `evening`, `monthly_overview`, `chart/mood`, `partials/day_summary`.
+
+**De făcut, în ordinea asta:**
+1. Texte din cod încă în engleză: `DAY_COLORS`, `MOOD_CHECKINS` (etichete: Happy/Calm/Tired/Anxious/Sad), `MONTH_NAMES`, `Day.MOOD_CHOICES` și `Day.COLOR_CHOICES` din `models.py` (**cere migrare nouă 0046**, doar etichete), mesajele din `views.py` (zilă trecută/viitoare, „Please choose...", „This day is closed...", „The calendar starts in November 2025.", checkout/billing: „We couldn’t open the payment page...", „There is no paid subscription...", „You already have a subscription..."), `planner/middleware.py` (mesajele de abonament expirat), `interpretation` din `monthly_overview_view`.
+2. Șabloane: `guide` (de rescris pentru Zori, nu doar tradus: descrie încă pagina veche „Today"), `subscription`, `feedback`, `404.html`, `500.html` (și `lang="ro"`), `legal/privacy_policy.html`, `legal/terms.html`.
+3. Calendarul începe duminica (cod din `calendar_view`); în română săptămâna începe luni. De decis cu Andreea dacă îl mutăm.
+4. După toate: rulează suita completă (testele care caută text englezesc trebuie actualizate), `makemigrations --check`, verificare vizuală, apoi „Pun traducerea pe main?".

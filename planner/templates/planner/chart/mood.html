@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Mood chart · Emotional Planner{% endblock %}
+{% load static planner_extras %}
+{% block title %}Graficul dispoziției · Zori{% endblock %}
 {% block extra_head %}
 <script src="{% static 'planner/vendor/chart.umd.min.js' %}"></script>
 {% endblock %}
@@ -9,63 +9,63 @@
 <div class="mood-card">
 
     <div class="mood-header">
-        <h1 class="title-gradient">Mood chart</h1>
+        <h1 class="title-gradient">Graficul dispoziției</h1>
         <div class="mood-period muted">{{ month_name }} {{ year }}</div>
         <div class="mood-nav">
-            <a href="?month={{ month|add:'-1' }}&year={{ year }}">← Previous month</a>
-            <a href="?month={{ month|add:'1' }}&year={{ year }}">Next month →</a>
+            <a href="?month={{ month|add:'-1' }}&year={{ year }}">← Luna dinainte</a>
+            <a href="?month={{ month|add:'1' }}&year={{ year }}">Luna următoare →</a>
         </div>
     </div>
 
-    <p class="mood-subtitle">A look at your moods this month. No judgment.</p>
+    <p class="mood-subtitle">O privire asupra dispozițiilor tale din luna asta. Fără judecată.</p>
 
     {% if most_common_mood and mood_count >= 3 %}
     <div class="mood-summary">
-        Most days with a mood were
+        Cea mai frecventă dispoziție:
         <strong>
-            {% if most_common_mood == "very_bad" %}very hard{% elif most_common_mood == "bad" %}hard{% elif most_common_mood == "neutral" %}neutral{% elif most_common_mood == "good" %}good{% elif most_common_mood == "very_good" %}very good{% endif %}</strong>.
+            {% if most_common_mood == "very_bad" %}foarte greu{% elif most_common_mood == "bad" %}greu{% elif most_common_mood == "neutral" %}neutru{% elif most_common_mood == "good" %}bine{% elif most_common_mood == "very_good" %}foarte bine{% endif %}</strong>.
     </div>
     {% endif %}
 
     {% if days %}
     <div class="mood-chart-wrapper">
-        <canvas id="mood-chart" height="220" role="img" aria-label="Line chart of your mood across {{ month_name }} {{ year }}"></canvas>
+        <canvas id="mood-chart" height="220" role="img" aria-label="Grafic cu dispoziția ta în {{ month_name|lower }} {{ year }}"></canvas>
     </div>
-    <p id="chart-fallback" class="muted" hidden>The chart couldn’t load. The list below shows the same days.</p>
+    <p id="chart-fallback" class="muted" hidden>Graficul nu s-a putut încărca. Lista de mai jos arată aceleași zile.</p>
     {% endif %}
 
     <div class="mood-list">
         {% for day in days %}
         <a href="{% url 'day_detail' day.date.year day.date.month day.date.day %}"
            class="mood-row mood-{{ day.mood|default:'none' }}"
-           title="View full day">
+           title="Vezi ziua întreagă">
 
-            <span class="mood-date">{{ day.date|date:"d M" }}</span>
+            <span class="mood-date">{{ day.date|data_ro:"scurt" }}</span>
 
             <span class="mood-emoji">
                 {% if day.mood %}{% include "planner/partials/mood_face.html" with mood=day.mood size=24 %}{% else %}–{% endif %}
             </span>
 
             <span class="mood-text">
-                {% if day.mood == "very_bad" %}Very hard
-                {% elif day.mood == "bad" %}Hard
-                {% elif day.mood == "neutral" %}Neutral
-                {% elif day.mood == "good" %}Good
-                {% elif day.mood == "very_good" %}Very good
-                {% else %}No mood logged
+                {% if day.mood == "very_bad" %}Foarte greu
+                {% elif day.mood == "bad" %}Greu
+                {% elif day.mood == "neutral" %}Neutru
+                {% elif day.mood == "good" %}Bine
+                {% elif day.mood == "very_good" %}Foarte bine
+                {% else %}Nicio dispoziție notată
                 {% endif %}
             </span>
 
         </a>
         {% empty %}
-            <p class="muted">No days logged this month.</p>
+            <p class="muted">Nicio zi notată luna asta.</p>
         {% endfor %}
     </div>
 
 
     <div class="mood-actions">
         <a href="{% url 'calendar' %}" class="button primary">Calendar</a>
-        <a href="{% url 'monthly_overview' %}?month={{ month }}&year={{ year }}" class="button">← Month overview</a>
+        <a href="{% url 'monthly_overview' %}?month={{ month }}&year={{ year }}" class="button">← Rezumatul lunii</a>
     </div>
 
 </div>
@@ -162,12 +162,12 @@ body.dark .mood-row { background: rgba(55, 65, 81, 0.6); }
         good: '#7FA27D', very_good: '#D6B764'
     };
     var MOOD_LABEL = {
-        1: 'Very hard', 2: 'Hard', 3: 'Neutral', 4: 'Good', 5: 'Very good'
+        1: 'Foarte greu', 2: 'Greu', 3: 'Neutru', 4: 'Bine', 5: 'Foarte bine'
     };
 
     var days = [
         {% for day in days %}
-        { date: "{{ day.date|date:'d M' }}", mood: "{{ day.mood|default:'' }}" }{% if not forloop.last %},{% endif %}
+        { date: "{{ day.date|data_ro:'scurt' }}", mood: "{{ day.mood|default:'' }}" }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ];
 
@@ -203,7 +203,7 @@ body.dark .mood-row { background: rgba(55, 65, 81, 0.6); }
                 tooltip: {
                     callbacks: {
                         label: function (ctx) {
-                            return ctx.raw ? MOOD_LABEL[ctx.raw] : 'No entry';
+                            return ctx.raw ? MOOD_LABEL[ctx.raw] : 'Fără notă';
                         }
                     }
                 }

@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Calendar · Emotional Planner{% endblock %}
+{% block title %}Luna · Zori{% endblock %}
 
 {% block content %}
 <div class="calendar-card">
 
   <div class="calendar-header">
-    <a href="{% url 'calendar_month' prev_year prev_month %}" class="nav-arrow" aria-label="Previous month">← Previous month</a>
+    <a href="{% url 'calendar_month' prev_year prev_month %}" class="nav-arrow" aria-label="Luna dinainte">← Luna dinainte</a>
     <h1 class="calendar-title title-gradient">{{ month_name }} {{ year }}</h1>
-    <a href="{% url 'calendar_month' next_year next_month %}" class="nav-arrow" aria-label="Next month">Next month →</a>
+    <a href="{% url 'calendar_month' next_year next_month %}" class="nav-arrow" aria-label="Luna următoare">Luna următoare →</a>
   </div>
 
   <div class="calendar-weekdays">
-    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    <div>Dum</div><div>Lun</div><div>Mar</div><div>Mie</div><div>Joi</div><div>Vin</div><div>Sâm</div>
   </div>
 
   <div class="calendar-grid">
@@ -23,7 +23,7 @@
            {% if item.day.color %}color-{{ item.day.color }}{% endif %}
            {% if item.is_today %}today{% endif %}"
          {% if item.day.notes %}data-notes="{{ item.day.notes|escape }}" {% endif %}>
-        {% if item.day.notes %}<span class="day-note-mark" role="img" aria-label="Has a journal entry">{% include "planner/partials/note_icon.html" %}</span>{% endif %}
+        {% if item.day.notes %}<span class="day-note-mark" role="img" aria-label="Are o însemnare">{% include "planner/partials/note_icon.html" %}</span>{% endif %}
         <div class="day-number">{{ item.date.day }}</div>
         <div class="day-mood">
           {% include "planner/partials/mood_face.html" with mood=item.day.mood size=20 %}
@@ -36,27 +36,27 @@
     {% endfor %}
   </div>
 
-  <div class="calendar-legend" aria-label="How to read the calendar">
-    <span class="legend-item">{% include "planner/partials/mood_face.html" with mood="good" size=16 %} mood</span>
-    <span class="legend-item">{% include "planner/partials/note_icon.html" %} journal entry</span>
+  <div class="calendar-legend" aria-label="Cum citești calendarul">
+    <span class="legend-item">{% include "planner/partials/mood_face.html" with mood="good" size=16 %} dispoziție</span>
+    <span class="legend-item">{% include "planner/partials/note_icon.html" %} însemnare</span>
     <span class="legend-sep" aria-hidden="true"></span>
-    <span class="legend-item"><span class="swatch color-red"></span>Heavy</span>
-    <span class="legend-item"><span class="swatch color-yellow"></span>Uneven</span>
-    <span class="legend-item"><span class="swatch color-green"></span>Light</span>
-    <span class="legend-item"><span class="swatch color-blue"></span>Steady</span>
-    <span class="legend-item"><span class="swatch color-purple"></span>Vivid</span>
+    <span class="legend-item"><span class="swatch color-red"></span>Grea</span>
+    <span class="legend-item"><span class="swatch color-yellow"></span>Neuniformă</span>
+    <span class="legend-item"><span class="swatch color-green"></span>Ușoară</span>
+    <span class="legend-item"><span class="swatch color-blue"></span>Echilibrată</span>
+    <span class="legend-item"><span class="swatch color-purple"></span>Plină de viață</span>
   </div>
 
-  <form class="calendar-jump" id="calendar-jump" aria-label="Jump to a month">
-    <label for="jump-month" class="visually-hidden">Month</label>
+  <form class="calendar-jump" id="calendar-jump" aria-label="Mergi la o lună">
+    <label for="jump-month" class="visually-hidden">Luna</label>
     <select id="jump-month">{% for num, name in months %}<option value="{{ num }}" {% if num == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-    <label for="jump-year" class="visually-hidden">Year</label>
+    <label for="jump-year" class="visually-hidden">Anul</label>
     <select id="jump-year">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
   </form>
 
   <div class="calendar-links">
-    <a href="{% url 'calendar' %}">Back to this month</a> ·
-    <a href="{% url 'monthly_overview' %}?year={{ year }}&month={{ month }}">Month overview</a>
+    <a href="{% url 'calendar' %}">Înapoi la luna asta</a> ·
+    <a href="{% url 'monthly_overview' %}?year={{ year }}&month={{ month }}">Rezumatul lunii</a>
   </div>
 
 </div>

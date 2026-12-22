@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load planner_extras %}
 
-{% block title %}Evening reflection · Emotional Planner{% endblock %}
+{% block title %}Reflecția de seară · Zori{% endblock %}
 
 {% block content %}
 <div class="evening-card" id="evening-card" style="
@@ -21,25 +22,25 @@
         color: var(--heading);
         animation: fadeInUp 0.8s ease forwards;
     ">
-        Evening reflection
+        Reflecția de seară
     </h1>
 
     <div class="evening-date muted" style="text-align:center; color:var(--text-muted); margin-bottom:1.5rem;">
-        {{ day.date|date:"l, d F Y" }}
+        {{ day.date|data_ro:"zi" }} {{ day.date.year }}
     </div>
 
     <div class="evening-intro" style="text-align:center; color:var(--text-muted); margin-bottom:2rem; font-style:italic;">
-        Two optional questions, then the day is locked.
+        Două întrebări opționale, apoi ziua se închide.
     </div>
 
     <div class="evening-summary">
-        <p class="evening-summary-title">How this day looks right now</p>
+        <p class="evening-summary-title">Cum arată ziua asta acum</p>
         <ul>
-            <li><span>Mood</span><strong>{% if day.mood %}{% include "planner/partials/mood_face.html" with mood=day.mood size=16 %} {% if day.mood == "very_bad" %}Very hard{% elif day.mood == "bad" %}Hard{% elif day.mood == "neutral" %}Neutral{% elif day.mood == "good" %}Good{% elif day.mood == "very_good" %}Very good{% endif %}{% else %}Not set{% endif %}</strong></li>
-            <li><span>Day color</span><strong>{% if day.color == "red" %}Heavy{% elif day.color == "yellow" %}Uneven{% elif day.color == "green" %}Light{% elif day.color == "blue" %}Steady{% elif day.color == "purple" %}Vivid{% else %}Not set{% endif %}</strong></li>
-            <li><span>Journal entry</span><strong>{% if day.notes %}Written{% else %}None yet{% endif %}</strong></li>
+            <li><span>Dispoziție</span><strong>{% if day.mood %}{% include "planner/partials/mood_face.html" with mood=day.mood size=16 %} {% if day.mood == "very_bad" %}Foarte greu{% elif day.mood == "bad" %}Greu{% elif day.mood == "neutral" %}Neutru{% elif day.mood == "good" %}Bine{% elif day.mood == "very_good" %}Foarte bine{% endif %}{% else %}Nesetată{% endif %}</strong></li>
+            <li><span>Culoarea zilei</span><strong>{% if day.color == "red" %}Grea{% elif day.color == "yellow" %}Neuniformă{% elif day.color == "green" %}Ușoară{% elif day.color == "blue" %}Echilibrată{% elif day.color == "purple" %}Plină de viață{% else %}Nesetată{% endif %}</strong></li>
+            <li><span>Însemnare</span><strong>{% if day.notes %}Scrisă{% else %}Încă nu e{% endif %}</strong></li>
         </ul>
-        <p class="evening-summary-note">These can’t be changed after you close the day. <a href="{% url 'day_detail' day.date.year day.date.month day.date.day %}">Change them on My day first</a>.</p>
+        <p class="evening-summary-note">Nu se mai pot schimba după ce închizi ziua. <a href="{% url 'day_detail' day.date.year day.date.month day.date.day %}">Schimbă-le mai întâi în pagina zilei</a>.</p>
     </div>
 
     <form method="post" class="evening-form" id="evening-form" style="display:flex; flex-direction:column; gap:1.5rem;">
@@ -50,30 +51,30 @@
         <input type="hidden" name="notes" value="{{ day.notes }}">
 
         <div class="evening-section" style="display:flex; flex-direction:column;">
-            <label style="font-weight:600; margin-bottom:0.3rem;">What drained your energy? <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            <label style="font-weight:600; margin-bottom:0.3rem;">Ce ți-a luat din energie? <span style="font-weight:400; color:var(--text-muted);">(opțional)</span></label>
             <textarea
                 name="drain"
                 rows="3"
-                placeholder="Anything, even something small…"
+                placeholder="Orice, chiar și ceva mic…"
                 style="resize:vertical;"
             >{{ reflection.drain }}</textarea>
         </div>
 
         <div class="evening-section" style="display:flex; flex-direction:column;">
-            <label style="font-weight:600; margin-bottom:0.3rem;">One small thing that went well <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            <label style="font-weight:600; margin-bottom:0.3rem;">Un lucru mic care a mers bine <span style="font-weight:400; color:var(--text-muted);">(opțional)</span></label>
             <textarea
                 name="small_win"
                 rows="3"
-                placeholder="A gesture, a thought, a break…"
+                placeholder="Un gest, un gând, o pauză…"
                 style="resize:vertical;"
             >{{ reflection.small_win }}</textarea>
         </div>
 
-        <p class="evening-lock" role="note"><strong>Closing locks this day.</strong> It can’t be edited afterward.</p>
+        <p class="evening-lock" role="note"><strong>Închiderea blochează ziua.</strong> După aceea nu se mai poate modifica.</p>
 
         <div class="evening-actions">
-            <button type="submit" class="btn btn-primary">Close the day</button>
-            <a href="{% url 'day_detail' day.date.year day.date.month day.date.day %}" class="btn btn-ghost">Back to this day</a>
+            <button type="submit" class="btn btn-primary">Închide ziua</button>
+            <a href="{% url 'day_detail' day.date.year day.date.month day.date.day %}" class="btn btn-ghost">Înapoi la ziua asta</a>
         </div>
     </form>
 </div>
@@ -130,7 +131,7 @@
         var drain = form.querySelector('[name="drain"]').value.trim();
         var smallWin = form.querySelector('[name="small_win"]').value.trim();
         if (!drain && !smallWin) {
-            var confirmed = window.confirm("Close the day without writing anything? Once closed, it can't be edited.");
+            var confirmed = window.confirm("Închizi ziua fără să scrii nimic? După ce o închizi, nu se mai poate modifica.");
             if (!confirmed) return;
         }
 

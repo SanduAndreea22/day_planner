@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Month overview · Emotional Planner{% endblock %}
+{% block title %}Rezumatul lunii · Zori{% endblock %}
 
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/home.css' %}">{% endblock %}
 
@@ -9,40 +9,40 @@
 <div class="month-overview-card">
 
     <div class="month-nav">
-        <a class="month-btn" href="?year={{ year }}&month={{ month|add:'-1' }}" aria-label="Previous month">← Previous month</a>
-        <h1 class="month-label title-gradient">Month overview: {{ month_name }} {{ year }}</h1>
-        <a class="month-btn" href="?year={{ year }}&month={{ month|add:'1' }}" aria-label="Next month">Next month →</a>
+        <a class="month-btn" href="?year={{ year }}&month={{ month|add:'-1' }}" aria-label="Luna dinainte">← Luna dinainte</a>
+        <h1 class="month-label title-gradient">Rezumatul lunii: {{ month_name }} {{ year }}</h1>
+        <a class="month-btn" href="?year={{ year }}&month={{ month|add:'1' }}" aria-label="Luna următoare">Luna următoare →</a>
     </div>
 
     <p class="overview-lead">{{ interpretation }}</p>
 
     <div class="progress-grid">
-        <div class="card"><p class="stat-label">Days logged</p><p class="stat-num">{{ total_days }}</p><p class="stat-sub">in {{ month_name }}</p></div>
-        <div class="card"><p class="stat-label">Days with a mood</p><p class="stat-num">{{ mood_days }}</p><p class="stat-sub">in {{ month_name }}</p></div>
-        <div class="card"><p class="stat-label">Journal entries</p><p class="stat-num">{{ notes_days }}</p><p class="stat-sub">{{ blocks_done }} time block{{ blocks_done|pluralize }} finished</p></div>
+        <div class="card"><p class="stat-label">Zile notate</p><p class="stat-num">{{ total_days }}</p><p class="stat-sub">în {{ month_name|lower }}</p></div>
+        <div class="card"><p class="stat-label">Zile cu dispoziție</p><p class="stat-num">{{ mood_days }}</p><p class="stat-sub">în {{ month_name|lower }}</p></div>
+        <div class="card"><p class="stat-label">Însemnări</p><p class="stat-num">{{ notes_days }}</p><p class="stat-sub">{{ blocks_done }} {{ blocks_done|pluralize:"interval terminat,intervale terminate" }}</p></div>
     </div>
 
     <div class="card pattern-card" style="margin-top:1.1rem;">
-        <h2 class="section-title" style="font-size:1.4rem;">Moods this month</h2>
+        <h2 class="section-title" style="font-size:1.4rem;">Dispozițiile lunii</h2>
         {% if mood_days %}
         <div class="bars">
             {% for p in mood_patterns %}
             <div class="bar-row">
                 <span>{{ p.label }}</span>
                 <span class="bar-track"><span class="bar-fill mood-{{ p.value }}" style="width:{{ p.percent }}%"></span></span>
-                <span class="bar-count">{{ p.count }} day{{ p.count|pluralize }}</span>
+                <span class="bar-count">{{ p.count }} {{ p.count|pluralize:"zi,zile" }}</span>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <p class="empty-note">No moods logged this month yet.</p>
+        <p class="empty-note">Încă nu ai notat nicio dispoziție luna asta.</p>
         {% endif %}
     </div>
 
     <div class="overview-actions">
-        <a href="{% url 'calendar_month' year month %}" class="button">See it on the calendar</a>
-        <a href="{% url 'today' %}" class="button primary">Open My day</a>
-        <a href="{% url 'mood_chart' %}?year={{ year }}&month={{ month }}" class="button">Mood chart</a>
+        <a href="{% url 'calendar_month' year month %}" class="button">Vezi-o în calendar</a>
+        <a href="{% url 'today' %}" class="button primary">Deschide ziua de azi</a>
+        <a href="{% url 'mood_chart' %}?year={{ year }}&month={{ month }}" class="button">Graficul dispoziției</a>
     </div>
 
 </div>

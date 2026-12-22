@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static planner_extras %}
 
-{% block title %}My day{% endblock %}
+{% block title %}Ziua ta{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planner/home.css' %}">
@@ -11,16 +11,16 @@
 {% block content %}
 <div class="day-card">
 
-    <nav class="day-nav" aria-label="Day navigation">
-        <a href="{% url 'day_detail' prev_date.year prev_date.month prev_date.day %}">← Previous day</a>
-        {% if not is_today %}<a href="{% url 'today' %}">Go to today</a>{% else %}<span></span>{% endif %}
-        <a href="{% url 'day_detail' next_date.year next_date.month next_date.day %}">Next day →</a>
+    <nav class="day-nav" aria-label="Navigare între zile">
+        <a href="{% url 'day_detail' prev_date.year prev_date.month prev_date.day %}">← Ziua dinainte</a>
+        {% if not is_today %}<a href="{% url 'today' %}">Mergi la azi</a>{% else %}<span></span>{% endif %}
+        <a href="{% url 'day_detail' next_date.year next_date.month next_date.day %}">Ziua următoare →</a>
     </nav>
 
     <header class="day-head">
-        <p class="eyebrow">{% if is_today %}Today{% if nickname %} · Hi, {{ nickname }}{% endif %}{% elif is_past %}Past day{% else %}Upcoming day{% endif %}</p>
-        <h1 class="day-title">{{ day.date|date:"l, j F Y" }}</h1>
-        {% if day.is_closed %}<p class="day-status">This day is closed and can’t be edited.</p>
+        <p class="eyebrow">{% if is_today %}Azi{% if nickname %} · Bună, {{ nickname }}{% endif %}{% elif is_past %}O zi trecută{% else %}O zi care urmează{% endif %}</p>
+        <h1 class="day-title">{{ day.date|data_ro:"zi" }} {{ day.date.year }}</h1>
+        {% if day.is_closed %}<p class="day-status">Ziua asta e închisă și nu se mai poate modifica.</p>
         {% elif message %}<p class="day-status">{{ message }}</p>{% endif %}
     </header>
 
@@ -29,7 +29,7 @@
     {% else %}
 
     <section class="day-section" aria-labelledby="mood-title">
-        <h2 class="section-title" id="mood-title">{% if is_today %}How are you feeling today?{% elif is_past %}How did you feel that day?{% else %}How do you expect to feel?{% endif %}</h2>
+        <h2 class="section-title" id="mood-title">{% if is_today %}Cum te simți azi?{% elif is_past %}Cum te-ai simțit în ziua aia?{% else %}Cum crezi că o să te simți?{% endif %}</h2>
         <form method="post" action="{% url 'set_day_mood' %}" id="mood-form">
             {% csrf_token %}
             <input type="hidden" name="day_id" value="{{ day.id }}">
@@ -44,11 +44,11 @@
                 {% endfor %}
             </ul>
         </form>
-        <p class="field-hint">{% if current_checkin_label %}Check-in: {{ current_checkin_label }}. It shows as “{{ current_mood_label }}” in your calendar and charts.{% else %}Tap a mood. It’s saved right away.{% endif %}</p>
+        <p class="field-hint">{% if current_checkin_label %}Ai ales: {{ current_checkin_label }}. În calendar și în grafice apare ca „{{ current_mood_label }}”.{% else %}Alege o dispoziție. Se salvează pe loc.{% endif %}</p>
     </section>
 
     <section class="day-section" aria-labelledby="color-title">
-        <h2 class="section-title" id="color-title">{% if is_today %}What kind of day is it?{% elif is_past %}What kind of day was it?{% else %}What kind of day will it be?{% endif %}</h2>
+        <h2 class="section-title" id="color-title">{% if is_today %}Ce fel de zi e?{% elif is_past %}Ce fel de zi a fost?{% else %}Ce fel de zi va fi?{% endif %}</h2>
         <form method="post" action="{% url 'set_day_color' %}" id="color-form">
             {% csrf_token %}
             <input type="hidden" name="day_id" value="{{ day.id }}">
@@ -60,22 +60,22 @@
                 {% endfor %}
             </div>
         </form>
-        <p class="field-hint">Separate from mood. It tints the day in the calendar.</p>
+        <p class="field-hint">Separat de dispoziție. Colorează ziua în calendar.</p>
     </section>
 
     <section class="day-section" aria-labelledby="entry-title">
-        <h2 class="section-title" id="entry-title">Journal entry</h2>
+        <h2 class="section-title" id="entry-title">Însemnare</h2>
         <form method="post" action="{% url 'update_day_text' %}" id="notes-form">
             {% csrf_token %}
             <input type="hidden" name="day_id" value="{{ day.id }}">
-            <label for="notes" class="visually-hidden">Journal entry</label>
-            <textarea id="notes" name="notes" rows="4" placeholder="Write a few lines about your day.">{{ day.notes }}</textarea>
-            <button type="submit" class="btn btn-primary">Save journal entry</button>
+            <label for="notes" class="visually-hidden">Însemnare</label>
+            <textarea id="notes" name="notes" rows="4" placeholder="Scrie câteva rânduri despre ziua ta.">{{ day.notes }}</textarea>
+            <button type="submit" class="btn btn-primary">Salvează însemnarea</button>
         </form>
     </section>
 
     <section class="day-section" aria-labelledby="schedule-title">
-        <h2 class="section-title" id="schedule-title">Daily schedule</h2>
+        <h2 class="section-title" id="schedule-title">Programul zilei</h2>
         {% if time_blocks %}
         <ul class="blocks">
             {% for block in time_blocks %}
@@ -85,59 +85,59 @@
                 <span class="block-actions">
                     <form method="post" action="{% url 'toggle_timeblock' block.id %}" class="toggle-timeblock-form">
                         {% csrf_token %}
-                        <button type="submit" class="btn-text toggle-btn" title="Mark as done or not done">{% if block.completed %}Undo{% else %}Mark done{% endif %}</button>
+                        <button type="submit" class="btn-text toggle-btn" title="Bifează sau debifează">{% if block.completed %}Anulează{% else %}Gata{% endif %}</button>
                     </form>
-                    <button type="button" class="btn-text danger delete-block" data-url="{% url 'delete_timeblock' block.id %}" data-title="{{ block.title }}">Delete</button>
+                    <button type="button" class="btn-text danger delete-block" data-url="{% url 'delete_timeblock' block.id %}" data-title="{{ block.title }}">Șterge</button>
                 </span>
             </li>
             {% endfor %}
         </ul>
         {% else %}
-        <p class="muted">You haven’t added anything {% if is_today %}today{% else %}to this day{% endif %} yet. A single time block is a good start.</p>
+        <p class="muted">Nu ai adăugat nimic {% if is_today %}azi{% else %}în ziua asta{% endif %} încă. Un singur interval e un început bun.</p>
         {% endif %}
     </section>
 
     <section class="day-section" aria-labelledby="new-block">
-        <h2 class="section-title" id="new-block">New time block</h2>
+        <h2 class="section-title" id="new-block">Interval nou</h2>
         <div id="new-block-errors"></div>
-        <p class="field-hint" style="margin-top:0;">A time block is a slot in your day, like 09:00 – 10:00 · Study. Times use 24 hours.</p>
+        <p class="field-hint" style="margin-top:0;">Un interval e un loc în ziua ta, de exemplu 09:00 – 10:00 · Învățat. Orele se scriu în format 24 de ore.</p>
         <form method="post" action="{% url 'add_timeblock' %}" id="add-block-form" class="block-form">
             {% csrf_token %}
             <input type="hidden" name="day_id" value="{{ day.id }}">
             <div class="time-row">
-                <label>Start
+                <label>Început
                     <input type="text" name="start_time" inputmode="numeric" placeholder="09:00" pattern="([01]?[0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 </label>
                 <span class="time-dash" aria-hidden="true">–</span>
-                <label>End
+                <label>Sfârșit
                     <input type="text" name="end_time" inputmode="numeric" placeholder="10:00" pattern="([01]?[0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 </label>
             </div>
-            <label>What will you do?
-                <input type="text" name="title" placeholder="e.g. Lunch with a friend" maxlength="100" required>
+            <label>Ce o să faci?
+                <input type="text" name="title" placeholder="ex. Prânz cu o prietenă sau un prieten" maxlength="100" required>
             </label>
-            <button type="submit" class="btn btn-ghost">Add time block</button>
+            <button type="submit" class="btn btn-ghost">Adaugă intervalul</button>
         </form>
     </section>
 
     <section class="day-close">
-        <a href="{% url 'evening_reflection' day.date.year day.date.month day.date.day %}" id="close-day-link" class="btn btn-outline">Close the day</a>
-        <p class="field-hint">Closing locks the day. It can’t be edited afterward.</p>
+        <a href="{% url 'evening_reflection' day.date.year day.date.month day.date.day %}" id="close-day-link" class="btn btn-outline">Închide ziua</a>
+        <p class="field-hint">Închiderea blochează ziua: după aceea nu se mai poate modifica.</p>
     </section>
 
     {% endif %}
 
-    <p class="day-back"><a href="{% url 'calendar' %}">← Back to calendar</a></p>
+    <p class="day-back"><a href="{% url 'calendar' %}">← Înapoi la calendar</a></p>
 </div>
 
 <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title">
     <form method="post" id="delete-dialog-form">
         {% csrf_token %}
-        <h2 id="delete-dialog-title">Delete this time block?</h2>
+        <h2 id="delete-dialog-title">Ștergi intervalul ăsta?</h2>
         <p class="muted" id="delete-dialog-text"></p>
         <div class="dialog-actions">
-            <button type="button" class="btn btn-ghost" id="delete-cancel">Keep it</button>
-            <button type="submit" class="btn btn-danger">Delete</button>
+            <button type="button" class="btn btn-ghost" id="delete-cancel">Îl păstrez</button>
+            <button type="submit" class="btn btn-danger">Șterge</button>
         </div>
     </form>
 </dialog>
@@ -200,7 +200,7 @@
                 .then(function (response) {
                     if (!response.ok) throw new Error('Request failed');
                     block.classList.toggle('done');
-                    form.querySelector('.toggle-btn').textContent = block.classList.contains('done') ? 'Undo' : 'Mark done';
+                    form.querySelector('.toggle-btn').textContent = block.classList.contains('done') ? 'Anulează' : 'Gata';
                 })
                 .catch(function () { form.submit(); });
         });
@@ -212,8 +212,8 @@
     document.querySelectorAll('.delete-block').forEach(function (btn) {
         btn.addEventListener('click', function () {
             dForm.action = btn.dataset.url;
-            document.getElementById('delete-dialog-text').textContent = '“' + btn.dataset.title + '” will be removed from this day.';
-            if (dialog.showModal) { dialog.showModal(); } else if (window.confirm('Delete this time block?')) { dForm.submit(); }
+            document.getElementById('delete-dialog-text').textContent = '„' + btn.dataset.title + '” va fi scos din ziua asta.';
+            if (dialog.showModal) { dialog.showModal(); } else if (window.confirm('Ștergi intervalul ăsta?')) { dForm.submit(); }
         });
     });
     document.getElementById('delete-cancel').addEventListener('click', function () { dialog.close(); });
