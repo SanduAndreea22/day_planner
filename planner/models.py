@@ -875,3 +875,35 @@ class Lesson(models.Model):
 
     class Meta:
         ordering = ["position", "id"]
+
+
+class Trip(models.Model):
+    """A trip she dreams about, plans, has booked or has taken. No bookings, no document numbers."""
+    STATUS_CHOICES = [("dreaming", "Visez la ea"), ("planning", "O planific"), ("booked", "E rezervată"), ("been", "Am fost")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="trips")
+    destination = models.CharField(max_length=80)
+    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default="dreaming")
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    note = models.TextField(blank=True, max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "status"])]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(start_date__isnull=True) | models.Q(end_date__isnull=True) | models.Q(end_date__gte=models.F("start_date")), name="trip_end_not_before_start"),
+        ]
+
+    def __str__(self):
+        return self.destination
+
+
+class PackingItem(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="packing")
+    text = models.CharField(max_length=60)
+    packed = models.BooleanField(default=False)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]

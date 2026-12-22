@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Călătorii{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/trips.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="tr-page">
+    <p class="tr-kicker">Locuri văzute și locuri de văzut</p>
+    <h1>Călătoriile <em>tale</em></h1>
+    <p><a href="{% url 'trip_new' %}" class="btn btn-primary">O călătorie nouă</a></p>
+
+    {% if total %}
+    <nav class="filters" aria-label="Filtrează călătoriile">
+        <a href="{% url 'trips' %}" {% if not state %}class="on" aria-current="true"{% endif %}>Toate <span>{{ total }}</span></a>
+        {% for value, label in statuses %}<a href="?stare={{ value }}" {% if state == value %}class="on" aria-current="true"{% endif %}>{{ label }} <span>{% if value == "dreaming" %}{{ counts.dreaming }}{% elif value == "planning" %}{{ counts.planning }}{% elif value == "booked" %}{{ counts.booked }}{% else %}{{ counts.been }}{% endif %}</span></a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <div class="tr-list">
+    {% for t in trips %}
+        <article class="tr-card {{ t.status }}">
+            <h2><a href="{% url 'trip' t.id %}">{{ t.destination }}</a></h2>
+            <p class="by">{{ t.get_status_display }}{% if t.start_date %} · {{ t.start_date|data_ro:"scurt" }}{% if t.end_date %} – {{ t.end_date|data_ro }}{% endif %}{% endif %}</p>
+            {% if t.days_left is not None %}<p class="soon">{% if t.days_left == 0 %}Pleci azi{% elif t.days_left == 1 %}Pleci mâine{% else %}Peste {{ t.days_left }} zile{% endif %}</p>{% endif %}
+            {% if t.packing_total %}<p class="meta">Bagaje: {{ t.packing_done }} din {{ t.packing_total }}</p>{% endif %}
+        </article>
+    {% empty %}
+        <p class="tr-empty">{% if total %}Nicio călătorie aici.{% else %}Încă nu ai nicio călătorie. Începe cu un loc la care visezi, chiar dacă încă nu are dată.{% endif %}</p>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

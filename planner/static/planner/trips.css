@@ -1,0 +1,47 @@
+.tr-page { max-width: 1000px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem; }
+.tr-page.narrow { max-width: 680px; }
+.tr-kicker { color: var(--text-muted); margin: 0 0 0.3rem; }
+.tr-kicker a { color: var(--text-muted); }
+.tr-page h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: 0 0 1rem; overflow-wrap: anywhere; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.2rem 0; }
+.filters a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; box-sizing: border-box; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-main); text-decoration: none; }
+.filters a span { font-size: 0.8rem; color: var(--text-muted); }
+.filters a.on { background: var(--rose); border-color: var(--rose); }
+.tr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.tr-card { background: #fff; border-radius: 20px; box-shadow: var(--shadow); padding: 1.2rem 1.3rem; }
+.tr-card.booked { border-top: 4px solid var(--terracotta, #C8654A); }
+.tr-card.planning { border-top: 4px solid var(--rose); }
+.tr-card.been { border-top: 4px solid var(--sage); }
+.tr-card h2 { font-size: 1.2rem; margin: 0 0 0.2rem; overflow-wrap: anywhere; }
+.tr-card h2 a { color: inherit; text-decoration: none; }
+.by { color: var(--text-muted); font-size: 0.92rem; margin: 0 0 0.4rem; }
+.by a { color: var(--text-muted); }
+.soon { font-weight: 600; color: var(--terracotta, #C8654A); margin: 0 0 0.4rem; }
+.meta { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
+.tr-empty, .hint { color: var(--text-muted); max-width: 36rem; }
+.tr-form { display: grid; gap: 0.5rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow); }
+.tr-form label { font-weight: 500; font-size: 0.9rem; }
+.tr-form input, .tr-form select, .tr-form textarea, .add-item input { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-main); padding: 0.6rem 1rem; font: inherit; color: var(--text-main); min-height: 44px; }
+.tr-form textarea { border-radius: 18px; padding: 0.9rem 1rem; line-height: 1.6; resize: vertical; }
+.tr-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+@media (max-width: 460px) { .tr-form .two { grid-template-columns: 1fr; } }
+.tr-form .hint { font-size: 0.88rem; margin: 0; }
+.tr-form button.btn { justify-self: start; margin-top: 0.4rem; }
+.tr-box { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.3rem 1.4rem; margin-top: 1.2rem; }
+.tr-box h2 { font-size: 1.3rem; margin: 0 0 0.6rem; }
+.tr-box .count { font-family: inherit; font-size: 0.9rem; font-weight: 400; color: var(--text-muted); margin-left: 0.4rem; }
+.note { margin: 0; line-height: 1.65; overflow-wrap: anywhere; }
+.packing { list-style: none; padding: 0; margin: 0 0 1rem; }
+.packing li { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--border); }
+.packing li form { display: block; }
+.packing .text { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; }
+.packing li.done .text { text-decoration: line-through; color: var(--text-muted); }
+.check { width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; }
+.check::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.packing li.done .check::before { background: var(--terracotta, #C8654A); border-color: var(--terracotta, #C8654A); }
+.packing li.done .check::after { content: ""; position: absolute; left: 17px; top: 13px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check:focus-visible, .del:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; border-radius: 50%; }
+.del { width: 44px; height: 44px; background: none; border: 0; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; }
+.add-item { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; margin-top: 0.8rem; }
+.btn-rose { background: var(--rose); color: var(--text-main); border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+.btn-text { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; color: var(--danger); text-decoration: underline; cursor: pointer; }

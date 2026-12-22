@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{{ trip.destination }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/trips.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="tr-page narrow">
+    <p class="tr-kicker"><a href="{% url 'trips' %}">‹ Toate călătoriile</a></p>
+    <h1>{{ trip.destination }}</h1>
+    <p class="by">{{ trip.get_status_display }}{% if trip.start_date %} · {{ trip.start_date|data_ro:"scurt" }}{% if trip.end_date %} – {{ trip.end_date|data_ro }}{% endif %}{% endif %} · <a href="{% url 'trip_edit' trip.id %}">Editează</a></p>
+    {% if days_left is not None %}<p class="soon">{% if days_left == 0 %}Pleci azi{% elif days_left == 1 %}Pleci mâine{% else %}Peste {{ days_left }} zile{% endif %}</p>{% endif %}
+    {% if trip.note %}<section class="tr-box"><h2>Note</h2><p class="note">{{ trip.note|linebreaksbr }}</p></section>{% endif %}
+
+    <section class="tr-box">
+        <h2>Bagaje{% if items %} <span class="count">{{ packed }} din {{ items|length }}</span>{% endif %}</h2>
+        {% if items %}
+        <ul class="packing">
+            {% for i in items %}
+            <li class="{% if i.packed %}done{% endif %}">
+                <form method="post" action="{% url 'packing_item' i.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="check" aria-pressed="{% if i.packed %}true{% else %}false{% endif %}" aria-label="{% if i.packed %}Scoate din bagaj{% else %}Pune în bagaj{% endif %}: {{ i.text }}"></button>
+                </form>
+                <span class="text">{{ i.text }}</span>
+                <form method="post" action="{% url 'packing_item' i.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                    <button type="submit" class="del" aria-label="Șterge: {{ i.text }}">×</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="hint">Încă nu ai nimic pe listă.</p>
+        <form method="post" action="{% url 'packing_add' trip.id %}">{% csrf_token %}<input type="hidden" name="action" value="starter">
+            <button type="submit" class="btn btn-rose">Pornește de la o listă de bază</button>
+        </form>
+        {% endif %}
+        {% if can_add %}
+        <form method="post" action="{% url 'packing_add' trip.id %}" class="add-item">{% csrf_token %}
+            <label for="new-item" class="visually-hidden">Ce iei cu tine</label>
+            <input id="new-item" name="text" maxlength="60" autocomplete="off" placeholder="ex. Pălărie de soare">
+            <button type="submit" class="btn btn-rose">Adaugă</button>
+        </form>
+        {% else %}<p class="hint">Ai ajuns la limita listei.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

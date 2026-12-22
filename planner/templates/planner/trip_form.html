@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if trip %}Editează călătoria{% else %}O călătorie nouă{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/trips.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="tr-page narrow">
+    <p class="tr-kicker"><a href="{% if trip %}{% url 'trip' trip.id %}{% else %}{% url 'trips' %}{% endif %}">‹ Înapoi</a></p>
+    <h1>{% if trip %}Editează <em>călătoria</em>{% else %}O călătorie <em>nouă</em>{% endif %}</h1>
+    <form method="post" class="tr-form">{% csrf_token %}
+        <label for="t-dest">Unde?</label>
+        <input id="t-dest" name="destination" maxlength="80" required autocomplete="off" value="{{ trip.destination|default:'' }}" placeholder="ex. Lisabona">
+        <label for="t-status">La ce punct ești?</label>
+        <select id="t-status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if trip.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <div class="two">
+            <div><label for="t-start">Plecarea (opțional)</label><input id="t-start" type="date" name="start_date" value="{{ trip.start_date|date:'Y-m-d' }}"></div>
+            <div><label for="t-end">Întoarcerea (opțional)</label><input id="t-end" type="date" name="end_date" value="{{ trip.end_date|date:'Y-m-d' }}"></div>
+        </div>
+        <label for="t-note">Note, idei, itinerar (opțional)</label>
+        <textarea id="t-note" name="note" maxlength="1000" rows="6" placeholder="Ce vrei să vezi, unde mănânci, cine vine cu tine…">{{ trip.note }}</textarea>
+        <p class="hint">Nu nota aici numere de documente sau de rezervare.</p>
+        <button type="submit" class="btn btn-primary">{% if trip %}Salvează{% else %}Adaugă călătoria{% endif %}</button>
+    </form>
+    {% if trip %}
+    <form method="post" class="tr-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge călătoria</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

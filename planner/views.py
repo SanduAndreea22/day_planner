@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -724,6 +724,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Călătorii",
+              Trip.objects.filter(user=user).filter(Q(destination__icontains=query) | Q(note__icontains=query)),
+              lambda t: {"title": t.destination, "text": t.note, "url": reverse("trip", args=[t.id])})
         group("Învățare",
               Course.objects.filter(user=user).filter(Q(name__icontains=query) | Q(source__icontains=query) | Q(takeaway__icontains=query)),
               lambda c: {"title": c.name, "text": c.takeaway or c.source, "url": reverse("course", args=[c.id])})
@@ -909,6 +912,14 @@ def export_data_view(request):
         ),
     )
 
+    trips_csv = _rows_to_csv(
+        ["destination", "status", "start_date", "end_date", "note", "packing_list"],
+        (
+            [t.destination, t.status, t.start_date, t.end_date, t.note, " | ".join(f"{'[x]' if i.packed else '[ ]'} {i.text}" for i in t.packing.all())]
+            for t in Trip.objects.filter(user=user).prefetch_related("packing").order_by("id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -942,6 +953,7 @@ def export_data_view(request):
         zf.writestr("bucket_list.csv", bucket_csv)
         zf.writestr("challenges.csv", challenges_csv)
         zf.writestr("workouts.csv", workouts_csv)
+        zf.writestr("trips.csv", trips_csv)
         zf.writestr("learning.csv", courses_csv)
         zf.writestr("library.csv", library_csv)
         zf.writestr("recipes.csv", recipes_csv)
@@ -1414,6 +1426,153 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Trips
+
+MAX_TRIPS = 100
+MAX_PACKING = 60
+TRIP_NOTE_MAX = 1000
+STARTER_PACKING = [
+    "Încărcătoare și adaptor", "Medicamente personale", "Periuță și produse de igienă",
+    "Haine potrivite pentru vreme", "Pantofi comozi", "Ceva de citit", "Sticlă de apă", "Ochelari de soare",
+]
+
+
+def _trip_fields(post):
+    destination = " ".join(post.get("destination", "").split())[:80]
+    if not destination:
+        return None, "Scrie unde vrei să ajungi."
+    status = post.get("status", "dreaming")
+    if status not in dict(Trip.STATUS_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    dates = []
+    for key in ("start_date", "end_date"):
+        raw = post.get(key, "").strip()
+        value = None
+        if raw:
+            value = _date_or_none(raw)
+            if value is None or not date(2000, 1, 1) <= value <= date(2100, 1, 1):
+                return None, "Una dintre date nu e validă."
+        dates.append(value)
+    if dates[0] and dates[1] and dates[1] < dates[0]:
+        return None, "Întoarcerea nu poate fi înainte de plecare."
+    return {"destination": destination, "status": status, "start_date": dates[0], "end_date": dates[1],
+            "note": post.get("note", "").strip()[:TRIP_NOTE_MAX]}, None
+
+
+@login_required
+def trips_view(request):
+    today = date.today()
+    state = request.GET.get("stare", "")
+    mine = Trip.objects.filter(user=request.user).annotate(
+        packing_total=Count("packing"), packing_done=Count("packing", filter=Q(packing__packed=True)))
+    counts = {key: mine.filter(status=key).count() for key, _ in Trip.STATUS_CHOICES}
+    trips = list(mine.filter(status=state) if state in counts else mine)
+    if state not in counts:
+        state = ""
+    rank = {"booked": 0, "planning": 1, "dreaming": 2, "been": 3}
+
+    def order(t):
+        # Coming trips first, soonest on top (no date last); trips already taken last, most recent first.
+        if t.status == "been":
+            return (3, -(t.start_date.toordinal() if t.start_date else 0))
+        return (rank[t.status], t.start_date.toordinal() if t.start_date else date.max.toordinal())
+
+    trips.sort(key=order)
+    for t in trips:
+        t.days_left = (t.start_date - today).days if t.start_date and t.start_date >= today and t.status != "been" else None
+    return render(request, "planner/trips.html", {
+        "trips": trips, "state": state, "counts": counts, "total": sum(counts.values()), "statuses": Trip.STATUS_CHOICES,
+    })
+
+
+@login_required
+def trip_new_view(request):
+    if request.method == "POST":
+        fields, error = _trip_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("trip_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Trip.objects.filter(user=request.user).count() >= MAX_TRIPS:
+                messages.error(request, f"Ai {MAX_TRIPS} de călătorii, limita. Șterge câteva vechi.")
+                return redirect("trips")
+            trip = Trip.objects.create(user=request.user, **fields)
+        messages.success(request, "Călătoria a fost adăugată.")
+        return redirect("trip", trip_id=trip.id)
+    return render(request, "planner/trip_form.html", {"trip": None, "statuses": Trip.STATUS_CHOICES})
+
+
+@login_required
+def trip_detail_view(request, trip_id):
+    trip = get_object_or_404(Trip, id=trip_id, user=request.user)
+    items = list(trip.packing.all())
+    packed = sum(1 for i in items if i.packed)
+    today = date.today()
+    return render(request, "planner/trip_detail.html", {
+        "trip": trip, "items": items, "packed": packed,
+        "progress": round(100 * packed / len(items)) if items else 0,
+        "can_add": len(items) < MAX_PACKING,
+        "days_left": (trip.start_date - today).days if trip.start_date and trip.start_date >= today and trip.status != "been" else None,
+    })
+
+
+@login_required
+def trip_edit_view(request, trip_id):
+    trip = get_object_or_404(Trip, id=trip_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            trip.delete()
+            messages.success(request, "Călătoria a fost ștearsă.")
+            return redirect("trips")
+        fields, error = _trip_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("trip_edit", trip_id=trip.id)
+        for key, value in fields.items():
+            setattr(trip, key, value)
+        trip.save()
+        messages.success(request, "Salvat.")
+        return redirect("trip", trip_id=trip.id)
+    return render(request, "planner/trip_form.html", {"trip": trip, "statuses": Trip.STATUS_CHOICES})
+
+
+@login_required
+@require_POST
+def packing_add(request, trip_id):
+    trip = get_object_or_404(Trip, id=trip_id, user=request.user)
+    starter = request.POST.get("action") == "starter"
+    texts = STARTER_PACKING if starter else [" ".join(request.POST.get("text", "").split())[:60]]
+    texts = [t for t in texts if t]
+    if not texts:
+        messages.error(request, "Scrie ce iei cu tine.")
+        return redirect("trip", trip_id=trip.id)
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        count = trip.packing.count()
+        if starter and count:
+            messages.error(request, "Lista de bază se poate adăuga doar la o listă goală.")
+        elif count + len(texts) > MAX_PACKING:
+            messages.error(request, f"Cel mult {MAX_PACKING} de lucruri pe listă.")
+        else:
+            PackingItem.objects.bulk_create([PackingItem(trip=trip, text=t, position=count + n) for n, t in enumerate(texts)])
+    return redirect("trip", trip_id=trip.id)
+
+
+@login_required
+@require_POST
+def packing_item_action(request, item_id):
+    item = get_object_or_404(PackingItem, id=item_id, trip__user=request.user)
+    trip_id = item.trip_id
+    action = request.POST.get("action")
+    if action == "toggle":
+        item.packed = not item.packed
+        item.save(update_fields=["packed"])
+    elif action == "delete":
+        item.delete()
+    return redirect("trip", trip_id=trip_id)
 
 
 # ---------------------------------------------------------------- Learning

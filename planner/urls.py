@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    trips_view, trip_new_view, trip_detail_view, trip_edit_view, packing_add, packing_item_action,
     courses_view, course_new_view, course_detail_view, course_edit_view, lesson_add, lesson_action,
     library_view, book_new_view, book_edit_view,
     meals_view, meal_day, recipes_view, recipe_new_view, recipe_detail_view, recipe_edit_view,
@@ -95,6 +96,12 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('calatorii/', trips_view, name='trips'),
+    path('calatorii/noua/', trip_new_view, name='trip_new'),
+    path('calatorii/<int:trip_id>/', trip_detail_view, name='trip'),
+    path('calatorii/<int:trip_id>/editeaza/', trip_edit_view, name='trip_edit'),
+    path('calatorii/<int:trip_id>/bagaje/', packing_add, name='packing_add'),
+    path('calatorii/bagaj/<int:item_id>/', packing_item_action, name='packing_item'),
     path('invatare/', courses_view, name='courses'),
     path('invatare/nou/', course_new_view, name='course_new'),
     path('invatare/<int:course_id>/', course_detail_view, name='course'),
