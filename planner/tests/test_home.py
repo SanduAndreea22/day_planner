@@ -121,22 +121,6 @@ def test_every_checkin_maps_to_a_valid_mood():
     assert len(MOOD_CHECKINS) == 5
 
 
-@pytest.mark.django_db
-def test_demo_is_public_and_saves_nothing(client):
-    from planner.models import Quote
-    Quote.objects.all().delete()
-    Quote.objects.create(text="Hard days pass.", mood="very_bad")
-    Quote.objects.create(text="General kindness.", mood=None)
-    before = Day.objects.count()
-    response = client.get(reverse("demo"))
-    assert response.status_code == 200
-    html = response.content.decode()
-    assert "Hard days pass." in html          # sad tile -> very_bad quote
-    assert "General kindness." in html        # fallback for moods without quotes
-    assert "<form" not in html                # nothing can be posted
-    assert "csrfmiddlewaretoken" not in html
-    assert Day.objects.count() == before
-
 
 @pytest.mark.django_db
 def test_menu_is_grouped_and_every_page_is_still_linked(client, django_user_model):

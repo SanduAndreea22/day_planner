@@ -64,6 +64,6 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Următorul pas
 
-**Toate paginile rămase sunt gata (1–13, 15–21); pagina 14 (Glow & Ciclu) a fost anulată de Andreea.** Înainte de orice „gata": **auditul obligatoriu cu skill-ul `audit-cod-django`**, testele pe PostgreSQL, politica de confidențialitate în română și curățarea codului vechi englezesc (vezi lista de la „Rămas").
+**Toate paginile rămase sunt gata (1–13, 15–21); pagina 14 (Glow & Ciclu) a fost anulată de Andreea.** Înainte de orice „gata": **auditul obligatoriu cu skill-ul `audit-cod-django`**, testele pe PostgreSQL, politica de confidențialitate în română și curățarea codului vechi englezesc (vezi lista de la „Rămas"; **făcut parțial: șterse `/demo/`, scorul săptămânal și graficul de productivitate, care nu mai erau legate de nicăieri**; pagina Luna, ziua, reflecția de seară, rezumatul lunii și graficul de dispoziție sunt încă LEGATE din meniu și rămân, în engleză, până decide Andreea dacă le traducem sau le scoatem).
 
 Apoi, în ordine: ...

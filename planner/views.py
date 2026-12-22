@@ -13,7 +13,6 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import redirect, render, get_object_or_404
@@ -52,16 +51,6 @@ MOOD_CHECKINS = [
     {"key": "tired", "label": "Tired", "value": "neutral"},
     {"key": "anxious", "label": "Anxious", "value": "bad"},
     {"key": "sad", "label": "Sad", "value": "very_bad"},
-]
-
-DAILY_MESSAGES = [
-    "Small, honest moments are enough to begin with.",
-    "Notice one thing that feels softer than yesterday.",
-    "Rest is not the opposite of progress. It is part of it.",
-    "Whatever you feel today is allowed to be here.",
-    "Be as kind to yourself as you would be to a friend.",
-    "A few quiet lines can change how a day is remembered.",
-    "You don't need a perfect plan to take a gentle step.",
 ]
 
 # Limits that keep one user from creating unbounded rows or text.
@@ -130,18 +119,6 @@ def get_month_year(request):
     if not (1 <= month <= 12):
         month = today.month
     return year, month
-
-def get_week_range(request):
-    today = date.today()
-    try:
-        offset = int(request.GET.get("offset", 0))
-    except (TypeError, ValueError):
-        offset = 0
-    start = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
-    end = start + timedelta(days=6)
-
-    return start, end, offset
-
 
 @ratelimit_post('register', limit=5, period_seconds=3600)
 def register_view(request):
@@ -258,25 +235,6 @@ def delete_account_view(request):
         messages.error(request, "Parolă greșită. Contul tău nu a fost șters.")
         return redirect("delete_account")
     return render(request, "planner/auth/delete_account.html")
-
-def demo_view(request):
-    """Try the daily check-in without an account.
-
-    Read-only: it only reads the saved quotes. Nothing the visitor does on the
-    page is sent to or stored on the server (all interaction is client-side).
-    """
-    active = Quote.objects.filter(active=True)
-    general = list(active.filter(mood__isnull=True).values_list("text", flat=True)) or \
-        list(active.filter(mood="").values_list("text", flat=True))
-    quotes = {}
-    for item in MOOD_CHECKINS:
-        matched = list(active.filter(mood=item["value"]).values_list("text", flat=True))
-        quotes[item["key"]] = matched or general or DAILY_MESSAGES
-    return render(request, "planner/demo.html", {
-        "mood_checkins": MOOD_CHECKINS,
-        "demo_quotes": quotes,
-    })
-
 
 def _azi_context(user, today):
     """What the signed-in home page ("Azi") shows: today's habits, today's
@@ -586,37 +544,6 @@ def calendar_view(request, year=None, month=None):
     })
 
 @login_required
-def weekly_balance_score_view(request):
-    start, end, offset = get_week_range(request)
-    all_days = list(
-        Day.objects.filter(user=request.user, date__range=[start, end]).prefetch_related("time_blocks")
-    )
-    # A Day row exists as soon as a page is opened, so count only days that
-    # actually hold something.
-    days = [d for d in all_days if d.mood or d.color or d.notes or d.is_closed or d.time_blocks.all()]
-    days_logged = len(days)
-    mood_days = sum(bool(d.mood) for d in days)
-    completed_tasks = TimeBlock.objects.filter(day__in=days, completed=True).count()
-
-    if days_logged == 0:
-        message, suggestion = "Nothing recorded this week.", "You can start with a single day."
-    elif days_logged < 3:
-        message, suggestion = "A few days recorded this week.", "A mood or a journal entry on any day adds to this page."
-    else:
-        message, suggestion = "You checked in on several days this week.", ""
-
-    return render(request, "planner/weekly_score.html", {
-        "message": message,
-        "suggestion": suggestion,
-        "days_logged": days_logged,
-        "completed_tasks": completed_tasks,
-        "mood_days": mood_days,
-        "start": start,
-        "end": end,
-        "offset": offset,
-    })
-
-@login_required
 def monthly_overview_view(request):
     year, month = get_month_year(request)
 
@@ -687,16 +614,6 @@ def mood_chart_view(request):
         "most_common_mood": most_common_mood,
         "mood_count": len(moods),
     })
-
-
-@login_required
-def productivity_chart_view(request):
-    start, end, offset = get_week_range(request)
-
-    days = Day.objects.filter(user=request.user, date__range=(start, end)).order_by("date")
-    data = [{"date": d.date.strftime("%d %b"), "completed": d.time_blocks.filter(completed=True).count(), "mood": d.mood or "none"} for d in days]
-
-    return render(request, "planner/chart/productivity.html", {"data": data, "start": start, "end": end, "offset": offset})
 
 
 SEARCH_PER_GROUP = 15

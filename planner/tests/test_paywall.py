@@ -54,7 +54,7 @@ def test_billing_is_off_by_default(settings):
 @pytest.mark.django_db
 def test_with_the_switch_off_an_expired_user_is_not_blocked(client, expired_user):
     client.force_login(expired_user)
-    for url in (reverse("home"), day_url(), reverse("calendar"), reverse("search"), reverse("weekly_score")):
+    for url in (reverse("home"), day_url(), reverse("calendar"), reverse("search")):
         assert client.get(url).status_code == 200
 
 
@@ -76,7 +76,7 @@ def test_with_the_switch_off_no_trial_banner_and_normal_menu(client, user):
 
 # ---------------------------------------------------------------- switch ON, trial over
 
-BLOCKED_GET = ["home", "today", "calendar", "monthly_overview", "weekly_score", "mood_chart", "productivity_chart", "search"]
+BLOCKED_GET = ["home", "today", "calendar", "monthly_overview", "mood_chart", "search"]
 
 
 @pytest.mark.django_db
@@ -126,7 +126,7 @@ def test_in_page_saves_get_a_402_json_answer(client, enforced, expired_user, jou
 # ---------------------------------------------------------------- what must stay open
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", ["subscription", "profile", "delete_account", "export_data", "feedback", "guide", "privacy_policy", "terms", "demo"])
+@pytest.mark.parametrize("name", ["subscription", "profile", "delete_account", "export_data", "feedback", "guide", "privacy_policy", "terms"])
 def test_account_data_and_public_pages_stay_open_after_expiry(client, enforced, expired_user, name):
     client.force_login(expired_user)
     assert client.get(reverse(name)).status_code == 200

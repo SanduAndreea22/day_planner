@@ -121,12 +121,3 @@ def test_day_detail_rejects_out_of_range_dates(client, django_user_model):
     assert client.get(reverse("day_detail", args=[date.today().year + 5, 1, 1])).status_code == 404
     assert Day.objects.filter(user=user).count() == 0
 
-
-@pytest.mark.django_db
-def test_weekly_counts_only_days_with_content(client, django_user_model):
-    user = django_user_model.objects.create_user(username="wk1", password="pass12345")
-    client.force_login(user)
-    client.get(reverse("day_detail", args=[date.today().year, date.today().month, date.today().day]))  # empty row
-    assert client.get(reverse("weekly_score")).context["days_logged"] == 0
-    Day.objects.filter(user=user).update(mood="good")
-    assert client.get(reverse("weekly_score")).context["days_logged"] == 1
