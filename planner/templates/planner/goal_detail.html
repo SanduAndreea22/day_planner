@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}{{ goal.name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/goals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="goals-page narrow">
+    <p class="goals-kicker"><a href="{% url 'goals' %}">‹ Toate obiectivele</a></p>
+    <h1>{{ goal.name }}</h1>
+    {% if goal.why %}<p class="why">{{ goal.why }}</p>{% endif %}
+    <p class="chips"><span class="chip">{{ goal.get_category_display }}</span>{% if goal.done %} <span class="chip reached">Atins</span>{% endif %}</p>
+    {% if goal.deadline %}<p class="due">{% if overdue %}Termenul ({{ goal.deadline|data_ro }}) a trecut. Îl poți muta oricând, din editare.{% else %}Termen: {{ goal.deadline|data_ro }}{% endif %}</p>{% endif %}
+    <p><a href="{% url 'goal_edit' goal.id %}" class="btn-text plain">Editează detaliile</a></p>
+
+    <div class="bar big" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres"><span style="width: {{ progress }}%"></span></div>
+    <p class="meta"><strong>{% if goal.done %}Atins{% else %}{{ progress }}%{% endif %}</strong>{% if steps %} · {{ steps_done }} din {{ steps|length }} pași{% endif %}</p>
+
+    {% if not steps %}
+    <form method="post" action="{% url 'goal_toggle' goal.id %}" class="reach">{% csrf_token %}
+        <button type="submit" class="btn {% if goal.done %}btn-rose{% else %}btn-primary{% endif %}">{% if goal.done %}Redeschide obiectivul{% else %}Marchează ca atins{% endif %}</button>
+    </form>
+    {% endif %}
+
+    <section class="goal-steps">
+        <h2>Pași</h2>
+        {% if steps %}
+        <ul>
+            {% for step in steps %}
+            <li class="{% if step.done %}done{% endif %}">
+                <form method="post" action="{% url 'goal_step' step.id %}">{% csrf_token %}<input type="hidden" name="action" value="toggle">
+                    <button type="submit" class="check" aria-pressed="{% if step.done %}true{% else %}false{% endif %}" aria-label="{% if step.done %}Debifează{% else %}Bifează{% endif %}: {{ step.text }}"></button>
+                </form>
+                <span class="text">{{ step.text }}</span>
+                <form method="post" action="{% url 'goal_step' step.id %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                    <button type="submit" class="del" aria-label="Șterge: {{ step.text }}">×</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="hint">Un obiectiv mare e mai ușor de început dacă îl împarți în pași mici. Cu pași, progresul se calculează singur.</p>{% endif %}
+        {% if can_add_step %}
+        <form method="post" action="{% url 'goal_step_add' goal.id %}" class="add-step">{% csrf_token %}
+            <label for="new-step" class="visually-hidden">Un pas nou</label>
+            <input id="new-step" name="text" maxlength="100" autocomplete="off" placeholder="ex. Mă înscriu la un grup de alergare">
+            <button type="submit" class="btn btn-rose">Adaugă</button>
+        </form>
+        {% else %}<p class="hint">Ai ajuns la limita de pași. Poți face din ultimul un obiectiv separat.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

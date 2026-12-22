@@ -656,3 +656,33 @@ class YearGoal(models.Model):
     class Meta:
         ordering = ["position", "id"]
         indexes = [models.Index(fields=["user", "year"])]
+
+
+class Goal(models.Model):
+    """A goal with an optional "why", a category, a deadline and steps.
+    Progress is derived (share of steps done), never stored."""
+    CATEGORY_CHOICES = Project.CATEGORY_CHOICES
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="goals")
+    name = models.CharField(max_length=80)
+    why = models.CharField(max_length=160, blank=True)
+    category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, default="life")
+    deadline = models.DateField(null=True, blank=True)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["done", "id"]
+        indexes = [models.Index(fields=["user", "done"])]
+
+    def __str__(self):
+        return self.name
+
+
+class GoalStep(models.Model):
+    goal = models.ForeignKey(Goal, on_delete=models.CASCADE, related_name="steps")
+    text = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]

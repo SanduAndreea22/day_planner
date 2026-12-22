@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from .views import (
+    goals_view, goal_new_view, goal_detail_view, goal_edit_view, goal_toggle, goal_step_add, goal_step_action,
     year_view, year_goal_action,
     notes_view, note_new_view, note_edit_view, note_pin,
     projects_view, project_new_view, project_edit_view, project_detail_view, project_step_add, project_step_action, project_progress,
@@ -88,6 +89,13 @@ urlpatterns = [
     path('saptamana/program/', week_block_add, name='week_block_add'),
     path('saptamana/program/<int:block_id>/', week_block_action, name='week_block'),
     path('brain-dump/<int:item_id>/planifica/', plan_dump_item, name='plan_dump_item'),
+    path('obiective/', goals_view, name='goals'),
+    path('obiective/nou/', goal_new_view, name='goal_new'),
+    path('obiective/<int:goal_id>/', goal_detail_view, name='goal'),
+    path('obiective/<int:goal_id>/editeaza/', goal_edit_view, name='goal_edit'),
+    path('obiective/<int:goal_id>/atins/', goal_toggle, name='goal_toggle'),
+    path('obiective/<int:goal_id>/pasi/', goal_step_add, name='goal_step_add'),
+    path('obiective/pas/<int:step_id>/', goal_step_action, name='goal_step'),
     path('anul/', year_view, name='year'),
     path('anul/<int:year>/', year_view, name='year_of'),
     path('anul/obiectiv/<int:goal_id>/', year_goal_action, name='year_goal'),

@@ -33,7 +33,7 @@ def test_export_contains_only_own_data(client):
 
     zf = zipfile.ZipFile(io.BytesIO(response.content))
     names = zf.namelist()
-    assert set(names) == {"days.csv", "time_blocks.csv", "reflections.csv", "habits.csv", "brain_dump.csv", "journal.csv", "week_priorities.csv", "sleep.csv", "routines.csv", "projects.csv", "notes.csv", "year_plans.csv", "year_month_themes.csv", "year_goals.csv"}
+    assert set(names) == {"days.csv", "time_blocks.csv", "reflections.csv", "habits.csv", "brain_dump.csv", "journal.csv", "week_priorities.csv", "sleep.csv", "routines.csv", "projects.csv", "notes.csv", "goals.csv", "year_plans.csv", "year_month_themes.csv", "year_goals.csv"}
 
     days_csv = zf.read("days.csv").decode()
     assert "my note" in days_csv

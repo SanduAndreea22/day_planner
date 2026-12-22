@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -723,6 +723,9 @@ def search_view(request):
         group("Proiecte",
               Project.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(notes__icontains=query)),
               lambda p: {"title": p.name, "text": p.notes or p.description, "url": reverse("project", args=[p.id])})
+        group("Obiective",
+              Goal.objects.filter(user=user).filter(Q(name__icontains=query) | Q(why__icontains=query)),
+              lambda g: {"title": g.name, "text": g.why, "url": reverse("goal", args=[g.id])})
         group("Brain dump",
               BrainDumpItem.objects.filter(user=user, text__icontains=query),
               lambda i: {"title": i.get_kind_display(), "text": i.text, "url": reverse("brain_dump")})
@@ -838,6 +841,14 @@ def export_data_view(request):
         ([g.year, g.text, g.done] for g in YearGoal.objects.filter(user=user).order_by("year", "position", "id")),
     )
 
+    goals_csv = _rows_to_csv(
+        ["goal", "why", "category", "deadline", "done", "steps"],
+        (
+            [g.name, g.why, g.category, g.deadline, g.done, " | ".join(f"{'[x]' if st.done else '[ ]'} {st.text}" for st in g.steps.all())]
+            for g in Goal.objects.filter(user=user).prefetch_related("steps").order_by("id")
+        ),
+    )
+
     priorities_csv = _rows_to_csv(
         ["week_starting", "priority", "done"],
         (
@@ -867,6 +878,7 @@ def export_data_view(request):
         zf.writestr("routines.csv", routines_csv)
         zf.writestr("projects.csv", projects_csv)
         zf.writestr("notes.csv", notes_csv)
+        zf.writestr("goals.csv", goals_csv)
         zf.writestr("year_plans.csv", year_plans_csv)
         zf.writestr("year_month_themes.csv", year_themes_csv)
         zf.writestr("year_goals.csv", year_goals_csv)
@@ -1335,6 +1347,165 @@ def plan_dump_item(request, item_id):
         back_day = chosen
     item.save(update_fields=["planned_date"])
     return _back_to_week(request, back_day)
+
+
+# ---------------------------------------------------------------- Goals
+
+MAX_GOALS = 50
+MAX_GOAL_STEPS = 20
+
+
+def _goal_fields(post):
+    name = " ".join(post.get("name", "").split())[:80]
+    if not name:
+        return None, "Dă obiectivului un nume."
+    category = post.get("category", "life")
+    if category not in dict(Goal.CATEGORY_CHOICES):
+        return None, "Alege dintre variantele din listă."
+    deadline = None
+    raw = post.get("deadline", "").strip()
+    if raw:
+        deadline = _date_or_none(raw)
+        if deadline is None or not date(2000, 1, 1) <= deadline <= date(2100, 1, 1):
+            return None, "Termenul nu e o dată validă."
+    return {"name": name, "why": " ".join(post.get("why", "").split())[:160], "category": category, "deadline": deadline}, None
+
+
+def _sync_goal(goal):
+    """A goal with steps is done exactly when all its steps are; unticking one reopens it."""
+    total = goal.steps.count()
+    if total:
+        goal.done = goal.steps.filter(done=True).count() == total
+        goal.save(update_fields=["done"])
+
+
+def _goal_progress(goal, total, done_steps):
+    if total:
+        return round(100 * done_steps / total)
+    return 100 if goal.done else 0
+
+
+@login_required
+def goals_view(request):
+    state = request.GET.get("stare", "")
+    qs = Goal.objects.filter(user=request.user).annotate(
+        steps_total=Count("steps"), steps_done=Count("steps", filter=Q(steps__done=True)))
+    counts = {"active": qs.filter(done=False).count(), "done": qs.filter(done=True).count()}
+    if state == "active":
+        qs = qs.filter(done=False)
+    elif state == "done":
+        qs = qs.filter(done=True)
+    else:
+        state = ""
+    goals = list(qs)
+    for g in goals:
+        g.progress = _goal_progress(g, g.steps_total, g.steps_done)
+        g.overdue = bool(g.deadline and not g.done and g.deadline < date.today())
+    return render(request, "planner/goals.html", {
+        "goals": goals, "state": state, "counts": counts, "all_count": counts["active"] + counts["done"],
+    })
+
+
+@login_required
+def goal_new_view(request):
+    if request.method == "POST":
+        fields, error = _goal_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("goal_new")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if Goal.objects.filter(user=request.user).count() >= MAX_GOALS:
+                messages.error(request, f"Sunt destule obiective: cel mult {MAX_GOALS}. Șterge unul atins.")
+                return redirect("goals")
+            goal = Goal.objects.create(user=request.user, **fields)
+        messages.success(request, "Obiectivul a fost adăugat. Împarte-l în pași, ca să fie mai ușor de început.")
+        return redirect("goal", goal_id=goal.id)
+    return render(request, "planner/goal_form.html", {"goal": None, "categories": Goal.CATEGORY_CHOICES})
+
+
+@login_required
+def goal_detail_view(request, goal_id):
+    goal = get_object_or_404(Goal, id=goal_id, user=request.user)
+    steps = list(goal.steps.all())
+    done_steps = sum(1 for s in steps if s.done)
+    return render(request, "planner/goal_detail.html", {
+        "goal": goal, "steps": steps, "steps_done": done_steps,
+        "progress": _goal_progress(goal, len(steps), done_steps),
+        "can_add_step": len(steps) < MAX_GOAL_STEPS,
+        "overdue": bool(goal.deadline and not goal.done and goal.deadline < date.today()),
+    })
+
+
+@login_required
+def goal_edit_view(request, goal_id):
+    goal = get_object_or_404(Goal, id=goal_id, user=request.user)
+    if request.method == "POST":
+        if request.POST.get("action") == "delete":
+            goal.delete()
+            messages.success(request, "Obiectivul a fost șters.")
+            return redirect("goals")
+        fields, error = _goal_fields(request.POST)
+        if error:
+            messages.error(request, error)
+            return redirect("goal_edit", goal_id=goal.id)
+        for key, value in fields.items():
+            setattr(goal, key, value)
+        goal.save()
+        messages.success(request, "Salvat.")
+        return redirect("goal", goal_id=goal.id)
+    return render(request, "planner/goal_form.html", {"goal": goal, "categories": Goal.CATEGORY_CHOICES})
+
+
+@login_required
+@require_POST
+def goal_toggle(request, goal_id):
+    """Mark a goal reached or open again. With steps, ticking them is the way,
+    so this only works for a goal without steps."""
+    goal = get_object_or_404(Goal, id=goal_id, user=request.user)
+    if goal.steps.exists():
+        messages.info(request, "Obiectivul se încheie singur când bifezi toți pașii.")
+    else:
+        goal.done = not goal.done
+        goal.save(update_fields=["done"])
+        if goal.done:
+            messages.success(request, "Atins! Bucură-te de el.")
+    return redirect("goal", goal_id=goal.id)
+
+
+@login_required
+@require_POST
+def goal_step_add(request, goal_id):
+    goal = get_object_or_404(Goal, id=goal_id, user=request.user)
+    text = " ".join(request.POST.get("text", "").split())[:100]
+    if not text:
+        messages.error(request, "Scrie pasul.")
+    else:
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            count = goal.steps.count()
+            if count >= MAX_GOAL_STEPS:
+                messages.error(request, f"Cel mult {MAX_GOAL_STEPS} de pași. Poți face din ultimul un obiectiv separat.")
+            else:
+                GoalStep.objects.create(goal=goal, text=text, position=count)
+                _sync_goal(goal)
+    return redirect("goal", goal_id=goal.id)
+
+
+@login_required
+@require_POST
+def goal_step_action(request, step_id):
+    step = get_object_or_404(GoalStep, id=step_id, goal__user=request.user)
+    goal = step.goal
+    action = request.POST.get("action")
+    if action == "toggle":
+        step.done = not step.done
+        step.save(update_fields=["done"])
+    elif action == "delete":
+        step.delete()
+    if goal.steps.exists():
+        _sync_goal(goal)
+    return redirect("goal", goal_id=goal.id)
 
 
 # ---------------------------------------------------------------- Your year

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if goal %}Editează obiectivul{% else %}Obiectiv nou{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/goals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="goals-page narrow">
+    <p class="goals-kicker"><a href="{% if goal %}{% url 'goal' goal.id %}{% else %}{% url 'goals' %}{% endif %}">‹ {% if goal %}Înapoi la obiectiv{% else %}Toate obiectivele{% endif %}</a></p>
+    <h1>{% if goal %}Editează <em>obiectivul</em>{% else %}Un obiectiv <em>nou</em>{% endif %}</h1>
+    <form method="post" class="goal-form">{% csrf_token %}
+        <label for="g-name">Ce vrei să ajungi sau să faci?</label>
+        <input id="g-name" name="name" maxlength="80" required autocomplete="off" value="{{ goal.name|default:'' }}" placeholder="ex. Alerg 5 km fără oprire">
+        <label for="g-why">De ce contează pentru tine? (opțional)</label>
+        <input id="g-why" name="why" maxlength="160" autocomplete="off" value="{{ goal.why|default:'' }}" placeholder="ex. Vreau să am mai multă energie">
+        <label for="g-cat">Categoria</label>
+        <select id="g-cat" name="category">{% for value, label in categories %}<option value="{{ value }}"{% if goal.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label for="g-deadline">Termen (opțional)</label>
+        <input id="g-deadline" type="date" name="deadline" value="{{ goal.deadline|date:'Y-m-d' }}">
+        <button type="submit" class="btn btn-primary">{% if goal %}Salvează{% else %}Adaugă obiectivul{% endif %}</button>
+    </form>
+    {% if goal %}
+    <form method="post" class="goal-delete">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn-text">Șterge obiectivul</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

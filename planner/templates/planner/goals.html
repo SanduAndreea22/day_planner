@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static planner_extras %}
+
+{% block title %}Obiective{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/goals.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="goals-page">
+    <p class="goals-kicker">Ce vrei să ajungă să fie adevărat</p>
+    <h1>Obiectivele <em>tale</em></h1>
+    <p><a href="{% url 'goal_new' %}" class="btn btn-primary">Obiectiv nou</a></p>
+
+    {% if all_count %}
+    <nav class="filters" aria-label="Filtrează obiectivele">
+        <a href="{% url 'goals' %}" {% if not state %}aria-current="true" class="on"{% endif %}>Toate <span>{{ all_count }}</span></a>
+        <a href="?stare=active" {% if state == "active" %}aria-current="true" class="on"{% endif %}>În lucru <span>{{ counts.active }}</span></a>
+        <a href="?stare=done" {% if state == "done" %}aria-current="true" class="on"{% endif %}>Atinse <span>{{ counts.done }}</span></a>
+    </nav>
+    {% endif %}
+
+    <div class="goal-list">
+    {% for g in goals %}
+        <article class="goal-card{% if g.done %} reached{% endif %}">
+            <div class="goal-top">
+                <h2><a href="{% url 'goal' g.id %}">{{ g.name }}</a></h2>
+                <span class="chip">{{ g.get_category_display }}</span>
+            </div>
+            {% if g.why %}<p class="why">{{ g.why }}</p>{% endif %}
+            {% if g.deadline %}<p class="due">{% if g.done %}Termen: {{ g.deadline|data_ro }}{% elif g.overdue %}Termenul ({{ g.deadline|data_ro }}) a trecut. Îl poți muta oricând.{% else %}Până la {{ g.deadline|data_ro }}{% endif %}</p>{% endif %}
+            <div class="bar" role="progressbar" aria-valuenow="{{ g.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres: {{ g.name }}"><span style="width: {{ g.progress }}%"></span></div>
+            <p class="meta"><strong>{% if g.done %}Atins{% else %}{{ g.progress }}%{% endif %}</strong>{% if g.steps_total %} · {{ g.steps_done }} din {{ g.steps_total }} pași{% endif %} <a href="{% url 'goal' g.id %}">Deschide</a></p>
+        </article>
+    {% empty %}
+        <p class="goals-empty">{% if all_count %}Niciun obiectiv aici.{% else %}Încă nu ai niciun obiectiv. Începe cu unul singur, care contează cu adevărat pentru tine.{% endif %}</p>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}
