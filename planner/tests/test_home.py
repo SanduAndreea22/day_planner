@@ -136,3 +136,20 @@ def test_demo_is_public_and_saves_nothing(client):
     assert "<form" not in html                # nothing can be posted
     assert "csrfmiddlewaretoken" not in html
     assert Day.objects.count() == before
+
+
+@pytest.mark.django_db
+def test_menu_is_grouped_and_every_page_is_still_linked(client, django_user_model):
+    user = django_user_model.objects.create_user(username="menu", password="pass12345")
+    client.force_login(user)
+    html = client.get(reverse("home")).content.decode()
+    groups = ["Planificare", "Viața ta", "Scris", "Privire de ansamblu", "Contul tău"]
+    positions = [html.index(f'<span class="nav-group">{g}</span>') for g in groups]
+    assert positions == sorted(positions)
+    for name in ("habits", "routines", "goals", "challenges", "projects", "bucket", "meals", "workouts", "trips",
+                 "courses", "library", "notes", "brain_dump", "journal", "week", "year", "search"):
+        assert f'href="{reverse(name)}"' in html, name
+    # each link sits under its own group heading
+    assert positions[0] < html.index(f'href="{reverse("goals")}" class="nav-item"') < positions[1]
+    assert positions[1] < html.index(f'href="{reverse("trips")}" class="nav-item"') < positions[2]
+    assert positions[2] < html.index(f'href="{reverse("journal")}" class="nav-item"') < positions[3]

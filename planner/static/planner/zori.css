@@ -52,7 +52,8 @@ button.nav-item.logout { background: none; border: none; font: inherit; font-siz
     .nav-mobile-cta { display: inline-block; }
     .nav-logo { font-size: 1.5rem; }
     .nav-menu { flex-direction: column; align-items: stretch; flex: 1 1 100%; width: 100%; display: none; margin: 0.6rem 0 0.4rem; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
-    .nav-menu.open { display: flex; }
+    .nav-menu.open { display: flex; flex-wrap: nowrap; max-height: calc(100vh - 10rem); overflow-y: auto; overscroll-behavior: contain; }
+    .nav-menu.open > * { flex-shrink: 0; }
     .nav-item { width: 100%; padding: 0.8rem 1rem; text-align: left; }
     .nav-group { display: block; margin: 0.8rem 0 0.2rem 1rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
 }

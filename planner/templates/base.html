@@ -34,15 +34,18 @@
                     <a href="{% url 'home' %}" class="nav-item" {% if request.path == '/' %}aria-current="page"{% endif %}>Azi</a>
                     <a href="{{ habits_url }}" class="nav-item" {% if request.path == habits_url %}aria-current="page"{% endif %}>Obiceiuri</a>
                     <a href="{{ routines_url }}" class="nav-item" {% if request.path == routines_url %}aria-current="page"{% endif %}>Rutine</a>
-                    <a href="{{ meals_url }}" class="nav-item" {% if '/mese/' in request.path or '/retete/' in request.path %}aria-current="page"{% endif %}>Mese și rețete</a>
-                    <a href="{{ workouts_url }}" class="nav-item" {% if '/antrenamente/' in request.path %}aria-current="page"{% endif %}>Antrenamente</a>
+                    <span class="nav-group">Planificare</span>
                     <a href="{{ goals_url }}" class="nav-item" {% if '/obiective/' in request.path %}aria-current="page"{% endif %}>Obiective</a>
                     <a href="{{ challenges_url }}" class="nav-item" {% if '/provocari/' in request.path %}aria-current="page"{% endif %}>Provocări</a>
-                    <a href="{{ trips_url }}" class="nav-item" {% if '/calatorii/' in request.path %}aria-current="page"{% endif %}>Călătorii</a>
-                    <a href="{{ bucket_url }}" class="nav-item" {% if '/bucket-list/' in request.path %}aria-current="page"{% endif %}>Bucket list</a>
                     <a href="{{ projects_url }}" class="nav-item" {% if '/proiecte/' in request.path %}aria-current="page"{% endif %}>Proiecte</a>
+                    <a href="{{ bucket_url }}" class="nav-item" {% if '/bucket-list/' in request.path %}aria-current="page"{% endif %}>Bucket list</a>
+                    <span class="nav-group">Viața ta</span>
+                    <a href="{{ meals_url }}" class="nav-item" {% if '/mese/' in request.path or '/retete/' in request.path %}aria-current="page"{% endif %}>Mese și rețete</a>
+                    <a href="{{ workouts_url }}" class="nav-item" {% if '/antrenamente/' in request.path %}aria-current="page"{% endif %}>Antrenamente</a>
+                    <a href="{{ trips_url }}" class="nav-item" {% if '/calatorii/' in request.path %}aria-current="page"{% endif %}>Călătorii</a>
                     <a href="{{ courses_url }}" class="nav-item" {% if '/invatare/' in request.path %}aria-current="page"{% endif %}>Învățare</a>
                     <a href="{{ library_url }}" class="nav-item" {% if '/biblioteca/' in request.path %}aria-current="page"{% endif %}>Bibliotecă</a>
+                    <span class="nav-group">Scris</span>
                     <a href="{{ notes_url }}" class="nav-item" {% if '/note/' in request.path %}aria-current="page"{% endif %}>Note</a>
                     <a href="{{ dump_url }}" class="nav-item" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>
                     <a href="{{ journal_url }}" class="nav-item" {% if '/jurnal/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>

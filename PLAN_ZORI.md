@@ -64,6 +64,6 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Următorul pas
 
-**Pagina 19: Casă.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (treburi pe zile/săptămâni? curățenie pe camere? reparații? facturi nu, e teren de bani), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu. **Meniul are 16 intrări: propune-i din nou gruparea (Zi de zi / Obiective / Corp / Viață) și fă-o dacă acceptă, într-un pas separat.**
+**Pagina 19: Casă.** Conform regulii 2, întreab-o întâi pe Andreea ce vrea să cuprindă (treburi pe zile/săptămâni? curățenie pe camere? reparații? facturi nu, e teren de bani), apoi construiește. Paginile 14 (Ciclu) și 15 (Bani) rămân la final, odată cu textele legale: semafor roșu. **Meniul e grupat (făcut): Azi/Obiceiuri/Rutine, Planificare, Viața ta, Scris, Privire de ansamblu, Contul tău. Pagina nouă se pune în grupul potrivit din `base.html`.**
 
 Apoi, în ordine: ...
