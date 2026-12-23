@@ -20,7 +20,7 @@ class UserProfile(models.Model):
     evening_reminder_time = models.TimeField(
         null=True,
         blank=True,
-        help_text="Optional daily reminder time for evening reflection."
+        help_text="Ora opțională pentru reamintirea zilnică a reflecției de seară."
     )
 
     last_evening_reminder_sent_at = models.DateTimeField(null=True, blank=True)
@@ -290,11 +290,11 @@ class BillingEvent(models.Model):
     """
 
     class Outcome(models.TextChoices):
-        APPLIED = "applied", "Applied"
-        IGNORED = "ignored", "Ignored (not relevant)"
-        STALE = "stale", "Ignored (older than what we already know)"
-        UNKNOWN_USER = "unknown_user", "No matching account"
-        DUPLICATE_SUBSCRIPTION = "duplicate_subscription", "Second live subscription for one account (needs a look)"
+        APPLIED = "applied", "Aplicat"
+        IGNORED = "ignored", "Ignorat (nu e relevant)"
+        STALE = "stale", "Ignorat (mai vechi decât ce știm deja)"
+        UNKNOWN_USER = "unknown_user", "Niciun cont potrivit"
+        DUPLICATE_SUBSCRIPTION = "duplicate_subscription", "Al doilea abonament activ pe același cont (trebuie verificat)"
 
     event_id = models.CharField(max_length=255, unique=True)
     event_type = models.CharField(max_length=100)
