@@ -4,83 +4,87 @@
 
 {% block content %}
 <div class="legal-card">
-    <h1 class="title-gradient">Termeni și condiții</h1>
-    <p class="updated-date">Ultima actualizare: 30 iulie 2026</p>
-    <nav class="toc" aria-label="Cuprins"><p class="toc-title">Cuprins</p><ol><li><a href="#s1">Ce este Zori</a></li><li><a href="#s2">Contul tău</a></li><li><a href="#s3">Utilizare acceptabilă</a></li><li><a href="#s4">Serviciul azi și în viitor</a></li><li><a href="#s5">Conținutul tău</a></li><li><a href="#s6">Serviciu „ca atare"</a></li><li><a href="#s7">Încetarea</a></li><li><a href="#s8">Modificarea termenilor</a></li><li><a href="#s9">Legea aplicabilă</a></li><li><a href="#s10">Contact</a></li></ol></nav>
+    <h1>Termeni și <em>condiții</em></h1>
+    <p class="updated-date">Ultima actualizare: 23 decembrie 2026</p>
+    <nav class="toc" aria-label="Cuprins"><p class="toc-title">Cuprins</p><ol><li><a href="#s1">Ce este Zori</a></li><li><a href="#s2">Contul tău</a></li><li><a href="#s3">Perioada de probă și abonamentul</a></li><li><a href="#s4">Anulare și rambursare</a></li><li><a href="#s5">Utilizare corectă</a></li><li><a href="#s6">Conținutul tău</a></li><li><a href="#s7">Disponibilitate și răspundere</a></li><li><a href="#s8">Încetarea</a></li><li><a href="#s9">Modificări și lege aplicabilă</a></li><li><a href="#s10">Contact</a></li></ol></nav>
 
     <p>
-        Acești termeni reglementează utilizarea aplicației Zori, administrată de Andreea Sandu. În acești termeni, „noi" înseamnă Andreea Sandu. Prin crearea
-        unui cont, ești de acord cu acești termeni. Dacă nu ești de acord, te rugăm să nu folosești aplicația.
+        Acești termeni se aplică folosirii aplicației Zori, oferită de Andreea Sandu [de completat: forma de organizare și CUI, dacă există]
+        („noi"). Când îți creezi un cont, ești de acord cu ei și cu <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>.
+        Dacă nu ești de acord, te rugăm să nu folosești aplicația.
     </p>
 
     <h2 id="s1">1. Ce este Zori</h2>
     <p>
-        Zori este un instrument personal de jurnal și de planificare a zilei, centrat pe bunăstarea
-        emoțională. <strong>Nu</strong> este un dispozitiv medical, un serviciu de terapie și nu înlocuiește
-        sfatul unui specialist în sănătate mintală sau al unui medic. Dacă ești în criză, te rugăm să contactezi un
-        specialist calificat sau serviciile de urgență din zona ta.
+        Zori e un planner online pentru viața de zi cu zi: obiceiuri, rutine, obiective, proiecte, note, jurnal, mese, antrenamente,
+        călătorii, casă, cumpărături, oameni importanți și buget. <strong>Nu</strong> este un serviciu medical, de terapie sau de consultanță financiară
+        și nu înlocuiește sfatul unui specialist. Paginile despre somn, dispoziție și bani sunt doar unelte de notat.
     </p>
 
     <h2 id="s2">2. Contul tău</h2>
     <ul>
-        <li>Trebuie să furnizezi o adresă de email validă și să îți păstrezi parola confidențială.</li>
-        <li>Trebuie să ai cel puțin 16 ani pentru a crea un cont.</li>
-        <li>Un singur cont pe persoană. Ești responsabil(ă) pentru toată activitatea din contul tău.</li>
-        <li>Îți poți șterge definitiv contul oricând din pagina de profil.</li>
+        <li>Ai nevoie de o adresă de email validă și de o parolă pe care o ții doar pentru tine.</li>
+        <li>Trebuie să ai cel puțin 16 ani.</li>
+        <li>Un cont pentru o singură persoană. Răspunzi pentru tot ce se întâmplă în contul tău.</li>
+        <li>Îți poți șterge contul oricând din profil.</li>
     </ul>
 
-    <h2 id="s3">3. Utilizare acceptabilă</h2>
-    <p>Ești de acord să nu:</p>
+    <h2 id="s3">3. Perioada de probă și abonamentul</h2>
+    <p>
+        La crearea contului primești o perioadă de probă gratuită, cu acces la tot, fără să ți se ceară un card.
+        După ce se termină, ai nevoie de un abonament ca să continui: până atunci accesul la aplicație e pus pe pauză. Datele tale nu se șterg
+        și le poți descărca oricând.
+    </p>
+    <p>
+        Abonamentul costă [PREȚ] și se plătește [de completat: lunar sau anual]. Se reînnoiește automat până îl anulezi.
+        Plata se face pe pagina sigură Stripe. Noi nu vedem și nu păstrăm datele cardului. Prețul include TVA dacă e cazul. [de completat]
+    </p>
+
+    <h2 id="s4">4. Anulare și rambursare</h2>
     <ul>
-        <li>Folosești aplicația pentru ceva ilegal sau pentru a face rău altora, a-i hărțui sau a te da drept altă persoană.</li>
-        <li>Încerci să obții acces neautorizat la alte conturi sau la infrastructura aplicației.</li>
-        <li>Perturbi funcționarea normală a serviciului (de exemplu prin abuz automatizat sau extragere automată de date).</li>
+        <li>Poți anula oricând din pagina de abonament. Păstrezi accesul până la sfârșitul perioadei deja plătite și nu mai ești taxat după aceea.</li>
+        <li>Rambursări: [de completat: numărul de zile și condițiile]. Dacă ai drept de retragere conform legii, îl respectăm. Pentru conținut digital, legea prevede reguli speciale. [de completat]</li>
+        <li>Dacă o plată eșuează, accesul se pune pe pauză până actualizezi metoda de plată. Datele rămân în siguranță.</li>
     </ul>
 
-    <h2 id="s4">4. Serviciul azi și în viitor</h2>
+    <h2 id="s5">5. Utilizare corectă</h2>
+    <p>Te rugăm să nu:</p>
+    <ul>
+        <li>folosești aplicația pentru ceva ilegal sau ca să faci rău altcuiva;</li>
+        <li>încerci să intri în conturile altora sau în sistemele noastre;</li>
+        <li>încarci aplicația în mod abuziv (de exemplu cu scripturi sau extragere automată de date);</li>
+        <li>notezi la „Oamenii mei" date sensibile despre alte persoane, fără motiv.</li>
+    </ul>
+
+    <h2 id="s6">6. Conținutul tău</h2>
     <p>
-        În prezent, aplicația este gratuită. Este posibil să introducem în viitor planuri plătite opționale, cu
-        funcții suplimentare. Dacă o facem, vom prezenta clar termeni separați de preț înainte să ți se ceară
-        să plătești ceva, iar folosirea funcțiilor gratuite va rămâne posibilă.
+        Tot ce scrii în Zori rămâne al tău. Nu îl citim în alt scop decât să ți-l arătăm și să rezolvăm o problemă tehnică
+        la cererea ta, și nu îl dăm altora, în afară de furnizorii din Politica de confidențialitate care ne ajută să rulăm aplicația.
+        Ne dai doar permisiunea tehnică de a-l păstra și de a-l afișa în contul tău.
     </p>
 
-    <h2 id="s5">5. Conținutul tău</h2>
+    <h2 id="s7">7. Disponibilitate și răspundere</h2>
     <p>
-        Tot ce scrii în însemnările din jurnal rămâne al tău. Nu pretindem nicio proprietate asupra lui,
-        nu îl citim în alt scop decât să ți-l arătăm înapoi și nu îl împărtășim
-        cu terți, în afară de furnizorii de servicii enumerați în
-        <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>, care ne ajută să rulăm aplicația.
+        Zori e un proiect mic, construit cu grijă, dar nu putem promite că va funcționa mereu fără întreruperi sau erori.
+        Îți recomandăm să îți descarci periodic datele. În măsura permisă de lege, nu răspundem pentru pierderi rezultate din folosirea aplicației
+        sau din imposibilitatea de a o folosi. Asta nu limitează drepturile pe care ți le dă legea ca persoană care cumpără un serviciu.
     </p>
 
-    <h2 id="s6">6. Serviciu „ca atare"</h2>
+    <h2 id="s8">8. Încetarea</h2>
     <p>
-        Zori este oferită „ca atare", fără garanții de niciun fel. Fiind un proiect mic,
-        administrat independent, nu putem garanta că serviciul va fi mereu disponibil,
-        fără erori sau fără întreruperi. Nu răspundem pentru nicio pierdere rezultată din utilizarea aplicației sau
-        din imposibilitatea de a o folosi.
+        Poți înceta oricând să folosești Zori și îți poți șterge contul. Putem suspenda sau închide conturile care încalcă acești termeni
+        și te anunțăm când e posibil.
     </p>
 
-    <h2 id="s7">7. Încetarea</h2>
+    <h2 id="s9">9. Modificări și lege aplicabilă</h2>
     <p>
-        Poți înceta să folosești aplicația și îți poți șterge contul oricând. Putem suspenda sau
-        închide conturile care încalcă acești termeni.
-    </p>
-
-    <h2 id="s8">8. Modificarea termenilor</h2>
-    <p>
-        Putem actualiza acești termeni din când în când. Dacă facem modificări importante, vom actualiza data
-        „ultimei actualizări" de mai sus. Dacă folosești aplicația în continuare după modificări, înseamnă că accepți termenii actualizați.
-    </p>
-
-    <h2 id="s9">9. Legea aplicabilă</h2>
-    <p>
-        Acești termeni sunt guvernați de legile României.
+        Putem actualiza acești termeni. Dacă schimbarea e importantă, schimbăm data de sus.
+        Dacă nu ești de acord, îți poți anula abonamentul sau șterge contul. Termenii sunt guvernați de legea română.
     </p>
 
     <h2 id="s10">10. Contact</h2>
     <p>
-        Ai întrebări despre acești termeni? Scrie-ne la
-        <a href="mailto:lexu22deea@gmail.com">lexu22deea@gmail.com</a>.
+        Ai o întrebare? Scrie la <a href="mailto:lexu22deea@gmail.com">lexu22deea@gmail.com</a>.
     </p>
 </div>
 {% endblock %}
