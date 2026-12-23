@@ -43,7 +43,7 @@ class RegisterForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             raise ValidationError("Există deja un cont cu acest email. Încearcă să intri în cont.")
         return email
 
@@ -102,10 +102,10 @@ class EmailAuthenticationForm(forms.Form):
         if not email or not password:
             raise ValidationError("Scrie și emailul, și parola.")
 
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist as exc:
-            raise ValidationError("Email sau parolă greșită.") from exc
+        # The database allows one account per address (any letter case), so this finds at most one.
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            raise ValidationError("Email sau parolă greșită.")
 
         user = authenticate(username=user.username, password=password)
 

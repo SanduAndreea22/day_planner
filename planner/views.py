@@ -128,12 +128,17 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         # Account and trial are created together: never an account without its trial dates.
-        with transaction.atomic():
-            user = form.save()
-            Subscription.start_trial(user)
-        login(request, user)
-        UserProfile.objects.update_or_create(user=user, defaults={"welcome_done": False})
-        return redirect("welcome")
+        try:
+            with transaction.atomic():
+                user = form.save()
+                Subscription.start_trial(user)
+        except IntegrityError:
+            # Two sign-ups with the same address arrived at once; the database let only one through.
+            form.add_error("email", "Există deja un cont cu acest email. Încearcă să intri în cont.")
+        else:
+            login(request, user)
+            UserProfile.objects.update_or_create(user=user, defaults={"welcome_done": False})
+            return redirect("welcome")
 
     return render(request, "planner/auth/register.html", {"form": form})
 
