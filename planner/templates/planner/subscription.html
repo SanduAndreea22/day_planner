@@ -19,19 +19,19 @@
     {% endif %}
 
     {% if state.status == "trialing" %}
-        <p class="updated-date">Perioada ta de probă e activă până pe <strong>{{ state.trial_ends_at|data_ro }}</strong>
-            (mai ai {{ state.trial_days_left }} {{ state.trial_days_left|pluralize:"zi,zile" }}).</p>
+        <p class="updated-date">Perioada ta de probă e activă până la <strong>{{ state.trial_ends_at|data_ro }}</strong>
+            (mai ai {{ state.trial_days_left|zile }}).</p>
         <p>Pe perioada de probă ai acces la tot în Zori.</p>
     {% elif state.status == "active" %}
         <p class="updated-date">Abonamentul tău e activ{% if state.current_period_end %} și se reînnoiește pe <strong>{{ state.current_period_end|data_ro }}</strong>{% endif %}.</p>
     {% elif state.status == "canceled" and state.has_access %}
-        <p class="updated-date">Abonamentul tău e anulat și nu se va reînnoi. Ai acces complet până pe <strong>{{ state.current_period_end|data_ro }}</strong>.</p>
+        <p class="updated-date">Abonamentul tău e anulat și nu se va reînnoi. Ai acces complet până la <strong>{{ state.current_period_end|data_ro }}</strong>.</p>
     {% elif state.status == "past_due" %}
         <p class="updated-date">Ultima plată nu a trecut, așa că accesul e pus pe pauză până actualizezi metoda de plată.</p>
     {% elif state.status == "none" %}
         <p class="updated-date">Contul ăsta nu are încă o perioadă de probă sau un abonament.</p>
     {% elif state.ended == "subscription" %}
-        <p class="updated-date">Abonamentul tău s-a încheiat{% if state.current_period_end %} (a fost plătit până pe <strong>{{ state.current_period_end|data_ro }}</strong>){% endif %}. The journal is paused until you subscribe again.</p>
+        <p class="updated-date">Abonamentul tău s-a încheiat{% if state.current_period_end %} (a fost plătit până la <strong>{{ state.current_period_end|data_ro }}</strong>){% endif %}. The journal is paused until you subscribe again.</p>
     {% else %}
         <p class="updated-date">Perioada ta de probă s-a încheiat{% if state.trial_ends_at %} pe <strong>{{ state.trial_ends_at|data_ro }}</strong>{% endif %}. Jurnalul e pus pe pauză până te abonezi.</p>
     {% endif %}

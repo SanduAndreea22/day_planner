@@ -447,7 +447,7 @@ def set_day_color(request):
     if color:
         updated = Day.objects.filter(id=day.id, is_closed=False).update(color=color)
         if updated:
-            messages.success(request, "Saved: day color")
+            messages.success(request, "Culoarea zilei a fost salvată.")
     return redirect_to_day(day)
 
 
@@ -465,7 +465,7 @@ def set_day_mood(request):
         updated = Day.objects.filter(id=day.id, is_closed=False).update(mood=mood)
         if updated:
             if not _is_ajax(request):
-                messages.success(request, "Saved: mood")
+                messages.success(request, "Dispoziția a fost salvată.")
         else:
             return _done(request, day, ok=False, error="closed")
     return _done(request, day)
@@ -479,7 +479,7 @@ def update_day_text(request):
     day.notes = request.POST.get("notes", "")[:NOTES_MAX]
     day.save(update_fields=["notes"])
     if not _is_ajax(request):
-        messages.success(request, "Saved: journal entry")
+        messages.success(request, "Jurnalul a fost salvat.")
     return _done(request, day)
 
 
@@ -1042,7 +1042,7 @@ def habits_view(request):
                 if Habit.objects.filter(user=request.user).count() >= MAX_HABITS_TOTAL:
                     messages.error(request, "Ai atins limita de obiceiuri, cele puse deoparte incluse. Șterge unul vechi mai întâi.")
                 elif Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
-                    messages.error(request, f"Sunt destule pentru moment: cel mult {MAX_HABITS} obiceiuri deodată.")
+                    messages.error(request, f"Ai atins limita de {MAX_HABITS} de obiceiuri active. Pune unul deoparte sau șterge-l mai întâi.")
                 else:
                     Habit.objects.create(user=request.user, name=name, target=target)
                     messages.success(request, "Obiceiul a fost adăugat.")
@@ -1173,7 +1173,7 @@ def restore_habit(request, habit_id):
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             if Habit.objects.filter(user=request.user, archived=False).count() >= MAX_HABITS:
-                messages.error(request, f"Sunt destule pentru moment: cel mult {MAX_HABITS} obiceiuri deodată.")
+                messages.error(request, f"Ai atins limita de {MAX_HABITS} de obiceiuri active. Pune unul deoparte sau șterge-l mai întâi.")
             else:
                 habit.archived = False
                 habit.save(update_fields=["archived"])
@@ -3244,7 +3244,7 @@ def project_step_add(request, project_id):
             Project.objects.select_for_update().get(pk=project.pk)
             count = project.steps.count()
             if count >= MAX_PROJECT_STEPS:
-                messages.error(request, f"Cel mult {MAX_PROJECT_STEPS} pași într-un proiect. Poate merită împărțit în două proiecte.")
+                messages.error(request, f"Cel mult {MAX_PROJECT_STEPS} de pași într-un proiect. Poate merită împărțit în două proiecte.")
             else:
                 ProjectStep.objects.create(project=project, text=text, position=count)
         _sync_project_progress(project)
@@ -3437,7 +3437,7 @@ def checkout_view(request):
     """Send the user to Stripe's payment page. Grants nothing: only the webhook does."""
     state = billing.get_state(request.user)
     if not settings.BILLING_CHECKOUT_ENABLED:
-        messages.info(request, "Subscribing isn’t available yet.")
+        messages.info(request, "Abonarea nu e disponibilă încă.")
         return redirect("subscription")
     if not state.can_subscribe:
         messages.info(request, "Ai deja un abonament. Îl poți gestiona mai jos.")

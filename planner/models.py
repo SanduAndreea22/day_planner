@@ -131,7 +131,7 @@ class TimeBlock(models.Model):
     def clean(self):
         if self.start_time and self.end_time and self.end_time <= self.start_time:
             raise ValidationError(
-                "End time must be after start time."
+                "Ora de sfârșit trebuie să vină după ora de început."
             )
 
 class Feedback(models.Model):

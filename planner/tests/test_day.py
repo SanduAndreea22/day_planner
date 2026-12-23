@@ -62,7 +62,7 @@ def test_update_day_text(client, django_user_model):
     day.refresh_from_db()
     assert day.notes == "Some notes"
     messages = list(response.context["messages"])
-    assert any("Saved" in str(m) for m in messages)
+    assert any("salvat" in str(m) for m in messages)
 
 
 @pytest.mark.django_db

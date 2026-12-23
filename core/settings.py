@@ -65,6 +65,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "planner.context_processors.billing",
+                "planner.context_processors.contact",
             ],
         },
     },
@@ -167,6 +168,9 @@ TRIAL_DAYS = parse_int("TRIAL_DAYS", os.getenv("TRIAL_DAYS"), default=30, minimu
 # Master switch for the paywall. OFF by default: while it is off the app behaves
 # exactly as before and nobody is ever blocked. Turn it on (BILLING_ENFORCED=True)
 # only after payments work, so a user whose trial ended has a way to subscribe.
+# Public contact address shown on the login, landing and legal pages. Override with CONTACT_EMAIL.
+CONTACT_EMAIL = (os.getenv("CONTACT_EMAIL") or "lexu22deea@gmail.com").strip()
+
 BILLING_ENFORCED = parse_bool("BILLING_ENFORCED", os.getenv("BILLING_ENFORCED"))
 
 # Whether the Subscribe button may start a real checkout. Stays off until payments exist.

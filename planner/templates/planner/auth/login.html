@@ -42,7 +42,7 @@
     <script>document.getElementById("show-password").addEventListener("change",function(e){document.querySelectorAll('.auth-form input[name^="password"]').forEach(function(i){i.type=e.target.checked?"text":"password";});});</script>
 
     <div class="auth-recovery" role="note">
-        <p><strong>Ai uitat parola?</strong> Resetarea automată nu e disponibilă încă. Scrie-ne la <a href="mailto:lexu22deea@gmail.com" class="accent-link">lexu22deea@gmail.com</a> și te ajutăm.</p>
+        <p><strong>Ai uitat parola?</strong> Resetarea automată nu e disponibilă încă. Scrie-ne la <a href="mailto:{{ contact_email }}" class="accent-link">{{ contact_email }}</a> și te ajutăm.</p>
     </div>
 
     <p class="muted auth-footer">

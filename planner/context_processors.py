@@ -12,3 +12,8 @@ def billing(request):
     if state is None:
         return {}
     return {"billing": state, "billing_locked": state.locked}
+
+
+def contact(request):
+    """The public contact address, set once in settings (CONTACT_EMAIL)."""
+    return {"contact_email": settings.CONTACT_EMAIL}

@@ -66,3 +66,36 @@ def test_signed_in_menu_uses_romanian_names(client, django_user_model):
         assert old not in html, old
     for new in ("Gânduri", "Lista de vise", "Părerea ta"):
         assert new in html, new
+
+
+@pytest.mark.django_db
+def test_contact_email_comes_from_one_setting(client, settings):
+    settings.CONTACT_EMAIL = "contact@zori.example"
+    for name in ("home", "login", "privacy_policy", "terms"):
+        html = client.get(reverse(name)).content.decode()
+        assert "contact@zori.example" in html, name
+        assert "lexu22deea" not in html, name
+
+
+@pytest.mark.django_db
+def test_saving_day_color_mood_and_journal_confirm_in_romanian():
+    from pathlib import Path
+    src = Path("planner/views.py").read_text(encoding="utf-8")
+    for english in ("Saved: ", "Subscribing isn", "End time must"):
+        assert english not in src
+    assert "End time must" not in Path("planner/models.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("days, expected", [(30, "mai ai 30 de zile"), (12, "mai ai 12 zile"), (1, "mai ai 1 zi")])
+def test_trial_days_use_de_from_twenty_up(client, django_user_model, days, expected):
+    from datetime import timedelta
+    from django.utils import timezone
+    from planner.models import Subscription
+    user = django_user_model.objects.create_user("tr", email="tr@example.com", password="pw-12345-pw")
+    now = timezone.now()
+    Subscription.objects.create(user=user, status=Subscription.Status.TRIALING, trial_started_at=now,
+                                trial_ends_at=now + timedelta(days=days - 1, hours=12))
+    client.force_login(user)
+    html = client.get(reverse("subscription")).content.decode()
+    assert expected in html and "până pe" not in html

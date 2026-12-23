@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load planner_extras %}<!DOCTYPE html>
 <html lang="ro">
 <head>
     {% load static %}
@@ -75,7 +75,7 @@
 
     <div class="shell-main">
     {% if billing.show_trial_warning %}
-    <div class="trial-banner" role="status">Perioada ta de probă se termină în {{ billing.trial_days_left }} {% if billing.trial_days_left == 1 %}zi{% else %}zile{% endif %}. <a href="{% url 'subscription' %}">Vezi abonamentul</a></div>
+    <div class="trial-banner" role="status">Perioada ta de probă se termină în {{ billing.trial_days_left|zile }}. <a href="{% url 'subscription' %}">Vezi abonamentul</a></div>
     {% endif %}
 
     <main class="app-main" id="main">
