@@ -110,15 +110,29 @@ def test_auth_error_messages_are_plain(client):
 
 
 @pytest.mark.django_db
-def test_login_locks_after_repeated_failures_per_account(client, settings):
+def test_login_locks_only_the_attacking_address(client, settings):
     from django.core.cache import cache
-    settings.NUM_PROXIES = 1  # behind one trusted proxy, the last forwarded address is the caller's
+    settings.NUM_PROXIES = 1
     cache.clear()
     User.objects.create_user(username="lk", email="lk@example.com", password="ParolaTare123!")
-    for i in range(10):
-        # a different IP each time must not reset the per-account counter
-        client.post(reverse("login"), {"email": "lk@example.com", "password": "bad"}, HTTP_X_FORWARDED_FOR=f"10.0.0.{i}")
-    r = client.post(reverse("login"), {"email": "lk@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.9.9.9", follow=True)
+    for _ in range(10):
+        client.post(reverse("login"), {"email": "lk@example.com", "password": "bad"}, HTTP_X_FORWARDED_FOR="10.0.0.1")
+    locked = client.post(reverse("login"), {"email": "lk@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.0.0.1", follow=True)
+    assert "Prea multe încercări" in locked.content.decode()
+    # the real owner, from another address, can still sign in
+    ok = client.post(reverse("login"), {"email": "lk@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.9.9.9")
+    assert ok.status_code == 302 and "_auth_user_id" in client.session
+    cache.clear()
+
+
+@pytest.mark.django_db
+def test_login_locks_when_many_addresses_guess_one_account(client, settings):
+    from django.core.cache import cache
+    settings.NUM_PROXIES = 1
+    cache.clear()
+    User.objects.create_user(username="lk2", email="lk2@example.com", password="ParolaTare123!")
+    cache.set("loginfail:lk2@example.com", 50, 900)
+    r = client.post(reverse("login"), {"email": "lk2@example.com", "password": "ParolaTare123!"}, HTTP_X_FORWARDED_FOR="10.8.8.8", follow=True)
     assert "Prea multe încercări greșite" in r.content.decode()
     cache.clear()
 

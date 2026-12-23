@@ -22,7 +22,7 @@ ALWAYS_ALLOWED_URL_NAMES = frozenset({
     "guide", "privacy_policy", "terms", "demo",
 })
 # Not served by the app's own URL names: the Django admin.
-ALWAYS_ALLOWED_PATH_PREFIXES = ("/admin/",)
+ALWAYS_ALLOWED_PATH_PREFIXES = ("/" + settings.ADMIN_URL,)
 
 
 @dataclass(frozen=True)

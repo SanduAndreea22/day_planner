@@ -13,13 +13,17 @@ class QuoteAdmin(admin.ModelAdmin):
 
 @admin.register(Day)
 class DayAdmin(admin.ModelAdmin):
+    # The day's notes are personal writing: never shown here.
+    exclude = ("notes",)
     list_display = ("user", "date", "mood", "is_closed")
     list_filter = ("is_closed", "mood")
     date_hierarchy = "date"
 
 @admin.register(TimeBlock)
 class TimeBlockAdmin(admin.ModelAdmin):
-    list_display = ("title", "day", "start_time", "end_time", "completed")
+    # Free text the person wrote: the admin shows that a block exists, never its title.
+    list_display = ("day", "start_time", "end_time", "completed")
+    exclude = ("title",)
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -28,7 +32,9 @@ class UserProfileAdmin(admin.ModelAdmin):
 
 @admin.register(EveningReflection)
 class EveningReflectionAdmin(admin.ModelAdmin):
+    # Personal writing: the admin shows that a reflection exists, never its text.
     list_display = ("day", "created_at")
+    exclude = ("drain", "small_win")
 
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
@@ -45,8 +51,10 @@ class HabitAdmin(admin.ModelAdmin):
 
 @admin.register(BrainDumpItem)
 class BrainDumpItemAdmin(admin.ModelAdmin):
-    list_display = ("text", "user", "kind", "done")
+    # Personal writing: the admin shows that an item exists, never its text.
+    list_display = ("user", "kind", "done")
     list_filter = ("kind", "done")
+    exclude = ("text",)
 
 
 @admin.register(Subscription)

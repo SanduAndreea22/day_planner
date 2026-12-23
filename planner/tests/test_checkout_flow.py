@@ -294,14 +294,12 @@ def test_if_stripe_cannot_be_reached_the_account_is_kept_and_the_user_told(clien
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("setup", ["trial", "expired_trial", "ended_plan"])
+@pytest.mark.parametrize("setup", ["trial", "expired_trial"])
 def test_accounts_without_a_live_plan_delete_without_calling_stripe(client, user, stripe, django_user_model, setup):
     if setup == "trial":
         make(user)
-    elif setup == "expired_trial":
-        expired(user)
     else:
-        make(user, status=S.EXPIRED, provider_subscription_id="sub_old", current_period_end=timezone.now() - timedelta(days=1))
+        expired(user)
     stripe.error = stripe_gateway.GatewayError("must not be called")
     _delete(client, user)
     assert not django_user_model.objects.filter(pk=user.pk).exists()
@@ -321,3 +319,21 @@ def test_csp_lets_the_forms_go_to_stripe_and_nothing_else_changed(client, user, 
     csp = logged_in(client, user).get(reverse("subscription"))["Content-Security-Policy"]
     assert "form-action 'self' https://checkout.stripe.com https://billing.stripe.com" in csp
     assert "script-src 'self' 'unsafe-inline'" in csp and "connect-src 'self'" in csp and "stripe.com" not in csp.split("script-src")[1].split(";")[0]
+
+
+@pytest.mark.django_db
+def test_deleting_account_cancels_stripe_even_if_local_clock_says_expired(client, django_user_model, monkeypatch):
+    from datetime import timedelta
+    from django.utils import timezone
+    from planner.models import Subscription
+    user = django_user_model.objects.create_user("exp", email="exp@example.com", password="ParolaTare123!")
+    sub = Subscription.start_trial(user)
+    sub.provider_subscription_id = "sub_still_billing"
+    sub.status = Subscription.Status.EXPIRED
+    sub.save()
+    cancelled = []
+    monkeypatch.setattr("planner.views.stripe_gateway.cancel_subscription", lambda sid: cancelled.append(sid))
+    client.force_login(user)
+    client.post(reverse("delete_account"), {"password": "ParolaTare123!", "confirm_text": "sterge"})
+    assert cancelled == ["sub_still_billing"]
+    assert not django_user_model.objects.filter(pk=user.pk).exists()

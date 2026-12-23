@@ -24,7 +24,7 @@ from django.views.decorators.http import require_POST
 from . import billing, stripe_gateway, webhooks
 from .models import (
     Day, TimeBlock, Quote, EveningReflection, UserProfile, Subscription,
-    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem, Person, MonthIncome, BudgetLine, Expense,
+    Habit, HabitLog, BrainDumpItem, JournalEntry, WeekPriority, SleepLog, Routine, RoutineStep, RoutineStepLog, Project, ProjectStep, Note, YearPlan, MonthTheme, YearGoal, Goal, GoalStep, BucketItem, Challenge, ChallengeLog, Workout, Recipe, MealEntry, Book, Course, Lesson, Trip, PackingItem, Chore, RepairItem, ShoppingItem, Person, MonthIncome, BudgetLine, Expense, Feedback,
 )
 from .braindump import split_dump, classify, MAX_ITEMS_PER_USER, _plain
 from .journal_questions import question_for
@@ -36,7 +36,7 @@ from . import money
 from .ro import date_ro, WEEKDAYS, greeting, MONTHS
 from .habit_stats import streak_numbers, today_overview, month_grid, parse_month, previous_month, next_month
 from .forms import RegisterForm, EmailAuthenticationForm, TimeBlockForm, ProfileForm, FeedbackForm
-from .decorators import ratelimit_post
+from .decorators import _client_ip, ratelimit_post
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +58,9 @@ MIN_DAY = date(2025, 11, 1)      # same floor the calendar already uses
 MAX_DAYS_AHEAD = 366
 NOTES_MAX = 10000
 REFLECTION_MAX = 5000
-LOGIN_FAIL_LIMIT = 10
+MAX_FEEDBACK_PER_USER = 50     # messages kept per person, so the table can't be filled
+LOGIN_FAIL_LIMIT = 10            # wrong passwords per account from one address
+LOGIN_FAIL_LIMIT_ANY_IP = 50     # wrong passwords per account from all addresses together
 LOGIN_FAIL_WINDOW = 900          # seconds
 
 DAY_COLORS = [
@@ -209,14 +211,16 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect("home")
 
-    # The IP-based limiter above trusts X-Forwarded-For, which a client can
-    # forge. This second counter is keyed on the account being attacked, so
-    # guessing one account's password stays limited whatever IP is claimed.
-    email_key = None
+    # Two counters besides the IP limiter above. One is per (account, address): someone
+    # hammering an account locks only their own address out, not the real owner. The other
+    # is per account across all addresses, with a much higher ceiling, so guessing from many
+    # addresses at once is still stopped.
+    email_key = ip_key = None
     if request.method == "POST":
         attempted = (request.POST.get("email") or "").strip().lower()[:254]
         email_key = f"loginfail:{attempted}"
-        if cache.get(email_key, 0) >= LOGIN_FAIL_LIMIT:
+        ip_key = f"loginfail:{attempted}:{_client_ip(request)}"
+        if cache.get(ip_key, 0) >= LOGIN_FAIL_LIMIT or cache.get(email_key, 0) >= LOGIN_FAIL_LIMIT_ANY_IP:
             messages.error(request, "Prea multe încercări greșite pentru acest cont. Mai încearcă peste câteva minute.")
             return redirect("login")
 
@@ -225,9 +229,11 @@ def login_view(request):
         if form.is_valid():
             if email_key:
                 cache.delete(email_key)
+                cache.delete(ip_key)
             login(request, form.get_user())
             return redirect("home")
         cache.set(email_key, cache.get(email_key, 0) + 1, LOGIN_FAIL_WINDOW)
+        cache.set(ip_key, cache.get(ip_key, 0) + 1, LOGIN_FAIL_WINDOW)
 
     return render(request, "planner/auth/login.html", {"form": form})
 
@@ -252,9 +258,13 @@ def profile_view(request):
     return render(request, "planner/auth/profile.html", {"profile": profile, "form": form, "saved": saved})
 
 @login_required
+@ratelimit_post('feedback', limit=10, period_seconds=3600)
 def feedback_view(request):
     if request.method == "POST":
         form = FeedbackForm(request.POST)
+        if Feedback.objects.filter(user=request.user).count() >= MAX_FEEDBACK_PER_USER:
+            messages.error(request, "Ai trimis deja multe mesaje. Mulțumim! Dacă mai ai ceva de spus, scrie-ne pe email.")
+            return redirect("feedback")
         if form.is_valid():
             feedback = form.save(commit=False)
             feedback.user = request.user
@@ -268,11 +278,13 @@ def feedback_view(request):
 def _cancel_paid_plan_for_deletion(request, user):
     """Stop the paid plan at Stripe before the account goes, so nobody keeps being charged.
 
+    The plan is cancelled whenever a Stripe subscription id exists, even if our own clock already
+    says it expired: Stripe may still be charging (e.g. a renewal we have not heard about).
     Returns False (and tells the user) if Stripe could not be reached: better to ask them
     to try again in a minute than to delete the account and leave a live subscription behind.
     """
     sub = getattr(user, "subscription", None)
-    if sub is None or not sub.provider_subscription_id or sub.effective_status() == Subscription.Status.EXPIRED:
+    if sub is None or not sub.provider_subscription_id:
         return True
     try:
         stripe_gateway.cancel_subscription(sub.provider_subscription_id)

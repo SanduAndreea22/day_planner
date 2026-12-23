@@ -171,6 +171,9 @@ TRIAL_DAYS = parse_int("TRIAL_DAYS", os.getenv("TRIAL_DAYS"), default=30, minimu
 # Public contact address shown on the login, landing and legal pages. Override with CONTACT_EMAIL.
 CONTACT_EMAIL = (os.getenv("CONTACT_EMAIL") or "lexu22deea@gmail.com").strip()
 
+# Where the Django admin lives. Set ADMIN_URL in the environment to move it off the guessable /admin/.
+ADMIN_URL = (os.getenv("ADMIN_URL") or "admin/").strip("/") + "/"
+
 BILLING_ENFORCED = parse_bool("BILLING_ENFORCED", os.getenv("BILLING_ENFORCED"))
 
 # Whether the Subscribe button may start a real checkout. Stays off until payments exist.

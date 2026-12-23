@@ -126,7 +126,8 @@ class TimeBlock(models.Model):
         ordering = ["start_time"]
 
     def __str__(self):
-        return f"{self.title} ({self.start_time}–{self.end_time})"
+        # Shown in admin lists and logs, so the free-text title is left out.
+        return f"Interval {self.start_time}–{self.end_time}"
 
     def clean(self):
         if self.start_time and self.end_time and self.end_time <= self.start_time:
@@ -405,7 +406,8 @@ class BrainDumpItem(models.Model):
         ordering = ["done", "-created_at", "-id"]
 
     def __str__(self):
-        return self.text[:60]
+        # Shown in admin lists and logs, so it must not contain what the person wrote.
+        return f"Gând #{self.pk}"
 
 
 class JournalEntry(models.Model):
