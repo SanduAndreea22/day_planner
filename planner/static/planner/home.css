@@ -226,3 +226,6 @@ a.peek-card:focus-visible { outline: 2px solid var(--secondary); outline-offset:
 .rhythm { gap: 0.5rem; }
 .rhythm li { background: none; border: none; padding: 0.4rem 0.3rem; }
 @media (max-width: 560px) { .rhythm { grid-template-columns: repeat(3, 1fr); } .rhythm li strong { font-size: 0.95rem; } .rhythm li span:last-child { font-size: 0.8125rem; } }
+.guide-card ul { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.guide-card li { color: var(--text-muted); line-height: 1.5; }
+.guide-card li a { color: var(--primary); font-weight: 600; }

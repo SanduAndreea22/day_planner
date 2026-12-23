@@ -11,62 +11,84 @@
 
     <header class="hero rise d1" style="padding-bottom: 1.5rem;">
         <p class="eyebrow">Un tur scurt</p>
-        <h1 style="max-width: 16ch;">Cum funcționează Zori</h1>
-        <p class="hero-sub">Folosește cât vrei și ce vrei. Un singur lucru bifat într-o zi e deja de ajuns.</p>
+        <h1 style="max-width: 16ch;">Cum funcționează <em>Zori</em></h1>
+        <p class="hero-sub">Folosește doar ce îți prinde bine. Nu trebuie completat totul, nici în fiecare zi.</p>
     </header>
 
-    <section class="rise d2" aria-label="Ritmul zilei">
+    <section class="rise d2" aria-label="O zi obișnuită">
         <ol class="rhythm">
-            <li><span class="rhythm-num">1</span><strong>Începe cu Azi</strong><span>Vezi ce ai de făcut și bifează obiceiurile.</span></li>
-            <li><span class="rhythm-num">2</span><strong>Lasă gândurile în Brain dump</strong><span>Scrie orice îți trece prin cap, sortezi mai târziu.</span></li>
-            <li><span class="rhythm-num">3</span><strong>Încheie cu jurnalul</strong><span>Câteva rânduri sunt de ajuns.</span></li>
+            <li><span class="rhythm-num">1</span><strong>Dimineața, deschide Azi</strong><span>Vezi obiceiurile, rutinele și programul zilei.</span></li>
+            <li><span class="rhythm-num">2</span><strong>Peste zi, golește capul</strong><span>Orice gând merge în Brain dump, îl sortezi mai târziu.</span></li>
+            <li><span class="rhythm-num">3</span><strong>Seara, scrie în Jurnal</strong><span>Câteva rânduri sunt de ajuns.</span></li>
         </ol>
     </section>
 
     <section class="section rise d3" aria-label="Ce găsești în Zori">
         <div class="guide-grid">
+
             <article class="card guide-card">
-                <h2>Azi, Obiceiuri și Rutine</h2>
-                <p>Obiceiuri mici, bifate zi de zi, și rutine cu pași în ordine, de exemplu „Dimineața".</p>
-                <details><summary>Mai multe despre obiceiuri</summary><p>O zi ratată nu strică nimic: seria ta nu se pierde, o iei de la capăt cu blândețe. Rutinele te ajută să faci lucrurile una după alta, cu minutele fiecărui pas.</p></details>
+                <h2>Zilele tale</h2>
+                <ul>
+                    <li><a href="{% url 'today' %}">Azi</a>: tot ce e important în ziua de azi, într-un singur loc.</li>
+                    <li><a href="{% url 'habits' %}">Obiceiuri</a>: cu o țintă pe zi, o rețea lunară și somnul și energia notate. O zi sărită nu strică nimic.</li>
+                    <li><a href="{% url 'routines' %}">Rutine</a>: pași în ordine, de exemplu „Dimineața" sau „Seara", cu minutele fiecărui pas.</li>
+                    <li><a href="{% url 'week' %}">Săptămâna</a>: de luni până duminică, cu trei priorități și program pe ore.</li>
+                </ul>
             </article>
+
             <article class="card guide-card">
-                <h2>Săptămâna și Anul tău</h2>
-                <p>Trei priorități pe săptămână, programul zilelor și o privire peste tot anul.</p>
-                <details><summary>Mai multe despre planificare</summary><p>Anul tău are o temă pe fiecare lună și câteva obiective scurte. Nu depinde de un an anume: merge și în anii care vin.</p></details>
+                <h2>Ce vrei să construiești</h2>
+                <ul>
+                    <li><a href="{% url 'goals' %}">Obiective</a>: cu motivul pentru care contează și pași bifabili. Progresul se calculează singur.</li>
+                    <li><a href="{% url 'challenges' %}">Provocări</a>: de la 7 la 100 de zile, cu idei gata făcute sau ale tale.</li>
+                    <li><a href="{% url 'projects' %}">Proiecte</a>: cu pași și notițe.</li>
+                    <li><a href="{% url 'bucket' %}">Bucket list</a>: lucrurile pe care vrei să le trăiești, cu o amintire când le bifezi.</li>
+                    <li><a href="{% url 'year' %}">Anul tău</a>: cuvântul anului, o temă pe lună și câteva obiective scurte.</li>
+                </ul>
             </article>
+
             <article class="card guide-card">
-                <h2>Obiective, Provocări, Proiecte și Bucket list</h2>
-                <p>De la visul mare la pașii mici, cu progresul calculat din pași, nu scris de mână.</p>
-                <details><summary>Mai multe despre obiective</summary><p>Provocările durează între câteva zile și o lună, iar o zi sărită nu înseamnă eșec. Bucket list-ul e locul pentru lucrurile pe care vrei să le trăiești.</p></details>
+                <h2>Viața de zi cu zi</h2>
+                <ul>
+                    <li><a href="{% url 'meals' %}">Mese și rețete</a>: rețetele tale și planul mesei pe săptămână.</li>
+                    <li><a href="{% url 'shopping' %}">Cumpărături</a>: lista pe secțiuni, cu ingredientele unei rețete adăugate dintr-o apăsare.</li>
+                    <li><a href="{% url 'home_care' %}">Casă</a>: treburile care revin și ce urmează.</li>
+                    <li><a href="{% url 'workouts' %}">Antrenamente</a>: un jurnal simplu, cu rezumat pe săptămână și pe lună.</li>
+                    <li><a href="{% url 'trips' %}">Călătorii</a>: destinații, date și lista de bagaj.</li>
+                    <li><a href="{% url 'courses' %}">Învățare</a> și <a href="{% url 'library' %}">Bibliotecă</a>: cursuri, lecții și cărți.</li>
+                    <li><a href="{% url 'money' %}">Bani</a>: venit, plafoane pe categorii și cheltuieli notate de tine. Nu ne conectăm la nicio bancă.</li>
+                    <li><a href="{% url 'people' %}">Oamenii mei</a>: zile de naștere, cine ți-ar prinde bine să audă de tine, idei de cadouri. Fără telefon sau adresă.</li>
+                </ul>
             </article>
+
             <article class="card guide-card">
-                <h2>Viața ta</h2>
-                <p>Mese și rețete, Antrenamente, Casă, Cumpărături, Călătorii, Învățare, Bibliotecă, Oamenii mei și Bani.</p>
-                <details><summary>Mai multe despre aceste pagini</summary><p>Fiecare e simplă și separată. La Bani notezi tu sumele; nu ne conectăm la nicio bancă. La Oamenii mei notezi doar un prenume, o dată și o notă, fără telefon sau adresă.</p></details>
+                <h2>Scris</h2>
+                <ul>
+                    <li><a href="{% url 'notes' %}">Note</a>: poți fixa sus cele importante.</li>
+                    <li><a href="{% url 'brain_dump' %}">Brain dump</a>: gândurile se sortează în de făcut, dorințe și obiective, note și idei.</li>
+                    <li><a href="{% url 'journal' %}">Jurnal</a>: o întrebare a zilei și zilele trecute la îndemână.</li>
+                </ul>
             </article>
+
             <article class="card guide-card">
-                <h2>Note, Brain dump și Jurnal</h2>
-                <p>Locul în care scrii liber: idei, liste, gânduri și ce simți.</p>
-                <details><summary>Mai multe despre scris</summary><p>Notele se pot fixa sus, Brain dump-ul se golește când ai terminat cu el, iar Jurnalul păstrează câte o însemnare pe zi, cu o dispoziție dacă vrei.</p></details>
+                <h2>Privire de ansamblu</h2>
+                <ul>
+                    <li><a href="{% url 'calendar' %}">Luna</a>: calendarul cu dispoziția fiecărei zile. Apeși pe o zi ca să o vezi sau s-o completezi.</li>
+                    <li><a href="{% url 'monthly_overview' %}">Rezumatul lunii</a>: zilele notate și dispozițiile, fără clasamente.</li>
+                    <li><a href="{% url 'search' %}">Căutare</a>: un singur cuvânt, rezultate din notele, jurnalul, proiectele și multe altele. Sumele din Bani nu apar aici.</li>
+                </ul>
             </article>
+
             <article class="card guide-card">
-                <h2>Luna, ziua și Rezumatul lunii</h2>
-                <p>Calendarul lunii, cu dispoziția fiecărei zile, și o privire peste luna care a trecut.</p>
-                <details><summary>Mai multe despre calendar</summary><p>Apasă pe o zi ca să-i vezi sau să-i completezi detaliile: dispoziție, culoare, o însemnare și programul. Rezumatul lunii și graficul arată cum au fost dispozițiile, fără clasamente.</p></details>
-            </article>
-            <article class="card guide-card">
-                <h2>Căutare</h2>
-                <p>Găsești dintr-o singură căutare note, jurnal, proiecte, obiective, rețete și multe altele.</p>
-                <details><summary>Mai multe despre căutare</summary><p>Scrii un cuvânt și vezi rezultatele grupate pe pagini. Sumele din Bani nu apar în căutare.</p></details>
-            </article>
-            <article class="card guide-card">
-                <h2>Datele tale, ale tale</h2>
-                <p>Le poți descărca oricând ca fișiere pentru foi de calcul (CSV), sau șterge contul cu totul.</p>
-                <details><summary>Mai multe despre export</summary><p>Din <a href="{% url 'profile' %}">profil</a> primești un fișier pe care îl poți deschide în Excel, Google Sheets sau orice aplicație de foi de calcul.</p></details>
+                <h2>Datele tale</h2>
+                <ul>
+                    <li>Le descarci oricând din <a href="{% url 'profile' %}">profil</a>, ca fișiere CSV pentru foi de calcul.</li>
+                    <li>Îți poți șterge contul și tot ce ai scris, tot din profil.</li>
+                    <li>Mai multe, în <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>.</li>
+                </ul>
             </article>
         </div>
-        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Aplicația încă se schimbă. Dacă ceva e neclar, nu merge sau lipsește, {% if user.is_authenticated %}spune-mi pe pagina de <a href="{% url 'feedback' %}">feedback</a>{% else %}scrie-mi după ce îți faci un cont{% endif %}.</p>
+        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Zori încă se construiește. Dacă ceva e neclar, nu merge sau lipsește, spune-mi pe pagina de <a href="{% url 'feedback' %}">feedback</a>.</p>
     </section>
 </div>
 {% endblock %}
