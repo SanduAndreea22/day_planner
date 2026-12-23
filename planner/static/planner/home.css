@@ -229,4 +229,3 @@ a.peek-card:focus-visible { outline: 2px solid var(--secondary); outline-offset:
 .guide-card ul { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
 .guide-card li { color: var(--text-muted); line-height: 1.5; }
 .guide-card li a { color: var(--primary); font-weight: 600; }
-.trust-line { color: var(--text-muted); font-size: 0.88rem; margin-top: 0.9rem; letter-spacing: 0.01em; }

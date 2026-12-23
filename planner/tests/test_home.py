@@ -38,6 +38,18 @@ def test_landing_promises_the_free_trial_the_app_really_gives(client, settings):
 
 
 @pytest.mark.django_db
+def test_landing_shows_real_screens_with_descriptions(client):
+    from django.contrib.staticfiles import finders
+    html = client.get(reverse("home")).content.decode()
+    for name in ("azi", "sapt", "luna"):
+        assert finders.find(f"planner/img/zori-{name}.webp"), name
+        assert f"zori-{name}" in html
+    assert html.count("<figure") == 3
+    assert "Ecrane reale din aplicație, cu date de exemplu." in html
+    assert "alt=\"Ecranul Azi din Zori" in html
+
+
+@pytest.mark.django_db
 def test_landing_uses_one_call_to_action(client):
     html = client.get(reverse("home")).content.decode()
     assert html.count("Încep gratuit") >= 3
