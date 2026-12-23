@@ -81,3 +81,53 @@
 @media (hover: hover) { .zshot:hover { transform: translateY(-4px); box-shadow: 0 16px 42px rgba(59, 42, 38, 0.14); } }
 @media (prefers-reduced-motion: reduce) { .zshot { transition: none; } .zshot:hover { transform: none; } }
 @media (max-width: 760px) { .zshots { grid-template-columns: 1fr; } .zshot-main { grid-row: auto; } }
+
+/* Hero card you can tick: pure CSS, no script */
+.demo-habit { cursor: pointer; position: relative; transition: background 0.2s ease; }
+.demo-habit:hover { background: #f6ebdf; }
+.demo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.demo-check { transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+.demo-input:checked + .demo-check { background: var(--primary); border-color: var(--primary); animation: demoPop 0.28s ease; }
+.demo-input:focus-visible + .demo-check { outline: 3px solid var(--sage); outline-offset: 3px; }
+.demo-input:checked ~ .demo-streak .s-off, .demo-input:not(:checked) ~ .demo-streak .s-on { display: none; }
+.demo-input:checked ~ .demo-streak .sun { transform: translateY(-2px) scale(1.12); }
+.demo-streak .sun { transition: transform 0.25s ease; }
+.today-card.live.rises::after { transition: width 0.7s ease, height 0.7s ease, box-shadow 0.7s ease; }
+.today-card.live:not(:has(.demo-input:not(:checked)))::after { width: 150px; height: 75px; box-shadow: 0 0 0 12px rgba(232, 165, 160, 0.35), 0 0 70px rgba(232, 165, 160, 0.7); }
+@keyframes demoPop { 0% { transform: scale(0.8); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+/* Soft hover on cards and buttons */
+.feature, .plan { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+@media (hover: hover) { .feature:hover, .plan:hover { transform: translateY(-4px); } }
+.btn { transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.btn:active { transform: scale(0.97); }
+.faq-list summary { display: flex; justify-content: space-between; gap: 1rem; }
+.faq-list summary::after { content: "+"; color: var(--primary); font-weight: 400; font-size: 1.4rem; line-height: 1; }
+.faq-list details[open] summary::after { content: "\2212"; }
+
+/* A dark break in the middle of the page */
+.band { position: relative; overflow: hidden; background: var(--text-main); color: #FBF4EC; border-radius: var(--radius-lg); padding: 4.2rem 1.5rem 5.2rem; margin: 0 0 5.5rem; text-align: center; }
+.band-text { font-family: var(--font-serif); font-size: clamp(1.8rem, 4.2vw, 3rem); line-height: 1.15; margin: 0 auto 0.9rem; max-width: 22ch; }
+.band-text em { color: var(--rose); }
+.band-sub { color: #E6D9CC; margin: 0 auto; max-width: 34rem; }
+.band-sun { position: absolute; left: 50%; bottom: 0; width: 120px; height: 60px; transform: translateX(-50%); border-radius: 999px 999px 0 0; background: var(--rose); box-shadow: 0 0 0 10px rgba(232, 165, 160, 0.22), 0 0 60px rgba(232, 165, 160, 0.45); }
+
+/* Optional "why" block, only rendered when real text is configured */
+.why { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.why-note p { font-size: 1.15rem; line-height: 1.7; }
+.why-by { color: var(--text-muted); font-family: var(--font-serif); font-style: italic; }
+.why-quote { margin: 2rem 0 0; padding: 1.4rem 1.6rem; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.why-quote blockquote { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.4; }
+.why-quote figcaption { margin-top: 0.7rem; color: var(--text-muted); }
+
+/* Fill the empty column next to the questions */
+.faq-aside { color: var(--text-muted); margin: 1rem 0 0; max-width: 20rem; }
+.faq-aside a { color: var(--primary); font-weight: 600; }
+.faq-sun { display: block; width: 110px; height: 55px; margin-top: 2rem; border-radius: 999px 999px 0 0; background: var(--rose); opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-check, .demo-streak .sun, .feature, .plan, .btn, .today-card.live.rises::after, .demo-habit { transition: none; animation: none; }
+  .demo-input:checked + .demo-check { animation: none; }
+  .feature:hover, .plan:hover { transform: none; }
+}
+@media (max-width: 760px) { .faq-sun { display: none; } .band { padding: 3rem 1.2rem 4.4rem; margin-bottom: 3.5rem; } }

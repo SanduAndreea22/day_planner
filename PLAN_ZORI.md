@@ -76,3 +76,12 @@ Decis de Andreea: se traduc, nu se scot. Politica de confidențialitate și Term
 **Făcut:** Luna (calendarul, acum cu săptămâna de la luni), ziua, reflecția de seară, Rezumatul lunii, graficul dispoziției, Cum funcționează (rescris pentru Zori), Abonament, Feedback, 404/500, Politica și Termenii; etichetele și mesajele din cod (dispoziții, culori, luni, mesaje de abonament); migrarea `0046_romanian_labels` (doar etichete).
 
 **Rămâne ca la început (nu e vorba de traducere):** textele din politică nu menționează datele noi (oameni, călătorii, bani); trebuie completată de Andreea, `[de completat]`.
+
+
+## Pagina de prezentare: idei de convingere (făcute pe branch)
+
+Făcut: probă gratuită lângă buton, linie de încredere, un singur buton „Încep gratuit", ecrane reale (Azi, Săptămâna, Luna), card din hero care se bifează (CSS, fără script), bloc închis la culoare, efecte la hover, spațiul din dreptul întrebărilor umplut.
+
+**Rămân ascunse până le completează Andreea** (variabile de mediu, nu se inventează nimic): `ZORI_FOUNDER_NOTE` (nota „De ce Zori", 3–4 rânduri), `ZORI_QUOTE` și `ZORI_QUOTE_BY` (un citat real, cu acordul persoanei).
+
+Idei mari rămase: demo interactiv fără cont, momentul „răsărit" în aplicație, prima experiență ghidată, printabil gratuit (schimbă Politica: emailuri), pagina „de ce nu Notion", instalare pe telefon (PWA).

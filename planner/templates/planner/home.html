@@ -18,11 +18,11 @@
       </div>
       <p class="trust-line">Fără reclame · Fără conectare la bancă · Datele tale, descărcabile oricând</p>
     </div>
-    <div class="today-card rises" aria-label="Exemplu: ecranul Azi">
+    <div class="today-card rises live" aria-label="Exemplu: ecranul Azi. Poți bifa obiceiurile.">
       <div class="today-head"><h2>Azi</h2><span>marți, 5 ianuarie</span></div>
-      <div class="demo-habit"><span class="demo-check done" aria-hidden="true">✓</span><span class="demo-name">Skincare de dimineață</span><span class="demo-streak"><i class="sun"></i>12 zile</span></div>
-      <div class="demo-habit"><span class="demo-check" aria-hidden="true"></span><span class="demo-name">8 pahare cu apă</span><span class="demo-streak"><i class="sun sage"></i>5 zile</span></div>
-      <div class="demo-habit"><span class="demo-check" aria-hidden="true"></span><span class="demo-name">20 de pagini citite</span><span class="demo-streak"><i class="sun sage"></i>3 zile</span></div>
+      <label class="demo-habit"><input type="checkbox" class="demo-input" checked><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">Skincare de dimineață</span><span class="demo-streak"><i class="sun"></i><span class="s-off">11 zile</span><span class="s-on">12 zile</span></span></label>
+      <label class="demo-habit"><input type="checkbox" class="demo-input"><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">8 pahare cu apă</span><span class="demo-streak"><i class="sun sage"></i><span class="s-off">5 zile</span><span class="s-on">6 zile</span></span></label>
+      <label class="demo-habit"><input type="checkbox" class="demo-input"><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">20 de pagini citite</span><span class="demo-streak"><i class="sun sage"></i><span class="s-off">3 zile</span><span class="s-on">4 zile</span></span></label>
     </div>
   </section>
 
@@ -74,6 +74,20 @@
     </div>
   </section>
 
+  <section class="band" aria-label="Ideea Zori">
+    <i class="band-sun" aria-hidden="true"></i>
+    <p class="band-text">Fără presiune, fără scoruri. <em>Doar o zi mai clară.</em></p>
+    <p class="band-sub">O zi ratată nu strică nimic. Ce ai făcut bine rămâne în istoric.</p>
+  </section>
+
+  {% if founder_note or quote %}
+  <section id="de-ce" class="section why">
+    <h2 class="section-title">De ce <em>Zori</em></h2>
+    {% if founder_note %}<div class="why-note"><p>{{ founder_note|linebreaksbr }}</p><p class="why-by">— Andreea, București</p></div>{% endif %}
+    {% if quote %}<figure class="why-quote"><blockquote>„{{ quote }}"</blockquote>{% if quote_by %}<figcaption>{{ quote_by }}</figcaption>{% endif %}</figure>{% endif %}
+  </section>
+  {% endif %}
+
   <section id="preturi" class="section pricing">
     <h2 class="section-title center">Alege cum vrei <em>să începi</em></h2>
     <div class="plans">
@@ -94,7 +108,11 @@
   </section>
 
   <section id="intrebari" class="section faq">
-    <h2 class="section-title">Întrebări <em>pe care le primim</em></h2>
+    <div class="faq-head">
+      <h2 class="section-title">Întrebări <em>pe care le primim</em></h2>
+      <p class="faq-aside">Nu ai găsit răspunsul? <a href="mailto:lexu22deea@gmail.com">Scrie-mi</a>, citesc fiecare mesaj.</p>
+      <i class="faq-sun" aria-hidden="true"></i>
+    </div>
     <div class="faq-list">
       <details open><summary>Ce se întâmplă dacă ratez o zi?</summary><p>Streak-ul o ia de la capăt, fără reproșuri. Zilele bune de până atunci rămân în istoric.</p></details>
       <details open><summary>Cum știe Zori unde să pună ce scriu?</summary><p>Citește textul și îl împarte în task-uri, obiective și note. Dacă a pus ceva la locul greșit, muți rândul cu un clic.</p></details>

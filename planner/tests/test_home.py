@@ -50,6 +50,33 @@ def test_landing_shows_real_screens_with_descriptions(client):
 
 
 @pytest.mark.django_db
+def test_landing_hero_card_can_be_ticked_without_any_script(client):
+    html = client.get(reverse("home")).content.decode()
+    assert html.count('type="checkbox" class="demo-input"') == 3
+    assert "Fără presiune, fără scoruri." in html
+    assert "mailto:" in html.split('id="intrebari"')[1]
+
+
+@pytest.mark.django_db
+def test_landing_never_invents_a_note_or_a_testimonial(client, settings):
+    settings.ZORI_FOUNDER_NOTE = ""
+    settings.ZORI_QUOTE = ""
+    html = client.get(reverse("home")).content.decode()
+    assert 'id="de-ce"' not in html and "why-quote" not in html
+
+
+@pytest.mark.django_db
+def test_landing_shows_the_note_and_the_quote_once_they_are_set_and_escapes_them(client, settings):
+    settings.ZORI_FOUNDER_NOTE = "Am făcut Zori pentru mine.<script>alert(1)</script>"
+    settings.ZORI_QUOTE = "Mi-a prins bine."
+    settings.ZORI_QUOTE_BY = "Maria"
+    html = client.get(reverse("home")).content.decode()
+    assert 'id="de-ce"' in html and "Am făcut Zori pentru mine." in html
+    assert "<script>alert(1)</script>" not in html
+    assert "Mi-a prins bine." in html and "Maria" in html
+
+
+@pytest.mark.django_db
 def test_landing_uses_one_call_to_action(client):
     html = client.get(reverse("home")).content.decode()
     assert html.count("Încep gratuit") >= 3

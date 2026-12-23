@@ -218,3 +218,9 @@ if SENTRY_DSN:
 ZORI_PRICE_YEAR = os.getenv("ZORI_PRICE_YEAR", "").strip()
 ZORI_PRICE_MONTH = os.getenv("ZORI_PRICE_MONTH", "").strip()
 ZORI_REFUND_DAYS = os.getenv("ZORI_REFUND_DAYS", "").strip()
+
+# Optional landing page extras. Nothing is shown until a real value is set here:
+# the page never makes up a note or a testimonial.
+ZORI_FOUNDER_NOTE = os.getenv("ZORI_FOUNDER_NOTE", "").strip()   # a few lines, written by the founder
+ZORI_QUOTE = os.getenv("ZORI_QUOTE", "").strip()                 # a real quote, with the person's consent
+ZORI_QUOTE_BY = os.getenv("ZORI_QUOTE_BY", "").strip()           # e.g. first name
