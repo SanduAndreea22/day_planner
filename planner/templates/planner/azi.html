@@ -7,8 +7,18 @@
 
 {% block content %}
 <div class="azi">
-  <p class="azi-date">{{ today_label }}</p>
-  <h1>{% if day_complete %}Zi <em>completă</em>{% else %}{{ greeting }}{% endif %}{% if name %}, <em>{{ name }}</em>{% endif %}</h1>
+  <div class="azi-top">
+    <div>
+      <p class="azi-date">{{ today_label }}</p>
+      <h1>{% if day_complete %}Zi <em>completă</em>{% else %}{{ greeting }}{% endif %}{% if name %}, <em>{{ name }}</em>{% endif %}</h1>
+    </div>
+    {% if habits_total %}
+    <div class="sunrise{% if day_complete %} full{% endif %}" data-p="{{ sun_percent }}" data-day="{{ today|date:'Y-m-d' }}" style="--p: {{ sun_percent }}" role="img" aria-label="Soarele zilei: {{ habits_done }} din {{ habits_total }} obiceiuri bifate">
+      <i class="sunrise-glow" aria-hidden="true"></i>
+      <i class="sunrise-sun" aria-hidden="true"></i>
+    </div>
+    {% endif %}
+  </div>
 
   <div class="azi-grid">
     <section class="azi-card habits{% if day_complete %} rises complete{% endif %}" aria-labelledby="habits-title">
@@ -91,4 +101,15 @@
     <a href="{% url 'brain_dump' %}" class="btn btn-rose">Brain dump</a>
   </div>
 </div>
+<script>
+(function () {
+  var el = document.querySelector('.sunrise');
+  if (!el) return;
+  var now = Number(el.dataset.p), key = 'zori-sun-' + el.dataset.day, start = 0;
+  try { var prev = sessionStorage.getItem(key); if (prev !== null) start = Number(prev); sessionStorage.setItem(key, now); } catch (e) {}
+  if (start === now && start !== 0) return;
+  el.style.setProperty('--p', start);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.setProperty('--p', now); }); });
+})();
+</script>
 {% endblock %}

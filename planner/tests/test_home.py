@@ -192,3 +192,21 @@ def test_menu_is_grouped_and_every_page_is_still_linked(client, django_user_mode
     assert positions[0] < html.index(f'href="{reverse("goals")}" class="nav-item"') < positions[1]
     assert positions[1] < html.index(f'href="{reverse("trips")}" class="nav-item"') < positions[2]
     assert positions[2] < html.index(f'href="{reverse("journal")}" class="nav-item"') < positions[3]
+
+
+@pytest.mark.django_db
+def test_azi_sun_follows_the_habits_ticked_today(client, django_user_model):
+    from planner.models import Habit, HabitLog
+    user = django_user_model.objects.create_user("sun", email="sun@example.com", password="pw-12345-pw")
+    client.force_login(user)
+    assert 'class="sunrise' not in client.get(reverse("home")).content.decode()   # no habits, no sun
+    a = Habit.objects.create(user=user, name="Apă")
+    b = Habit.objects.create(user=user, name="Citit")
+    html = client.get(reverse("home")).content.decode()
+    assert 'data-p="0"' in html and "0 din 2 obiceiuri bifate" in html
+    HabitLog.objects.create(habit=a, date=date.today(), count=1)
+    html = client.get(reverse("home")).content.decode()
+    assert 'data-p="50"' in html and "sunrise full" not in html
+    HabitLog.objects.create(habit=b, date=date.today(), count=1)
+    html = client.get(reverse("home")).content.decode()
+    assert 'data-p="100"' in html and "sunrise full" in html and "Zi <em>completă</em>" in html

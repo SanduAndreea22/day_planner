@@ -255,6 +255,7 @@ def _azi_context(user, today):
         "habit_rows": rows,
         "habits_done": done_count,
         "habits_total": len(rows),
+        "sun_percent": round(100 * done_count / len(rows)) if rows else 0,
         "day_complete": bool(rows) and done_count == len(rows),
         "blocks": blocks,
         "routine_cards": routines_for_day(user, today),
