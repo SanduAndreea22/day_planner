@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}How it works{% endblock %}
+{% block title %}Cum funcționează{% endblock %}
 
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/home.css' %}">{% endblock %}
 
@@ -10,53 +10,63 @@
     <div class="sanctuary-bg" aria-hidden="true"></div>
 
     <header class="hero rise d1" style="padding-bottom: 1.5rem;">
-        <p class="eyebrow">A short tour</p>
-        <h1 style="max-width: 16ch;">How Emotional Planner works</h1>
-        <p class="hero-sub">Use as much or as little as you like. One short entry is enough.</p>
+        <p class="eyebrow">Un tur scurt</p>
+        <h1 style="max-width: 16ch;">Cum funcționează Zori</h1>
+        <p class="hero-sub">Folosește cât vrei și ce vrei. Un singur lucru bifat într-o zi e deja de ajuns.</p>
     </header>
 
-    <section class="rise d2" aria-label="The daily rhythm">
+    <section class="rise d2" aria-label="Ritmul zilei">
         <ol class="rhythm">
-            <li><span class="rhythm-num">1</span><strong>Check in</strong><span>Tap how you feel.</span></li>
-            <li><span class="rhythm-num">2</span><strong>Write an entry</strong><span>A few lines are enough.</span></li>
-            <li><span class="rhythm-num">3</span><strong>Close the day</strong><span>Lock it in when you're done.</span></li>
+            <li><span class="rhythm-num">1</span><strong>Începe cu Azi</strong><span>Vezi ce ai de făcut și bifează obiceiurile.</span></li>
+            <li><span class="rhythm-num">2</span><strong>Lasă gândurile în Brain dump</strong><span>Scrie orice îți trece prin cap, sortezi mai târziu.</span></li>
+            <li><span class="rhythm-num">3</span><strong>Încheie cu jurnalul</strong><span>Câteva rânduri sunt de ajuns.</span></li>
         </ol>
     </section>
 
-    <section class="section rise d3" aria-label="Features">
+    <section class="section rise d3" aria-label="Ce găsești în Zori">
         <div class="guide-grid">
             <article class="card guide-card">
-                <h2>Today</h2>
-                <p>Your daily page: a mood, a journal entry, and the day's plan in time blocks.</p>
-                <details><summary>More about today</summary><p>Add a few time blocks (slots like 09:00 – 10:00 · Study), check them off as you go, and write a journal entry whenever you like. There’s no right way to fill it in: use as much or as little as you like.</p></details>
+                <h2>Azi, Obiceiuri și Rutine</h2>
+                <p>Obiceiuri mici, bifate zi de zi, și rutine cu pași în ordine, de exemplu „Dimineața".</p>
+                <details><summary>Mai multe despre obiceiuri</summary><p>O zi ratată nu strică nimic: seria ta nu se pierde, o iei de la capăt cu blândețe. Rutinele te ajută să faci lucrurile una după alta, cu minutele fiecărui pas.</p></details>
             </article>
             <article class="card guide-card">
-                <h2>Evening reflection</h2>
-                <p>Close the day with two optional questions. Closing locks the day, so it can’t be edited afterward. Set your mood and color on Today first.</p>
-                <details><summary>More about evening reflection</summary><p>Write what drained you and one small thing you appreciate (both optional). Pick your mood and color on the Today page first, because they can’t be changed once the day is closed.</p></details>
+                <h2>Săptămâna și Anul tău</h2>
+                <p>Trei priorități pe săptămână, programul zilelor și o privire peste tot anul.</p>
+                <details><summary>Mai multe despre planificare</summary><p>Anul tău are o temă pe fiecare lună și câteva obiective scurte. Nu depinde de un an anume: merge și în anii care vin.</p></details>
             </article>
             <article class="card guide-card">
-                <h2>Calendar</h2>
-                <p>Every day at a glance: the mood as an emoji, tinted with the day’s color.</p>
-                <details><summary>More about calendar</summary><p>Tap any day to open it and add or review details.</p></details>
+                <h2>Obiective, Provocări, Proiecte și Bucket list</h2>
+                <p>De la visul mare la pașii mici, cu progresul calculat din pași, nu scris de mână.</p>
+                <details><summary>Mai multe despre obiective</summary><p>Provocările durează între câteva zile și o lună, iar o zi sărită nu înseamnă eșec. Bucket list-ul e locul pentru lucrurile pe care vrei să le trăiești.</p></details>
             </article>
             <article class="card guide-card">
-                <h2>Week &amp; month</h2>
-                <p>See which days you checked in and how the month’s moods add up. No ranking.</p>
-                <details><summary>More about the week and month</summary><p>The week page summarizes the days you logged and links to your mood chart and a chart of finished time blocks. The month overview (reachable from the Calendar page) shows your most common mood and a short note on the month as a whole.</p></details>
+                <h2>Viața ta</h2>
+                <p>Mese și rețete, Antrenamente, Casă, Cumpărături, Călătorii, Învățare, Bibliotecă, Oamenii mei și Bani.</p>
+                <details><summary>Mai multe despre aceste pagini</summary><p>Fiecare e simplă și separată. La Bani notezi tu sumele; nu ne conectăm la nicio bancă. La Oamenii mei notezi doar un prenume, o dată și o notă, fără telefon sau adresă.</p></details>
             </article>
             <article class="card guide-card">
-                <h2>Search</h2>
-                <p>Find any day by what you wrote or how you felt.</p>
-                <details><summary>More about search</summary><p>Search your journal entries by keyword, or filter by mood.</p></details>
+                <h2>Note, Brain dump și Jurnal</h2>
+                <p>Locul în care scrii liber: idei, liste, gânduri și ce simți.</p>
+                <details><summary>Mai multe despre scris</summary><p>Notele se pot fixa sus, Brain dump-ul se golește când ai terminat cu el, iar Jurnalul păstrează câte o însemnare pe zi, cu o dispoziție dacă vrei.</p></details>
             </article>
             <article class="card guide-card">
-                <h2>Export your data</h2>
-                <p>Download all your entries as spreadsheet files (CSV), any time.</p>
-                <details><summary>More about exporting</summary><p>From your <a href="{% url 'profile' %}">profile</a>, you get a file you can open in Excel, Google Sheets, or any spreadsheet app.</p></details>
+                <h2>Luna, ziua și Rezumatul lunii</h2>
+                <p>Calendarul lunii, cu dispoziția fiecărei zile, și o privire peste luna care a trecut.</p>
+                <details><summary>Mai multe despre calendar</summary><p>Apasă pe o zi ca să-i vezi sau să-i completezi detaliile: dispoziție, culoare, o însemnare și programul. Rezumatul lunii și graficul arată cum au fost dispozițiile, fără clasamente.</p></details>
+            </article>
+            <article class="card guide-card">
+                <h2>Căutare</h2>
+                <p>Găsești dintr-o singură căutare note, jurnal, proiecte, obiective, rețete și multe altele.</p>
+                <details><summary>Mai multe despre căutare</summary><p>Scrii un cuvânt și vezi rezultatele grupate pe pagini. Sumele din Bani nu apar în căutare.</p></details>
+            </article>
+            <article class="card guide-card">
+                <h2>Datele tale, ale tale</h2>
+                <p>Le poți descărca oricând ca fișiere pentru foi de calcul (CSV), sau șterge contul cu totul.</p>
+                <details><summary>Mai multe despre export</summary><p>Din <a href="{% url 'profile' %}">profil</a> primești un fișier pe care îl poți deschide în Excel, Google Sheets sau orice aplicație de foi de calcul.</p></details>
             </article>
         </div>
-        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">This app is still evolving. If something is confusing, broken, or missing, {% if user.is_authenticated %}tell me on the <a href="{% url 'feedback' %}">feedback page</a>{% else %}you can send feedback once you’ve logged in{% endif %}. I read every message.</p>
+        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Aplicația încă se schimbă. Dacă ceva e neclar, nu merge sau lipsește, {% if user.is_authenticated %}spune-mi pe pagina de <a href="{% url 'feedback' %}">feedback</a>{% else %}scrie-mi după ce îți faci un cont{% endif %}.</p>
     </section>
 </div>
 {% endblock %}

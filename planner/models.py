@@ -44,19 +44,19 @@ class Quote(models.Model):
 
 class Day(models.Model):
     MOOD_CHOICES = [
-        ("very_bad", "Very hard"),
-        ("bad", "Hard"),
-        ("neutral", "Neutral"),
-        ("good", "Good"),
-        ("very_good", "Very good"),
+        ("very_bad", "Foarte greu"),
+        ("bad", "Greu"),
+        ("neutral", "Neutru"),
+        ("good", "Bine"),
+        ("very_good", "Foarte bine"),
     ]
 
     COLOR_CHOICES = [
-        ("red", "Heavy"),
-        ("yellow", "Uneven"),
-        ("green", "Light"),
-        ("blue", "Steady"),
-        ("purple", "Vivid"),
+        ("red", "Grea"),
+        ("yellow", "Neuniformă"),
+        ("green", "Ușoară"),
+        ("blue", "Echilibrată"),
+        ("purple", "Plină de viață"),
     ]
 
     user = models.ForeignKey(

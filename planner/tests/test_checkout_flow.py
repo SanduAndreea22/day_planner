@@ -115,7 +115,7 @@ def test_checkout_is_closed_while_the_switch_is_off(client, user, stripe, settin
     settings.BILLING_CHECKOUT_ENABLED = False
     make(user)
     r = logged_in(client, user).post(reverse("checkout"), follow=True)
-    assert not stripe.checkouts and "isn’t available yet" in r.content.decode()
+    assert not stripe.checkouts and "nu e disponibilă încă" in r.content.decode()
 
 
 @pytest.mark.django_db
@@ -124,7 +124,7 @@ def test_no_second_checkout_while_a_paid_plan_exists(client, user, stripe, statu
     make(user, status=status, provider="stripe", provider_customer_id="cus_1", provider_subscription_id="sub_1",
          current_period_end=timezone.now() + timedelta(days=5))
     r = logged_in(client, user).post(reverse("checkout"), follow=True)
-    assert not stripe.checkouts and "already have a subscription" in r.content.decode()
+    assert not stripe.checkouts and "Ai deja un abonament" in r.content.decode()
 
 
 @pytest.mark.django_db
@@ -151,7 +151,7 @@ def test_when_stripe_fails_the_user_gets_a_calm_message_not_an_error_page(client
     r = logged_in(client, user).post(reverse("checkout"), follow=True)
     assert r.status_code == 200
     html = r.content.decode()
-    assert "Nothing was charged" in html and "Traceback" not in html
+    assert "Nu s-a retras nimic" in html and "Traceback" not in html
     assert Subscription.objects.get(user=user).status == S.TRIALING
 
 
@@ -169,7 +169,7 @@ def test_canceling_checkout_changes_nothing(client, user, stripe, settings):
     settings.BILLING_ENFORCED = True
     expired(user)
     html = logged_in(client, user).get(reverse("subscription") + "?checkout=canceled").content.decode()
-    assert "Checkout was canceled. Nothing was charged." in html
+    assert "Plata a fost anulată. Nu s-a retras nimic." in html
     assert client.get(reverse("home")).status_code == 302                       # still locked
 
 
@@ -179,7 +179,7 @@ def test_the_success_page_alone_never_grants_access(client, user, stripe, settin
     expired(user)
     logged_in(client, user)
     html = client.get(reverse("subscription") + "?checkout=success").content.decode()
-    assert "confirming your payment" in html and 'http-equiv="refresh"' in html
+    assert "Confirmăm plata" in html and 'http-equiv="refresh"' in html
     assert client.get(reverse("home")).status_code == 302                       # typing ?checkout=success unlocks nothing
     assert Subscription.objects.get(user=user).status == S.TRIALING
 
@@ -190,7 +190,7 @@ def test_refreshing_for_the_webhook_is_bounded(client, user, stripe):
     logged_in(client, user)
     assert 'n=6' in client.get(reverse("subscription") + "?checkout=success&n=5").content.decode()
     html = client.get(reverse("subscription") + "?checkout=success&n=6").content.decode()
-    assert 'http-equiv="refresh"' not in html and "a little longer than usual" in html
+    assert 'http-equiv="refresh"' not in html and "puțin mai mult decât de obicei" in html
     assert 'n=1"' in client.get(reverse("subscription") + "?checkout=success&n=abc").content.decode()   # junk counts as 0
 
 
@@ -203,7 +203,7 @@ def test_after_the_webhook_the_user_is_unlocked_and_thanked(client, user, stripe
     assert sub_event(client, "customer.subscription.created", user_id=user.pk, customer="cus_1").status_code == 200
     assert client.get(reverse("home")).status_code == 200                       # the journal is back
     html = client.get(reverse("subscription") + "?checkout=success").content.decode()
-    assert "Your payment went through" in html and "renews on" in html and "confirming" not in html
+    assert "Plata a trecut" in html and "se reînnoiește pe" in html and "Confirmăm" not in html
 
 
 # ------------------------------------------------------------------ trial vs subscription, said clearly
@@ -211,11 +211,11 @@ def test_after_the_webhook_the_user_is_unlocked_and_thanked(client, user, stripe
 def test_the_page_says_which_kind_of_access_ended(client, user, stripe):
     expired(user)
     html = logged_in(client, user).get(reverse("subscription")).content.decode()
-    assert "Your free trial ended" in html and "Your subscription has ended" not in html
+    assert "Perioada ta de probă s-a încheiat" in html and "Abonamentul tău s-a încheiat" not in html
     Subscription.objects.filter(user=user).update(status=S.EXPIRED, provider_subscription_id="sub_1", provider_customer_id="cus_1",
                                                   current_period_end=timezone.now() - timedelta(days=2))
     html = client.get(reverse("subscription")).content.decode()
-    assert "Your subscription has ended" in html and "Your free trial ended" not in html
+    assert "Abonamentul tău s-a încheiat" in html and "Perioada ta de probă s-a încheiat" not in html
     assert "subscribe again" in html
 
 
@@ -224,12 +224,12 @@ def test_the_lock_message_names_the_right_reason(client, user, stripe, settings)
     settings.BILLING_ENFORCED = True
     expired(user)
     logged_in(client, user)
-    assert "free trial has ended" in client.get(reverse("home"), follow=True).content.decode()
+    assert "Perioada de probă s-a încheiat" in client.get(reverse("home"), follow=True).content.decode()
     Subscription.objects.filter(user=user).update(status=S.EXPIRED, provider_subscription_id="sub_1", provider_customer_id="cus_1",
                                                   current_period_end=timezone.now() - timedelta(days=2))
-    assert "subscription has ended" in client.get(reverse("home"), follow=True).content.decode()
+    assert "Abonamentul s-a încheiat" in client.get(reverse("home"), follow=True).content.decode()
     Subscription.objects.filter(user=user).update(status=S.PAST_DUE)
-    assert "last payment didn’t go through" in client.get(reverse("home"), follow=True).content.decode()
+    assert "Ultima plată nu a trecut" in client.get(reverse("home"), follow=True).content.decode()
 
 
 # ------------------------------------------------------------------ billing portal
@@ -248,7 +248,7 @@ def test_portal_is_there_for_a_failed_payment_even_when_locked(client, user, str
          current_period_end=timezone.now() + timedelta(days=2))
     logged_in(client, user)
     assert client.get(reverse("home")).status_code == 302
-    assert "Update payment method" in client.get(reverse("subscription")).content.decode()
+    assert "Actualizează metoda de plată" in client.get(reverse("subscription")).content.decode()
     assert client.post(reverse("billing_portal"))["Location"] == PORTAL_URL
 
 
@@ -256,7 +256,7 @@ def test_portal_is_there_for_a_failed_payment_even_when_locked(client, user, str
 def test_portal_is_closed_without_a_paid_plan(client, user, stripe):
     make(user)
     r = logged_in(client, user).post(reverse("billing_portal"), follow=True)
-    assert not stripe.portals and "no paid subscription" in r.content.decode()
+    assert not stripe.portals and "niciun abonament plătit" in r.content.decode()
     assert client.get(reverse("billing_portal")).status_code == 405
 
 

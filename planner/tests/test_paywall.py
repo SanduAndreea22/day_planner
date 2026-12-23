@@ -187,7 +187,7 @@ def test_locked_user_sees_a_reduced_menu_and_the_subscription_page_explains(clie
     html = client.get(reverse("profile")).content.decode()
     assert 'href="/subscription/"' in html and 'href="/calendar/"' not in html and "tabbar" not in html
     page = client.get(reverse("subscription")).content.decode()
-    assert "free trial ended" in page and "Your data is safe" in page and reverse("export_data") in page
+    assert "Perioada ta de probă s-a încheiat" in page and "Datele tale sunt în siguranță" in page and reverse("export_data") in page
 
 
 # ---------------------------------------------------------------- switch ON, access granted

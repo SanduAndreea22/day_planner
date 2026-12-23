@@ -69,14 +69,10 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 Apoi, în ordine: ...
 
 
-## Traducerea paginilor vechi în română (în lucru)
+## Traducerea paginilor vechi în română (făcută, pe branch)
 
-Decis de Andreea: se traduc, nu se scot. Politica de confidențialitate și Termenii se traduc fidel (ea spune că nu sunt texte juridice); singura schimbare e numele „Emotional Planner" → „Zori".
+Decis de Andreea: se traduc, nu se scot. Politica de confidențialitate și Termenii s-au tradus fidel (fără schimbări de fond; singura modificare e „Emotional Planner" → „Zori").
 
-**Făcut (pe branch, netrimis pe main):** șabloanele `calendar`, `day`, `evening`, `monthly_overview`, `chart/mood`, `partials/day_summary`.
+**Făcut:** Luna (calendarul, acum cu săptămâna de la luni), ziua, reflecția de seară, Rezumatul lunii, graficul dispoziției, Cum funcționează (rescris pentru Zori), Abonament, Feedback, 404/500, Politica și Termenii; etichetele și mesajele din cod (dispoziții, culori, luni, mesaje de abonament); migrarea `0046_romanian_labels` (doar etichete).
 
-**De făcut, în ordinea asta:**
-1. Texte din cod încă în engleză: `DAY_COLORS`, `MOOD_CHECKINS` (etichete: Happy/Calm/Tired/Anxious/Sad), `MONTH_NAMES`, `Day.MOOD_CHOICES` și `Day.COLOR_CHOICES` din `models.py` (**cere migrare nouă 0046**, doar etichete), mesajele din `views.py` (zilă trecută/viitoare, „Please choose...", „This day is closed...", „The calendar starts in November 2025.", checkout/billing: „We couldn’t open the payment page...", „There is no paid subscription...", „You already have a subscription..."), `planner/middleware.py` (mesajele de abonament expirat), `interpretation` din `monthly_overview_view`.
-2. Șabloane: `guide` (de rescris pentru Zori, nu doar tradus: descrie încă pagina veche „Today"), `subscription`, `feedback`, `404.html`, `500.html` (și `lang="ro"`), `legal/privacy_policy.html`, `legal/terms.html`.
-3. Calendarul începe duminica (cod din `calendar_view`); în română săptămâna începe luni. De decis cu Andreea dacă îl mutăm.
-4. După toate: rulează suita completă (testele care caută text englezesc trebuie actualizate), `makemigrations --check`, verificare vizuală, apoi „Pun traducerea pe main?".
+**Rămâne ca la început (nu e vorba de traducere):** textele din politică nu menționează datele noi (oameni, călătorii, bani); trebuie completată de Andreea, `[de completat]`.

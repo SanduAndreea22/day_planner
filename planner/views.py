@@ -46,11 +46,11 @@ logger = logging.getLogger(__name__)
 # (see README / hand-off notes), each emotion is saved to the nearest existing
 # step so the current charts, calendar and weekly view keep working unchanged.
 MOOD_CHECKINS = [
-    {"key": "happy", "label": "Happy", "value": "very_good"},
+    {"key": "happy", "label": "Fericire", "value": "very_good"},
     {"key": "calm", "label": "Calm", "value": "good"},
-    {"key": "tired", "label": "Tired", "value": "neutral"},
-    {"key": "anxious", "label": "Anxious", "value": "bad"},
-    {"key": "sad", "label": "Sad", "value": "very_bad"},
+    {"key": "tired", "label": "Oboseală", "value": "neutral"},
+    {"key": "anxious", "label": "Neliniște", "value": "bad"},
+    {"key": "sad", "label": "Tristețe", "value": "very_bad"},
 ]
 
 # Limits that keep one user from creating unbounded rows or text.
@@ -62,26 +62,26 @@ LOGIN_FAIL_LIMIT = 10
 LOGIN_FAIL_WINDOW = 900          # seconds
 
 DAY_COLORS = [
-    {"value": "red", "label": "Heavy", "desc": "a draining day"},
-    {"value": "yellow", "label": "Uneven", "desc": "ups and downs"},
-    {"value": "green", "label": "Light", "desc": "easy and open"},
-    {"value": "blue", "label": "Steady", "desc": "quiet and even"},
-    {"value": "purple", "label": "Vivid", "desc": "full of energy"},
+    {"value": "red", "label": "Grea", "desc": "o zi care te-a secătuit"},
+    {"value": "yellow", "label": "Neuniformă", "desc": "cu urcușuri și coborâșuri"},
+    {"value": "green", "label": "Ușoară", "desc": "ușoară și deschisă"},
+    {"value": "blue", "label": "Echilibrată", "desc": "liniștită și egală"},
+    {"value": "purple", "label": "Plină de viață", "desc": "plină de energie"},
 ]
 
 MONTH_NAMES = {
-    1: "January",
-    2: "February",
-    3: "March",
-    4: "April",
-    5: "May",
-    6: "June",
-    7: "July",
+    1: "Ianuarie",
+    2: "Februarie",
+    3: "Martie",
+    4: "Aprilie",
+    5: "Mai",
+    6: "Iunie",
+    7: "Iulie",
     8: "August",
-    9: "September",
-    10: "October",
-    11: "November",
-    12: "December",
+    9: "Septembrie",
+    10: "Octombrie",
+    11: "Noiembrie",
+    12: "Decembrie",
 }
 
 def redirect_to_day(day):
@@ -289,9 +289,9 @@ def day_detail_view(request, year, month, day):
 
     message = None
     if selected_date < date.today():
-        message = "This day has passed. You can still add or review entries."
+        message = "Ziua asta a trecut. Mai poți adăuga sau reciti însemnări."
     elif selected_date > date.today():
-        message = "This day hasn't happened yet. Plan it as loosely as you like."
+        message = "Ziua asta încă nu a venit. Planific-o cât de lejer vrei."
 
     reflection = EveningReflection.objects.filter(day=day_obj).first()
 
@@ -372,7 +372,7 @@ def set_day_color(request):
     day = get_object_or_404(Day, id=request.POST.get("day_id"), user=request.user)
     color = request.POST.get("color")
     if color and color not in dict(Day.COLOR_CHOICES):
-        messages.error(request, "Please choose one of the listed day colors.")
+        messages.error(request, "Alege una dintre culorile din listă.")
         return redirect_to_day(day)
     if color:
         updated = Day.objects.filter(id=day.id, is_closed=False).update(color=color)
@@ -389,7 +389,7 @@ def set_day_mood(request):
     mood = request.POST.get("mood")
     if mood and mood not in dict(Day.MOOD_CHOICES):
         if not _is_ajax(request):
-            messages.error(request, "Please choose one of the listed moods.")
+            messages.error(request, "Alege una dintre dispozițiile din listă.")
         return _done(request, day, ok=False, error="invalid")
     if mood:
         updated = Day.objects.filter(id=day.id, is_closed=False).update(mood=mood)
@@ -417,7 +417,7 @@ def update_day_text(request):
 def add_timeblock(request):
     day = get_object_or_404(Day, id=request.POST.get("day_id"), user=request.user)
     if day.is_closed:
-        messages.error(request, "This day is closed and can’t be edited.")
+        messages.error(request, "Ziua asta e închisă și nu se mai poate modifica.")
         return redirect_to_day(day)
     form = TimeBlockForm(request.POST)
     had_error = False
@@ -434,7 +434,7 @@ def add_timeblock(request):
                 block.day = day
                 block.save()
         if overlaps:
-            messages.error(request, "That overlaps with a block you already have that day.")
+            messages.error(request, "Se suprapune cu un interval pe care îl ai deja în ziua aceea.")
             had_error = True
     else:
         had_error = True
@@ -460,7 +460,7 @@ def add_timeblock(request):
 def toggle_timeblock(request, block_id):
     block = get_object_or_404(TimeBlock, id=block_id, day__user=request.user)
     if block.day.is_closed:
-        messages.error(request, "This day is closed and can’t be edited.")
+        messages.error(request, "Ziua asta e închisă și nu se mai poate modifica.")
         return redirect_to_day(block.day)
     block.completed = not block.completed
     block.save(update_fields=["completed"])
@@ -473,7 +473,7 @@ def delete_timeblock(request, block_id):
     block = get_object_or_404(TimeBlock, id=block_id, day__user=request.user)
     day = block.day
     if day.is_closed:
-        messages.error(request, "This day is closed and can’t be edited.")
+        messages.error(request, "Ziua asta e închisă și nu se mai poate modifica.")
         return redirect_to_day(day)
     block.delete()
     return redirect_to_day(day)
@@ -489,10 +489,10 @@ def calendar_view(request, year=None, month=None):
 
     if year < 2025 or (year == 2025 and month < 11):
         year, month = 2025, 11
-        messages.info(request, "The calendar starts in November 2025.")
+        messages.info(request, "Calendarul începe în noiembrie 2025.")
 
     first_weekday, total_days = monthrange(year, month)
-    start_day = (first_weekday + 1) % 7
+    start_day = first_weekday          # the week starts on Monday
     existing_days = {d.date: d for d in Day.objects.filter(user=request.user, date__year=year, date__month=month)}
 
     days = []
@@ -552,7 +552,7 @@ def monthly_overview_view(request):
     # loop over logged days, so any day without a row was simply missing
     # from the grid instead of showing as an empty cell in the right place.
     first_weekday, days_in_month = monthrange(year, month)
-    start_offset = (first_weekday + 1) % 7
+    start_offset = first_weekday       # the week starts on Monday
     logged_days = list(
         Day.objects.filter(user=request.user, date__year=year, date__month=month).order_by("date")
     )
@@ -577,11 +577,11 @@ def monthly_overview_view(request):
     blocks_done = TimeBlock.objects.filter(day__in=logged_days, completed=True).count()
     mood_count = len(moods)
     if mood_count == 0:
-        interpretation = "No moods logged this month yet."
+        interpretation = "Încă nu ai notat nicio dispoziție luna asta."
     elif mood_count < 3:
-        interpretation = f"{mood_count} day{'s' if mood_count != 1 else ''} with a mood logged so far."
+        interpretation = f"Până acum, {mood_count} {'zi' if mood_count == 1 else 'zile'} cu dispoziție notată."
     else:
-        interpretation = f"Most days with a mood were “{mood_labels[dominant_mood]}”."
+        interpretation = f"Cea mai frecventă dispoziție a fost „{mood_labels[dominant_mood]}”."
 
     return render(request, "planner/monthly_overview.html", {
         "days": days,
@@ -3370,7 +3370,7 @@ def checkout_view(request):
         messages.info(request, "Subscribing isn’t available yet.")
         return redirect("subscription")
     if not state.can_subscribe:
-        messages.info(request, "You already have a subscription. You can manage it below.")
+        messages.info(request, "Ai deja un abonament. Îl poți gestiona mai jos.")
         return redirect("subscription")
 
     customer = getattr(getattr(request.user, "subscription", None), "provider_customer_id", "") or "new"
@@ -3387,7 +3387,7 @@ def checkout_view(request):
             raise stripe_gateway.GatewayError("unexpected checkout url")
     except (stripe_gateway.NotConfigured, stripe_gateway.GatewayError):
         logger.exception("Could not start checkout for user %s", request.user.pk)
-        messages.error(request, "We couldn’t open the payment page just now. Nothing was charged. Please try again in a moment.")
+        messages.error(request, "Nu am putut deschide acum pagina de plată. Nu s-a retras nimic. Încearcă din nou peste puțin timp.")
         return redirect("subscription")
     return redirect(url)
 
@@ -3398,7 +3398,7 @@ def billing_portal_view(request):
     """Stripe's hosted page to update the card, cancel or renew."""
     state = billing.get_state(request.user)
     if not state.can_manage:
-        messages.info(request, "There is no paid subscription to manage.")
+        messages.info(request, "Nu ai niciun abonament plătit de gestionat.")
         return redirect("subscription")
     try:
         url = stripe_gateway.create_portal_session(

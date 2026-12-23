@@ -41,14 +41,14 @@ class SubscriptionAccessMiddleware:
     @staticmethod
     def _reason(state):
         if state.status == "past_due":
-            return "Your last payment didn’t go through, so the journal is paused."
+            return "Ultima plată nu a trecut, așa că jurnalul e pus pe pauză."
         if state.ended == "subscription":
-            return "Your subscription has ended, so the journal is paused."
-        return "Your free trial has ended, so the journal is paused."
+            return "Abonamentul s-a încheiat, așa că jurnalul e pus pe pauză."
+        return "Perioada de probă s-a încheiat, așa că jurnalul e pus pe pauză."
 
     @classmethod
     def _blocked(cls, request, state):
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse({"ok": False, "error": "subscription_required"}, status=402)
-        messages.info(request, f"{cls._reason(state)} Nothing has been deleted.")
+        messages.info(request, f"{cls._reason(state)} Nu s-a șters nimic.")
         return redirect(reverse("subscription"))
