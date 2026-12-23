@@ -132,9 +132,72 @@ def register_view(request):
             user = form.save()
             Subscription.start_trial(user)
         login(request, user)
-        return redirect("home")
+        UserProfile.objects.update_or_create(user=user, defaults={"welcome_done": False})
+        return redirect("welcome")
 
     return render(request, "planner/auth/register.html", {"form": form})
+
+
+# ---- Welcome (first minutes after signing up)
+
+# Starter ideas are our own words. Nothing is created unless the person picks it,
+# and everything can be changed or deleted later on Obiceiuri and Rutine.
+WELCOME_HABITS = {
+    "grija": ("Să am grijă de mine", [("8 pahare cu apă", 8), ("O plimbare de 20 de minute", 1), ("10 minute doar pentru mine", 1)]),
+    "citit": ("Să citesc mai mult", [("10 pagini citite", 1)]),
+    "ordine": ("Să-mi țin gândurile în ordine", [("2 minute de Brain dump", 1)]),
+    "planuri": ("Să-mi planific zilele", [("Planul zilei, 3 minute", 1)]),
+}
+WELCOME_MORNINGS = {
+    "calma": ("Liniștită, am timp pentru mine", [("Un pahar cu apă", 1), ("Întinderi ușoare", 5), ("Planul zilei în Zori", 3)]),
+    "fuga": ("În fugă, trebuie să fie scurt", [("Un pahar cu apă", 1), ("Planul zilei în Zori", 3)]),
+}
+
+
+@login_required
+def welcome_view(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if profile.welcome_done:
+        return redirect("home")
+
+    if request.method == "POST":
+        if request.POST.get("action") == "skip":
+            UserProfile.objects.filter(pk=profile.pk).update(welcome_done=True)
+            return redirect("home")
+
+        picked = [k for k in request.POST.getlist("vreau") if k in WELCOME_HABITS]
+        morning = request.POST.get("dimineata", "")
+        nickname = " ".join(request.POST.get("nume", "").split())[:50]
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            profile = UserProfile.objects.select_for_update().get(pk=profile.pk)
+            if nickname and not profile.nickname:
+                profile.nickname = nickname
+            active = Habit.objects.filter(user=request.user, archived=False).count()
+            total = Habit.objects.filter(user=request.user).count()
+            have = set(Habit.objects.filter(user=request.user).values_list("name", flat=True))
+            for key in dict.fromkeys(picked):
+                for name, target in WELCOME_HABITS[key][1]:
+                    if name in have or active >= MAX_HABITS or total >= MAX_HABITS_TOTAL:
+                        continue
+                    Habit.objects.create(user=request.user, name=name, target=target)
+                    active += 1
+                    total += 1
+            if morning in WELCOME_MORNINGS:
+                count = Routine.objects.filter(user=request.user).count()
+                if count < MAX_ROUTINES and not Routine.objects.filter(user=request.user, name="Dimineața").exists():
+                    routine = Routine.objects.create(user=request.user, name="Dimineața", position=count)
+                    for pos, (text, minutes) in enumerate(WELCOME_MORNINGS[morning][1][:MAX_STEPS]):
+                        RoutineStep.objects.create(routine=routine, text=text, minutes=minutes, position=pos)
+            profile.welcome_done = True
+            profile.save()
+        messages.success(request, "Gata, ți-am pregătit Azi. Poți schimba orice din Obiceiuri și Rutine.")
+        return redirect("home")
+
+    return render(request, "planner/welcome.html", {
+        "habit_choices": [(k, v[0], ", ".join(n for n, _ in v[1])) for k, v in WELCOME_HABITS.items()],
+        "morning_choices": [(k, v[0]) for k, v in WELCOME_MORNINGS.items()],
+    })
 
 @ratelimit_post('login', limit=10, period_seconds=300)
 def login_view(request):
@@ -265,6 +328,8 @@ def _azi_context(user, today):
 
 def home_view(request):
     if request.user.is_authenticated:
+        if UserProfile.objects.filter(user=request.user, welcome_done=False).exists():
+            return redirect("welcome")
         return render(request, "planner/azi.html", _azi_context(request.user, date.today()))
 
     return render(request, "planner/home.html", {

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bun venit{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planner/welcome.css' %}">{% endblock %}
+{% block footer_cards %}{% endblock %}
+
+{% block content %}
+<div class="welcome">
+  <p class="welcome-eyebrow">Contul tău e gata</p>
+  <h1>Bun venit în <em>Zori</em></h1>
+  <p class="welcome-lead">Trei întrebări, toate opționale. Îți pregătim ziua de azi, iar tu poți schimba orice mai târziu.</p>
+
+  <form method="post" class="welcome-form">
+    {% csrf_token %}
+
+    <fieldset class="welcome-step">
+      <legend>Ce ai vrea să-ți fie mai ușor?</legend>
+      <p class="welcome-hint">Alege oricâte. Îți propunem câteva obiceiuri mici, pe care le poți șterge oricând.</p>
+      <div class="welcome-options">
+        {% for key, label, sample in habit_choices %}
+        <label class="welcome-option">
+          <input type="checkbox" name="vreau" value="{{ key }}">
+          <span class="welcome-card"><strong>{{ label }}</strong><small>{{ sample }}</small></span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="welcome-step">
+      <legend>Cum arată dimineața ta?</legend>
+      <p class="welcome-hint">Dacă vrei, îți facem o rutină „Dimineața", cu pași mici.</p>
+      <div class="welcome-options">
+        {% for key, label in morning_choices %}
+        <label class="welcome-option">
+          <input type="radio" name="dimineata" value="{{ key }}">
+          <span class="welcome-card"><strong>{{ label }}</strong></span>
+        </label>
+        {% endfor %}
+        <label class="welcome-option">
+          <input type="radio" name="dimineata" value="" checked>
+          <span class="welcome-card"><strong>Nu vreau o rutină acum</strong></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="welcome-step">
+      <legend>Cum să-ți spunem?</legend>
+      <label class="visually-hidden" for="welcome-name">Numele tău</label>
+      <input id="welcome-name" type="text" name="nume" maxlength="50" autocomplete="nickname" placeholder="Un nume sau o poreclă (opțional)">
+    </fieldset>
+
+    <div class="welcome-actions">
+      <button type="submit" class="btn btn-primary">Pregătește-mi Azi</button>
+      <button type="submit" name="action" value="skip" class="btn btn-ghost" formnovalidate>Sar peste, încep de la zero</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

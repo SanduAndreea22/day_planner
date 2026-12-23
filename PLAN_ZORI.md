@@ -85,3 +85,5 @@ Făcut: probă gratuită lângă buton, linie de încredere, un singur buton „
 **Rămân ascunse până le completează Andreea** (variabile de mediu, nu se inventează nimic): `ZORI_FOUNDER_NOTE` (nota „De ce Zori", 3–4 rânduri), `ZORI_QUOTE` și `ZORI_QUOTE_BY` (un citat real, cu acordul persoanei).
 
 Idei mari rămase: demo interactiv fără cont, momentul „răsărit" în aplicație, prima experiență ghidată, printabil gratuit (schimbă Politica: emailuri), pagina „de ce nu Notion", instalare pe telefon (PWA).
+
+**Făcut și pe urmă pe branch:** soarele din Azi (răsare cu obiceiurile bifate; ține cont doar de obiceiuri, nu și de rutine) și pagina „Bun venit" după înscriere (`/bun-venit/`, migrarea `0048`): trei întrebări opționale, obiceiuri și rutină „Dimineața" din liste proprii, „Sar peste" mereu la îndemână. Conturile vechi nu o văd niciodată. Rămâne: instalarea pe telefon (PWA).

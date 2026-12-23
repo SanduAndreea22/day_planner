@@ -247,5 +247,5 @@ def test_an_account_without_a_record_starts_its_trial_when_billing_is_enforced(c
 @pytest.mark.django_db
 def test_new_registration_lands_inside_the_app_when_billing_is_enforced(client, enforced, django_user_model):
     r = client.post(reverse("register"), {"email": "fresh@example.com", "password1": "Zq9!vLmPw2x", "password2": "Zq9!vLmPw2x"}, follow=True)
-    assert r.status_code == 200 and r.request["PATH_INFO"] == "/"
+    assert r.status_code == 200 and r.request["PATH_INFO"] == reverse("welcome")
     assert django_user_model.objects.get(email="fresh@example.com").subscription.has_access()

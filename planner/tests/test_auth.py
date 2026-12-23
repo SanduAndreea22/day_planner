@@ -59,14 +59,14 @@ def test_profile_view(client):
 
 
 @pytest.mark.django_db
-def test_register_lands_on_home(client):
+def test_register_lands_on_the_welcome_page(client):
     response = client.post(reverse("register"), {
         "email": "newbie@example.com",
         "password1": "ParolaTare123!",
         "password2": "ParolaTare123!",
     })
     assert response.status_code == 302
-    assert response.url == reverse("home")
+    assert response.url == reverse("welcome")
 
 
 @pytest.mark.django_db

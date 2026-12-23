@@ -17,6 +17,9 @@ class UserProfile(models.Model):
     nickname = models.CharField(max_length=50, blank=True)
     bio = models.TextField(blank=True)
 
+    # Existing accounts never see the welcome page; new sign-ups start with False.
+    welcome_done = models.BooleanField(default=True)
+
     evening_reminder_time = models.TimeField(
         null=True,
         blank=True,
