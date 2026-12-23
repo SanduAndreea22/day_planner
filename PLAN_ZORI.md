@@ -37,7 +37,7 @@ Legendă: ✅ gata · 🟡 parțial · ⬜ de făcut
 | 14 | ~~Glow & Ciclu~~ | ❌ anulat | Anulat de Andreea. „Glow" nu a fost niciodată o funcționalitate (era doar numele paginii din referință) și skincare/rutine/obiceiuri există deja în Obiceiuri, Rutine și Azi. Ciclul (date de sănătate) nu se construiește. Nu există cod pentru el. |
 | 15 | **Bani** | ✅ | venit estimat pe lună, plafoane lunare pe 8 categorii (rămân de la o lună la alta), cheltuieli notate de mână (sumă, categorie, dată, notă), cât ai cheltuit și cât a rămas, bară pe categorie, ton blând („Peste plan cu X lei. Se întâmplă, luna viitoare o iei de la capăt"). Sume în lei, scriere românească („1.234,50", „1.000" = o mie). **Fără conturi bancare, fără conectare la bancă.** Nu apare în căutare, Azi sau Săptămâna; intră în export (2 csv) și în ștergerea contului; nu e în panoul de administrare. Max 5000 de cheltuieli. ⚠ **Înainte de utilizatori reali: politica de confidențialitate în română trebuie să menționeze aceste date** (`[de completat]`) |
 | 16 | **Bibliotecă** | ✅ | cărți cu autor, stare (De citit / O citesc acum / Citită), evaluare 1–5 stele (opțională), dată de terminare (implicit azi când e citită, ștearsă dacă nu mai e citită), „ce am reținut" (max 600). Filtre pe stare cu numărătoare, „N cărți citite în <an>". Max 500. Fără copertă. **Doar cărți** (filme/podcasturi/citate nu sunt incluse). Intră în căutare, export, ștergerea contului |
-| 17 | **De învățat** | ⬜ | |
+| 17 | **Învățare** | ✅ | pagină în meniu, cu teste (`test_learning.py`) |
 | 18 | **Călătorii** | ✅ | destinație, stare (Visez la ea / O planific / E rezervată / Am fost), date opționale (întoarcerea nu poate fi înaintea plecării, verificat și în baza de date), note (max 1000), „Peste N zile"/„Pleci azi"/„Pleci mâine", listă de bagaje bifabilă (max 60) cu buton „listă de bază" (8 lucruri, texte proprii). Ordonate: rezervate, planificate, visate, apoi cele făcute (recente întâi). Max 100. **Fără buget, itinerar structurat, numere de rezervare/documente** (formularul avertizează). Intră în căutare, export, ștergerea contului |
 | 19 | **Casă** | ✅ | treburi care revin (nume, cameră, cât de des: zilnic … la 6 luni): secțiunile „De făcut" și „Urmează", ton blând („te așteaptă de 3 zile", niciodată „întârziat"); bifatul mută data următoare, a doua apăsare în aceeași zi anulează. Listă separată „de reparat sau de cumpărat pentru casă" (fără sume, fără facturi). Max 100 + 100. Intră în căutare, export, ștergerea contului |
 | 20 | **Cumpărături** | ✅ | listă bifabilă pe secțiuni în ordinea magazinului (legume, lactate, carne, pâine, cămară, curățenie, altele), cumpăratele coboară separat, „Scoate ce am cumpărat"; nu adaugă dubluri. Buton „Adaugă pe lista de cumpărături" pe fiecare rețetă (ingredientele ei). Max 200. **Fără prețuri sau sume.** Intră în căutare, export, ștergerea contului |
@@ -47,8 +47,8 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 ## Pași tehnici paraleli (nu uita de ei)
 
-- **Pagini încă în engleză**: calendar, săptămâna veche, căutare, rezumatul lunii, ghid „cum funcționează", abonament, feedback, 404/500, paginile legale (confidențialitate, termeni).
-- **Pagini vechi de curățat** într-un commit separat (ca să se poată recupera): pagina zilei (`day.html`), calendar, grafice, reflecție de seară, „închide ziua", culoarea zilei, cele 5 stări vechi. Cod mort rămas în `views.py` (`MOOD_CHECKINS`, `demo_view`, `evening_reflection`...).
+- **Pagini în engleză**: niciuna. Traducerea e făcută (inclusiv Politica și Termenii, tradusă fidel; ea trebuie completată cu datele noi).
+- **Pagini vechi**: curățate (`6fcd71a`); cele legate din meniu (Luna, ziua, reflecția, Rezumatul lunii) rămân și sunt traduse.
 - **Salvare automată** la jurnal (mock-ul o arăta).
 - **Oferta și prețul**: pe pagina de prezentare apar `[PREȚ]`, `[NUMĂR]`. Se setează prin `ZORI_PRICE_YEAR`, `ZORI_PRICE_MONTH`, `ZORI_REFUND_DAYS`. Andreea decide: o dată pe an, lunar sau probă + abonament. Plata Stripe e construită dar oprită (`BILLING_ENFORCED`, `BILLING_CHECKOUT_ENABLED`).
 - **Înainte de bani reali**: cont Stripe + entitate (PFA/SRL) + TVA, texte legale în română (inclusiv dreptul de retragere de 14 zile la conținut digital), audit de cod, teste pe PostgreSQL (`pytest --ds=core.settings_test_postgres`, 17 teste sărite local).
@@ -59,7 +59,7 @@ Notă: **Brain dump** există (în afara celor 21): sortează în De făcut / Do
 
 - Pe `main` (live, Render): pașii 1–3 + autentificare în română. Călătoriile sunt doar pe branch până cere Andreea.
 - Gata: Azi, Săptămâna, Rutine, Proiecte, Note, Anul tău, Obiective, Bucket list, Provocări, Antrenamente, Mese și rețete, Bibliotecă, Învățare, Călătorii, Obiceiuri (țintă, rețea, streak), Brain dump în română, Jurnal, autentificare/profil/ștergere cont.
-- 381 de teste trec, 17 sărite (PostgreSQL).
+- 686 de teste trec, 17 sărite (PostgreSQL).
 - Migrări: 0024 obiceiuri+brain dump, 0025 ținte obiceiuri, 0026 etichete brain dump, 0027 jurnal, 0028 săptămâna, 0029 somn, 0030 rutine, 0031 proiecte, 0032 note, 0033 anul tău, 0034 obiective, 0035 bucket list, 0036 provocări, 0037 antrenamente, 0038 mese și rețete, 0039 bibliotecă, 0040 învățare, 0041 călătorii, 0042 casă, 0043 cumpărături, 0044 oameni, 0045 bani.
 
 ## Următorul pas
