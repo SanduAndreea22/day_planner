@@ -81,7 +81,7 @@
                 </form>
                 {% if plannable %}
                 <form method="post" class="add-block plan-from-dump" data-date="{{ col.date|date:'Y-m-d' }}">
-                    <label for="p-{{ col.date|date:'Ymd' }}">Sau din brain dump</label>
+                    <label for="p-{{ col.date|date:'Ymd' }}">Sau din gânduri</label>
                     <select id="p-{{ col.date|date:'Ymd' }}" class="plan-select" data-date="{{ col.date|date:'Y-m-d' }}" data-week="{{ week_key }}">
                         <option value="">Alege un „de făcut”…</option>
                         {% for item in plannable %}<option value="{{ item.id }}">{{ item.text|truncatechars:50 }}</option>{% endfor %}

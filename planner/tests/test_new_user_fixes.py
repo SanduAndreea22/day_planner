@@ -44,3 +44,25 @@ def test_the_sun_explains_itself_only_until_the_first_habit_is_ticked(client, dj
     assert "Soarele răsare când bifezi primul obicei." in client.get(reverse("home")).content.decode()
     HabitLog.objects.create(habit=habit, date=date.today(), count=1)
     assert "Soarele răsare când bifezi" not in client.get(reverse("home")).content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["home", "login", "register", "guide", "privacy_policy", "terms"])
+def test_public_pages_use_romanian_names(client, name):
+    import re
+    raw = client.get(reverse(name)).content.decode()
+    raw = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+    html = re.sub(r"<[^>]+>", " ", raw).lower()          # visible text only, not class names or URLs
+    for word in ("brain dump", "bucket list", "feedback", "streak", "task-uri", "plannerul"):
+        assert word not in html, (name, word)
+
+
+@pytest.mark.django_db
+def test_signed_in_menu_uses_romanian_names(client, django_user_model):
+    user = django_user_model.objects.create_user("ro", email="ro@example.com", password="pw-12345-pw")
+    client.force_login(user)
+    html = client.get(reverse("habits")).content.decode()
+    for old in ("Brain dump", "Bucket list", ">Feedback<", "Spune-ne ce crezi"):
+        assert old not in html, old
+    for new in ("Gânduri", "Lista de vise", "Părerea ta"):
+        assert new in html, new

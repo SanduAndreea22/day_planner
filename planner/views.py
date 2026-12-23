@@ -145,7 +145,7 @@ def register_view(request):
 WELCOME_HABITS = {
     "grija": ("Să am grijă de mine", [("8 pahare cu apă", 8), ("O plimbare de 20 de minute", 1), ("10 minute doar pentru mine", 1)]),
     "citit": ("Să citesc mai mult", [("10 pagini citite", 1)]),
-    "ordine": ("Să-mi țin gândurile în ordine", [("2 minute de Brain dump", 1)]),
+    "ordine": ("Să-mi țin gândurile în ordine", [("2 minute pentru gândurile tale", 1)]),
     "planuri": ("Să-mi planific zilele", [("Planul zilei, 3 minute", 1)]),
 }
 WELCOME_MORNINGS = {
@@ -739,13 +739,13 @@ def search_view(request):
         group("Provocări",
               Challenge.objects.filter(user=user).filter(Q(name__icontains=query) | Q(description__icontains=query)),
               lambda c: {"title": c.name, "text": c.description, "url": reverse("challenge", args=[c.id])})
-        group("Bucket list",
+        group("Lista de vise",
               BucketItem.objects.filter(user=user).filter(Q(text__icontains=query) | Q(memory__icontains=query)),
               lambda b: {"title": b.text, "text": b.memory, "url": reverse("bucket_item", args=[b.id])})
         group("Obiective",
               Goal.objects.filter(user=user).filter(Q(name__icontains=query) | Q(why__icontains=query)),
               lambda g: {"title": g.name, "text": g.why, "url": reverse("goal", args=[g.id])})
-        group("Brain dump",
+        group("Gânduri",
               BrainDumpItem.objects.filter(user=user, text__icontains=query),
               lambda i: {"title": i.get_kind_display(), "text": i.text, "url": reverse("brain_dump")})
         group("Zile mai vechi",
@@ -1208,7 +1208,7 @@ def brain_dump_view(request):
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             room = MAX_ITEMS_PER_USER - BrainDumpItem.objects.filter(user=request.user).count()
             if room <= 0:
-                messages.error(request, "Brain dump-ul tău e plin. Șterge mai întâi câteva lucruri terminate.")
+                messages.error(request, "Lista ta de gânduri e plină. Șterge mai întâi câteva lucruri terminate.")
                 return redirect("brain_dump")
             BrainDumpItem.objects.bulk_create([
                 BrainDumpItem(user=request.user, text=text, kind=classify(text))

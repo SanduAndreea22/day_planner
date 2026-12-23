@@ -18,7 +18,7 @@
     <section class="rise d2" aria-label="O zi obișnuită">
         <ol class="rhythm">
             <li><span class="rhythm-num">1</span><strong>Dimineața, deschide Azi</strong><span>Vezi obiceiurile, rutinele și programul zilei.</span></li>
-            <li><span class="rhythm-num">2</span><strong>Peste zi, golește capul</strong><span>Orice gând merge în Brain dump, îl sortezi mai târziu.</span></li>
+            <li><span class="rhythm-num">2</span><strong>Peste zi, golește capul</strong><span>Scrie orice gând în Gânduri, îl sortezi mai târziu.</span></li>
             <li><span class="rhythm-num">3</span><strong>Seara, scrie în Jurnal</strong><span>Câteva rânduri sunt de ajuns.</span></li>
         </ol>
     </section>
@@ -42,7 +42,7 @@
                     <li><a href="{% url 'goals' %}">Obiective</a>: cu motivul pentru care contează și pași bifabili. Progresul se calculează singur.</li>
                     <li><a href="{% url 'challenges' %}">Provocări</a>: de la 7 la 100 de zile, cu idei gata făcute sau ale tale.</li>
                     <li><a href="{% url 'projects' %}">Proiecte</a>: cu pași și notițe.</li>
-                    <li><a href="{% url 'bucket' %}">Bucket list</a>: lucrurile pe care vrei să le trăiești, cu o amintire când le bifezi.</li>
+                    <li><a href="{% url 'bucket' %}">Lista de vise</a>: lucrurile pe care vrei să le trăiești, cu o amintire când le bifezi.</li>
                     <li><a href="{% url 'year' %}">Anul tău</a>: cuvântul anului, o temă pe lună și câteva obiective scurte.</li>
                 </ul>
             </article>
@@ -65,7 +65,7 @@
                 <h2>Scris</h2>
                 <ul>
                     <li><a href="{% url 'notes' %}">Note</a>: poți fixa sus cele importante.</li>
-                    <li><a href="{% url 'brain_dump' %}">Brain dump</a>: gândurile se sortează în de făcut, dorințe și obiective, note și idei.</li>
+                    <li><a href="{% url 'brain_dump' %}">Gânduri</a>: ce îți trece prin cap se sortează în de făcut, dorințe și obiective, note și idei.</li>
                     <li><a href="{% url 'journal' %}">Jurnal</a>: o întrebare a zilei și zilele trecute la îndemână.</li>
                 </ul>
             </article>
@@ -88,7 +88,7 @@
                 </ul>
             </article>
         </div>
-        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Zori încă se construiește. Dacă ceva e neclar, nu merge sau lipsește, spune-mi pe pagina de <a href="{% url 'feedback' %}">feedback</a>.</p>
+        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Zori încă se construiește. Dacă ceva e neclar, nu merge sau lipsește, spune-mi pe pagina de <a href="{% url 'feedback' %}">Părerea ta</a>.</p>
     </section>
 </div>
 {% endblock %}

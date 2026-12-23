@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Plannerul tău pentru anul care vine{% endblock %}
+{% block title %}Agenda ta pentru anul care vine{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/landing.css' %}">{% endblock %}
 
 {% block content %}
@@ -9,7 +9,7 @@
 
   <section class="hero">
     <div class="hero-text">
-      <p class="label">Plannerul tău în română</p>
+      <p class="label">Agenda ta, în română</p>
       <h1>Ziua ta, <em>în ordine</em>, cu blândețe.</h1>
       <p class="lead">Obiceiuri, gânduri și jurnal într-un singur loc. Scrii tot ce ai în cap, iar Zori îl pune la locul lui.</p>
       <div class="cta-row">
@@ -30,16 +30,16 @@
     <h2 class="section-title">Tot ce ai nevoie, <em>fără să configurezi nimic</em></h2>
     <div class="feature-grid">
       <article class="feature">
-        <h3>Brain dump</h3>
-        <p>Scrie liber tot ce ai în minte. Task-urile, obiectivele și notele se despart singure.</p>
+        <h3>Gânduri, sortate singure</h3>
+        <p>Scrie liber tot ce ai în minte. Ce ai de făcut, obiectivele și notele se despart singure.</p>
         <div class="peek">
-          <div class="peek-row"><span>Cadou pentru mama</span><span class="chip"><i class="dot t"></i>Task</span></div>
+          <div class="peek-row"><span>Cadou pentru mama</span><span class="chip"><i class="dot t"></i>De făcut</span></div>
           <div class="peek-row"><span>Citesc 20 de cărți</span><span class="chip"><i class="dot o"></i>Obiectiv</span></div>
           <div class="peek-row"><span>Seară de film cu fetele</span><span class="chip"><i class="dot n"></i>Notă</span></div>
         </div>
       </article>
       <article class="feature">
-        <h3>Obiceiuri cu streak-uri</h3>
+        <h3>Obiceiuri cu zile la rând</h3>
         <p>Vezi cum se adună zilele bune. Dacă ratezi una, o iei de la capăt fără reproșuri.</p>
         <div class="peek">
           <div class="peek-row"><span>Mișcare 20 de minute</span><span class="demo-streak"><i class="sun"></i>7 zile</span></div>
@@ -114,8 +114,8 @@
       <i class="faq-sun" aria-hidden="true"></i>
     </div>
     <div class="faq-list">
-      <details open><summary>Ce se întâmplă dacă ratez o zi?</summary><p>Streak-ul o ia de la capăt, fără reproșuri. Zilele bune de până atunci rămân în istoric.</p></details>
-      <details open><summary>Cum știe Zori unde să pună ce scriu?</summary><p>Citește textul și îl împarte în task-uri, obiective și note. Dacă a pus ceva la locul greșit, muți rândul cu un clic.</p></details>
+      <details open><summary>Ce se întâmplă dacă ratez o zi?</summary><p>Șirul de zile o ia de la capăt, fără reproșuri. Zilele bune de până atunci rămân în istoric.</p></details>
+      <details open><summary>Cum știe Zori unde să pună ce scriu?</summary><p>Citește textul și îl împarte în lucruri de făcut, obiective și note. Dacă a pus ceva la locul greșit, muți rândul cu un clic.</p></details>
       <details open><summary>Ce se întâmplă cu jurnalul meu?</summary><p>Rămâne privat, în contul tău. Îl poți exporta sau șterge oricând, odată cu contul. <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a></p></details>
       <details open><summary>Cum primesc banii înapoi?</summary><p>[de completat: pașii pentru retur, în limita celor {{ refund_days|default:"[NUMĂR]" }} zile]</p></details>
     </div>

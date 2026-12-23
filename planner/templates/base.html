@@ -4,7 +4,7 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Zori este plannerul tău în română: obiceiuri, brain dump care se sortează singur și un jurnal cu întrebarea zilei.">
+    <meta name="description" content="Zori este agenda ta în română: obiceiuri, gânduri care se sortează singure și un jurnal cu întrebarea zilei.">
     <title>{% block title %}Acasă{% endblock %} | Zori</title>
     <link rel="preload" href="{% static 'planner/fonts/fraunces-normal-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'planner/fonts.css' %}">
@@ -38,7 +38,7 @@
                     <a href="{{ goals_url }}" class="nav-item" {% if '/obiective/' in request.path %}aria-current="page"{% endif %}>Obiective</a>
                     <a href="{{ challenges_url }}" class="nav-item" {% if '/provocari/' in request.path %}aria-current="page"{% endif %}>Provocări</a>
                     <a href="{{ projects_url }}" class="nav-item" {% if '/proiecte/' in request.path %}aria-current="page"{% endif %}>Proiecte</a>
-                    <a href="{{ bucket_url }}" class="nav-item" {% if '/bucket-list/' in request.path %}aria-current="page"{% endif %}>Bucket list</a>
+                    <a href="{{ bucket_url }}" class="nav-item" {% if '/bucket-list/' in request.path %}aria-current="page"{% endif %}>Lista de vise</a>
                     <span class="nav-group">Viața ta</span>
                     <a href="{{ meals_url }}" class="nav-item" {% if '/mese/' in request.path or '/retete/' in request.path %}aria-current="page"{% endif %}>Mese și rețete</a>
                     <a href="{{ home_care_url }}" class="nav-item" {% if '/casa/' in request.path %}aria-current="page"{% endif %}>Casă</a>
@@ -51,7 +51,7 @@
                     <a href="{{ people_url }}" class="nav-item" {% if '/oameni/' in request.path %}aria-current="page"{% endif %}>Oamenii mei</a>
                     <span class="nav-group">Scris</span>
                     <a href="{{ notes_url }}" class="nav-item" {% if '/note/' in request.path %}aria-current="page"{% endif %}>Note</a>
-                    <a href="{{ dump_url }}" class="nav-item" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>
+                    <a href="{{ dump_url }}" class="nav-item" {% if request.path == dump_url %}aria-current="page"{% endif %}>Gânduri</a>
                     <a href="{{ journal_url }}" class="nav-item" {% if '/jurnal/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>
                     <span class="nav-group">Privire de ansamblu</span>
                     <a href="{{ calendar_url }}" class="nav-item" {% if '/calendar/' in request.path %}aria-current="page"{% endif %}>Luna</a>
@@ -61,7 +61,7 @@
                     <a href="{% url 'monthly_overview' %}" class="nav-item" {% if request.path == '/monthly-overview/' %}aria-current="page"{% endif %}>Rezumatul lunii</a>
                     <span class="nav-group">Contul tău</span>
                     <a href="{{ profile_url }}" class="nav-item" {% if request.path == profile_url %}aria-current="page"{% endif %}>Profil</a>
-                    <a href="{% url 'feedback' %}" class="nav-item" {% if request.path == '/feedback/' %}aria-current="page"{% endif %}>Spune-ne ce crezi</a>
+                    <a href="{% url 'feedback' %}" class="nav-item" {% if request.path == '/feedback/' %}aria-current="page"{% endif %}>Părerea ta</a>
                     <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit" class="nav-item logout">Ieși din cont</button></form>
                 {% else %}
                     <a href="{% url 'home' %}#ce-face" class="nav-item">Ce face</a>
@@ -93,7 +93,7 @@
         {% block footer_cards %}{% endblock %}
         <div class="footer-meta muted">© {% now "Y" %} Zori</div>
         <div class="footer-meta muted">
-            <a href="{% url 'guide' %}">Cum funcționează</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Feedback</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Confidențialitate</a> · <a href="{% url 'terms' %}">Termeni și condiții</a>
+            <a href="{% url 'guide' %}">Cum funcționează</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Părerea ta</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Confidențialitate</a> · <a href="{% url 'terms' %}">Termeni și condiții</a>
         </div>
     </footer>
     </div>
@@ -103,7 +103,7 @@
     <nav class="tabbar" aria-label="Navigare rapidă">
         <a href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Azi</a>
         <a href="{{ habits_url }}" {% if request.path == habits_url %}aria-current="page"{% endif %}>Obiceiuri</a>
-        <a href="{{ dump_url }}" {% if request.path == dump_url %}aria-current="page"{% endif %}>Brain dump</a>
+        <a href="{{ dump_url }}" {% if request.path == dump_url %}aria-current="page"{% endif %}>Gânduri</a>
         <a href="{{ journal_url }}" {% if '/jurnal/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>
         <a href="{{ week_url }}" {% if '/saptamana/' in request.path %}aria-current="page"{% endif %}>Săptămâna</a>
     </nav>

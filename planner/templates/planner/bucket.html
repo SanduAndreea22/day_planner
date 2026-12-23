@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load static planner_extras %}
 
-{% block title %}Bucket list{% endblock %}
+{% block title %}Lista de vise{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/bucket.css' %}">{% endblock %}
 {% block footer_cards %}{% endblock %}
 
 {% block content %}
 <div class="bucket-page">
     <p class="bucket-kicker">Lucruri de trăit, într-o zi</p>
-    <h1>Bucket list-ul <em>tău</em></h1>
+    <h1>Lista ta de <em>vise</em></h1>
     <p><a href="{% url 'bucket_new' %}" class="btn btn-primary">O dorință nouă</a></p>
 
     {% if all_count %}

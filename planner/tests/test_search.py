@@ -21,7 +21,7 @@ def test_search_requires_login(client):
 def test_empty_search_explains_what_it_covers(client, user):
     client.force_login(user)
     html = client.get(reverse("search")).content.decode()
-    assert "note, jurnal, proiecte și brain dump" in html
+    assert "note, jurnal, proiecte și gânduri" in html
 
 
 @pytest.mark.django_db
@@ -33,7 +33,7 @@ def test_finds_text_in_every_place_and_groups_it(client, user):
     BrainDumpItem.objects.create(user=user, text="sun dentistul", kind="task")
     Day.objects.create(user=user, date=date.today() - timedelta(days=5), notes="dentist dimineața")
     response = client.get(reverse("search"), {"q": "DENTIST"})
-    assert [g["label"] for g in response.context["groups"]] == ["Note", "Jurnal", "Proiecte", "Brain dump", "Zile mai vechi"]
+    assert [g["label"] for g in response.context["groups"]] == ["Note", "Jurnal", "Proiecte", "Gânduri", "Zile mai vechi"]
     assert response.context["total"] == 5
     assert "5 rezultate" in response.content.decode()
 
