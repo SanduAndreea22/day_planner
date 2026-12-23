@@ -23,7 +23,7 @@
             <a href="{% url 'home' %}" class="nav-logo" aria-label="Zori, acasă">
                 <span class="logo-sun" aria-hidden="true"></span><span>zori</span>
             </a>
-            {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Încep acum</a>{% endif %}
+            {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Încep gratuit</a>{% endif %}
             <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="Deschide meniul" aria-expanded="false" aria-controls="nav-menu"><span class="hb-icon" aria-hidden="true">☰</span><span class="hb-label"> Meniu</span></button>
             <nav class="nav-menu" id="nav-menu" aria-label="Principal">
                 {% if user.is_authenticated and billing_locked %}

@@ -270,6 +270,7 @@ def home_view(request):
         "price_year": settings.ZORI_PRICE_YEAR,
         "price_month": settings.ZORI_PRICE_MONTH,
         "refund_days": settings.ZORI_REFUND_DAYS,
+        "trial_days": settings.TRIAL_DAYS,
     })
 
 @login_required

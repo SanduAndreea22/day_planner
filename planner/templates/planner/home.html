@@ -13,9 +13,10 @@
       <h1>Ziua ta, <em>în ordine</em>, cu blândețe.</h1>
       <p class="lead">Obiceiuri, gânduri și jurnal într-un singur loc. Scrii tot ce ai în cap, iar Zori îl pune la locul lui.</p>
       <div class="cta-row">
-        <a href="{% url 'register' %}" class="btn btn-primary">Vreau plannerul</a>
-        <span class="cta-note">Garanție de retur {{ refund_days|default:"[NUMĂR]" }} zile</span>
+        <a href="{% url 'register' %}" class="btn btn-primary">Încep gratuit</a>
+        <span class="cta-note">{{ trial_days }} de zile gratis, fără card</span>
       </div>
+      <p class="trust-line">Fără reclame · Fără conectare la bancă · Datele tale, descărcabile oricând</p>
     </div>
     <div class="today-card rises" aria-label="Exemplu: ecranul Azi">
       <div class="today-head"><h2>Azi</h2><span>marți, 5 ianuarie</span></div>
@@ -61,13 +62,13 @@
         <p class="label">Cel mai ales</p>
         <p class="price">{{ price_year|default:"[PREȚ]" }} lei</p>
         <p>o dată, pentru tot anul</p>
-        <a href="{% url 'register' %}" class="btn btn-rose">Vreau plannerul</a>
+        <a href="{% url 'register' %}" class="btn btn-rose">Încep gratuit</a>
       </div>
       <div class="plan plan-light">
         <p class="label">Flexibil</p>
         <p class="price">{{ price_month|default:"[PREȚ]" }} lei</p>
         <p>pe lună, anulezi oricând</p>
-        <a href="{% url 'register' %}" class="btn btn-ghost">Încep lunar</a>
+        <a href="{% url 'register' %}" class="btn btn-ghost">Încep gratuit</a>
       </div>
     </div>
     <p class="plans-note">Garanție de retur {{ refund_days|default:"[NUMĂR]" }} zile, la ambele variante.</p>

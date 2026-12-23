@@ -30,6 +30,22 @@ def test_landing_shows_placeholders_until_the_offer_is_configured(client, settin
 
 
 @pytest.mark.django_db
+def test_landing_promises_the_free_trial_the_app_really_gives(client, settings):
+    settings.TRIAL_DAYS = 21
+    html = client.get(reverse("home")).content.decode()
+    assert "21 de zile gratis, fără card" in html
+    assert "Fără reclame · Fără conectare la bancă · Datele tale, descărcabile oricând" in html
+
+
+@pytest.mark.django_db
+def test_landing_uses_one_call_to_action(client):
+    html = client.get(reverse("home")).content.decode()
+    assert html.count("Încep gratuit") >= 3
+    for old in ("Vreau plannerul", "Încep lunar", "Încep acum"):
+        assert old not in html
+
+
+@pytest.mark.django_db
 def test_landing_shows_the_configured_offer(client, settings):
     settings.ZORI_PRICE_YEAR = "149"
     settings.ZORI_PRICE_MONTH = "19"
