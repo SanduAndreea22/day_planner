@@ -125,6 +125,6 @@ def test_export_has_sleep_and_deleting_the_account_removes_it(client, user):
     client.force_login(user)
     SleepLog.objects.create(user=user, date=date.today(), hours=Decimal("7"), rested="ok", energy=3)
     zf = zipfile.ZipFile(io.BytesIO(client.get(reverse("export_data")).content))
-    assert "Odihnită" in zf.read("sleep.csv").decode()
+    assert "Odihnă bună" in zf.read("sleep.csv").decode()
     user.delete()
     assert not SleepLog.objects.exists()

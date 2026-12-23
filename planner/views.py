@@ -149,7 +149,7 @@ WELCOME_HABITS = {
     "planuri": ("Să-mi planific zilele", [("Planul zilei, 3 minute", 1)]),
 }
 WELCOME_MORNINGS = {
-    "calma": ("Liniștită, am timp pentru mine", [("Un pahar cu apă", 1), ("Întinderi ușoare", 5), ("Planul zilei în Zori", 3)]),
+    "calma": ("Fără grabă, am timp pentru mine", [("Un pahar cu apă", 1), ("Întinderi ușoare", 5), ("Planul zilei în Zori", 3)]),
     "fuga": ("În fugă, trebuie să fie scurt", [("Un pahar cu apă", 1), ("Planul zilei în Zori", 3)]),
 }
 

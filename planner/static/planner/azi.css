@@ -65,3 +65,7 @@
   .sunrise-glow { width: 136px; height: 136px; margin-left: -68px; bottom: -116px; }
 }
 @media (prefers-reduced-motion: reduce) { .sunrise-sun, .sunrise-glow { transition: none; } .sunrise.full .sunrise-glow { animation: none; } }
+
+.sunrise-wrap { flex: none; }
+.sunrise-note { margin: 0.45rem 0 0; max-width: 190px; color: var(--text-muted); font-size: 0.82rem; line-height: 1.35; }
+@media (max-width: 560px) { .sunrise-note { max-width: 150px; } }

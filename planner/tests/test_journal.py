@@ -29,7 +29,7 @@ def test_page_shows_todays_question_moods_and_romanian_date(client, user):
     client.force_login(user)
     html = client.get(reverse("journal")).content.decode()
     assert question_for(date.today()) in html
-    for mood in ("Liniștită", "Energică", "Obosită", "Recunoscătoare"):
+    for mood in ("Calm", "Energie", "Oboseală", "Recunoștință"):
         assert mood in html
 
 

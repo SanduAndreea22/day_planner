@@ -13,9 +13,12 @@
       <h1>{% if day_complete %}Zi <em>completă</em>{% else %}{{ greeting }}{% endif %}{% if name %}, <em>{{ name }}</em>{% endif %}</h1>
     </div>
     {% if habits_total %}
+    <div class="sunrise-wrap">
     <div class="sunrise{% if day_complete %} full{% endif %}" data-p="{{ sun_percent }}" data-day="{{ today|date:'Y-m-d' }}" style="--p: {{ sun_percent }}" role="img" aria-label="Soarele zilei: {{ habits_done }} din {{ habits_total }} obiceiuri bifate">
       <i class="sunrise-glow" aria-hidden="true"></i>
       <i class="sunrise-sun" aria-hidden="true"></i>
+    </div>
+    {% if not sun_percent %}<p class="sunrise-note">Soarele răsare când bifezi primul obicei.</p>{% endif %}
     </div>
     {% endif %}
   </div>

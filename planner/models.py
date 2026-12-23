@@ -413,10 +413,10 @@ class JournalEntry(models.Model):
     "question of the day" that was shown (kept as written, so changing the
     question list later never rewrites old entries)."""
     MOOD_CHOICES = [
-        ("calm", "Liniștită"),
-        ("energetic", "Energică"),
-        ("tired", "Obosită"),
-        ("grateful", "Recunoscătoare"),
+        ("calm", "Calm"),
+        ("energetic", "Energie"),
+        ("tired", "Oboseală"),
+        ("grateful", "Recunoștință"),
     ]
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="journal_entries")
     date = models.DateField()
@@ -456,10 +456,10 @@ class SleepLog(models.Model):
     """How the night went, noted on the morning it ended. Everything is
     optional except that an entry holds at least one of the three."""
     RESTED_CHOICES = [
-        ("great", "Foarte odihnită"),
-        ("ok", "Odihnită"),
-        ("tired", "Cam obosită"),
-        ("drained", "Epuizată"),
+        ("great", "Odihnă deplină"),
+        ("ok", "Odihnă bună"),
+        ("tired", "Odihnă puțină"),
+        ("drained", "Epuizare"),
     ]
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sleep_logs")
     date = models.DateField()

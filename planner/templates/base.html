@@ -123,5 +123,23 @@
         hamburger.addEventListener('click', () => setMenu(!navMenu.classList.contains('open')));
         navMenu.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
     </script>
+<script>
+(function () {
+  // After ticking or adding something the page reloads; keep the person where they were.
+  try {
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.method && e.target.method.toLowerCase() === 'post') {
+        sessionStorage.setItem('zori-scroll', JSON.stringify({ path: location.pathname, y: window.scrollY, t: Date.now() }));
+      }
+    });
+    var raw = sessionStorage.getItem('zori-scroll');
+    if (raw) {
+      sessionStorage.removeItem('zori-scroll');
+      var s = JSON.parse(raw);
+      if (s.path === location.pathname && Date.now() - s.t < 8000 && !location.hash) window.scrollTo(0, s.y);
+    }
+  } catch (err) {}
+})();
+</script>
 </body>
 </html>
