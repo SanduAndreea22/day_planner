@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Creează cont · Zori{% endblock %}
+{% load planner_extras %}
+{% block title %}Creează cont{% endblock %}
 {% block footer_cards %}{% endblock %}
 
 {% block content %}
@@ -8,7 +9,7 @@
     <h1 class="auth-title">Începe cu <em>Zori</em></h1>
 
     <p class="auth-subtitle muted">
-        Creează-ți contul privat. Intri direct în cont, fără email de confirmare.
+        Creează-ți contul privat. {{ trial_days|zile }} gratis, fără card, iar intri direct în cont, fără email de confirmare.
     </p>
 
     <form method="post" class="auth-form" novalidate>

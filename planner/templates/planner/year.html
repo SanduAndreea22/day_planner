@@ -71,7 +71,7 @@
     {% if show_review %}
     <section class="year-card">
         <h2>{% if is_current %}Recapitularea anului{% else %}Cum a fost {{ year }}{% endif %}</h2>
-        <p class="hint">Se completează când vrei, de obicei spre sfârșit. Niciun an nu e „ratat".</p>
+        <p class="hint">Se completează când vrei, de obicei spre sfârșit. Niciun an nu e „ratat”.</p>
         <form method="post">{% csrf_token %}<input type="hidden" name="action" value="review">
             <label for="r-well">Ce a mers bine</label>
             <textarea id="r-well" name="review_well" maxlength="2000">{{ plan.review_well|default:"" }}</textarea>

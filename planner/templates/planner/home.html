@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load planner_extras %}
 
 {% block title %}Agenda ta pentru anul care vine{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'planner/landing.css' %}">{% endblock %}
@@ -19,7 +20,7 @@
       <p class="trust-line">Fără reclame · Fără conectare la bancă · Datele tale, descărcabile oricând</p>
     </div>
     <div class="today-card rises live" aria-label="Exemplu: ecranul Azi. Poți bifa obiceiurile.">
-      <div class="today-head"><h2>Azi</h2><span>marți, 5 ianuarie</span></div>
+      <div class="today-head"><h2>Azi</h2><span>{{ today|data_ro:"zi" }}</span></div>
       <label class="demo-habit"><input type="checkbox" class="demo-input" checked><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">Skincare de dimineață</span><span class="demo-streak"><i class="sun"></i><span class="s-off">11 zile</span><span class="s-on">12 zile</span></span></label>
       <label class="demo-habit"><input type="checkbox" class="demo-input"><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">8 pahare cu apă</span><span class="demo-streak"><i class="sun sage"></i><span class="s-off">5 zile</span><span class="s-on">6 zile</span></span></label>
       <label class="demo-habit"><input type="checkbox" class="demo-input"><span class="demo-check" aria-hidden="true">✓</span><span class="demo-name">20 de pagini citite</span><span class="demo-streak"><i class="sun sage"></i><span class="s-off">3 zile</span><span class="s-on">4 zile</span></span></label>
@@ -84,7 +85,7 @@
   <section id="de-ce" class="section why">
     <h2 class="section-title">De ce <em>Zori</em></h2>
     {% if founder_note %}<div class="why-note"><p>{{ founder_note|linebreaksbr }}</p><p class="why-by">— Andreea, București</p></div>{% endif %}
-    {% if quote %}<figure class="why-quote"><blockquote>„{{ quote }}"</blockquote>{% if quote_by %}<figcaption>{{ quote_by }}</figcaption>{% endif %}</figure>{% endif %}
+    {% if quote %}<figure class="why-quote"><blockquote>„{{ quote }}”</blockquote>{% if quote_by %}<figcaption>{{ quote_by }}</figcaption>{% endif %}</figure>{% endif %}
   </section>
   {% endif %}
 
@@ -92,7 +93,7 @@
     <h2 class="section-title center">Alege cum vrei <em>să începi</em></h2>
     <div class="plans">
       <div class="plan plan-dark">
-        <p class="label">Cel mai ales</p>
+        <p class="label">Pe un an întreg</p>
         <p class="price">{{ price_year|default:"[PREȚ]" }} lei</p>
         <p>o dată, pentru tot anul</p>
         <a href="{% url 'register' %}" class="btn btn-rose">Încep gratuit</a>

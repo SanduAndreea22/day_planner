@@ -16,4 +16,4 @@ def billing(request):
 
 def contact(request):
     """The public contact address, set once in settings (CONTACT_EMAIL)."""
-    return {"contact_email": settings.CONTACT_EMAIL}
+    return {"contact_email": settings.CONTACT_EMAIL, "trial_days": settings.TRIAL_DAYS}

@@ -62,3 +62,18 @@ button.nav-item.logout { background: none; border: none; font: inherit; font-siz
     .nav-logo { font-size: 1.3rem; }
     .nav-mobile-cta { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
 }
+
+/* ---------- Visitor header, footer and phone menu (review round) ---------- */
+.nav-cta { display: none; }
+@media (min-width: 961px) {
+    .nav-cta { display: inline-flex; align-items: center; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0.5rem 1.2rem; font-weight: 600; }
+    .nav-cta:hover { background: var(--primary-hover); color: var(--on-primary); }
+}
+/* The phone menu opens over the page instead of pushing it down. */
+@media (max-width: 960px) {
+    .nav-menu { position: absolute; top: 100%; left: 0.75rem; right: 0.75rem; width: auto; margin: 0.4rem 0 0; z-index: 60; box-shadow: 0 14px 34px rgba(59, 42, 38, 0.16); }
+    .nav-menu.open { max-height: calc(100vh - 6.5rem); }
+}
+/* Links that stand alone get a comfortable tap area. */
+footer .footer-meta a, .faq-aside a { display: inline-block; padding: 0.7rem 0.2rem; }
+.pagename { font-weight: 600; }

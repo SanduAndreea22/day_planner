@@ -131,3 +131,6 @@
   .feature:hover, .plan:hover { transform: none; }
 }
 @media (max-width: 760px) { .faq-sun { display: none; } .band { padding: 3rem 1.2rem 4.4rem; margin-bottom: 3.5rem; } }
+
+/* Keep "în ordine" together on narrow screens. */
+.hero h1 em { white-space: nowrap; }

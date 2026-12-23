@@ -1,7 +1,8 @@
 import re
 
 from django import template
-from django.utils.html import escape
+from django.urls import reverse
+from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -70,3 +71,15 @@ def lei(value):
         return ""
     text = f"{value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return f"{text} lei"
+
+
+@register.simple_tag(takes_context=True)
+def pagelink(context, url_name, text):
+    """A link to one of the app's own pages, but only for people who can open it.
+
+    Visitors without an account would just hit the sign-in page, so for them the name is plain text.
+    """
+    request = context.get("request")
+    if request is not None and request.user.is_authenticated:
+        return format_html('<a href="{}">{}</a>', reverse(url_name), text)
+    return format_html('<span class="pagename">{}</span>', text)

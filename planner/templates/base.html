@@ -23,7 +23,7 @@
             <a href="{% url 'home' %}" class="nav-logo" aria-label="Zori, acasă">
                 <span class="logo-sun" aria-hidden="true"></span><span>zori</span>
             </a>
-            {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="nav-mobile-cta">Încep gratuit</a>{% endif %}
+            {% if not user.is_authenticated and request.resolver_match.url_name != 'register' and request.resolver_match.url_name != 'login' %}<a href="{% url 'register' %}" class="nav-mobile-cta">Încep gratuit</a>{% endif %}
             <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="Deschide meniul" aria-expanded="false" aria-controls="nav-menu"><span class="hb-icon" aria-hidden="true">☰</span><span class="hb-label"> Meniu</span></button>
             <nav class="nav-menu" id="nav-menu" aria-label="Principal">
                 {% if user.is_authenticated and billing_locked %}
@@ -68,6 +68,7 @@
                     <a href="{% url 'home' %}#preturi" class="nav-item">Prețuri</a>
                     <a href="{% url 'home' %}#intrebari" class="nav-item">Întrebări</a>
                     <a href="{{ login_url }}" class="nav-item nav-outline" {% if request.path == login_url %}aria-current="page"{% endif %}>Intră în cont</a>
+                    {% if request.resolver_match.url_name != 'register' and request.resolver_match.url_name != 'login' %}<a href="{% url 'register' %}" class="nav-item nav-cta">Încep gratuit</a>{% endif %}
                 {% endif %}
             </nav>
         </div>
@@ -93,7 +94,7 @@
         {% block footer_cards %}{% endblock %}
         <div class="footer-meta muted">© {% now "Y" %} Zori</div>
         <div class="footer-meta muted">
-            <a href="{% url 'guide' %}">Cum funcționează</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Părerea ta</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Confidențialitate</a> · <a href="{% url 'terms' %}">Termeni și condiții</a>
+            <a href="{% url 'guide' %}">Cum funcționează</a> · {% if user.is_authenticated %}<a href="{% url 'feedback' %}">Părerea ta</a> · {% else %}<a href="{% url 'login' %}">Intră în cont</a> · <a href="{% url 'register' %}">Încep gratuit</a> · <a href="mailto:{{ contact_email }}">Contact</a> · {% endif %}<a href="{% url 'privacy_policy' %}">Confidențialitate</a> · <a href="{% url 'terms' %}">Termeni și condiții</a>
         </div>
     </footer>
     </div>

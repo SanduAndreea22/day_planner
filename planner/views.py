@@ -342,6 +342,7 @@ def home_view(request):
         "price_month": settings.ZORI_PRICE_MONTH,
         "refund_days": settings.ZORI_REFUND_DAYS,
         "trial_days": settings.TRIAL_DAYS,
+        "today": date.today(),
         "founder_note": settings.ZORI_FOUNDER_NOTE,
         "quote": settings.ZORI_QUOTE,
         "quote_by": settings.ZORI_QUOTE_BY,

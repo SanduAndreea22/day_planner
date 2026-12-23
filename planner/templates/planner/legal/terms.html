@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load planner_extras %}
 
-{% block title %}Termeni și condiții · Zori{% endblock %}
+{% block title %}Termeni și condiții{% endblock %}
 
 {% block content %}
 <div class="legal-card">
@@ -10,7 +11,7 @@
 
     <p>
         Acești termeni se aplică folosirii aplicației Zori, oferită de Andreea Sandu [de completat: forma de organizare și CUI, dacă există]
-        („noi"). Când îți creezi un cont, ești de acord cu ei și cu <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>.
+        („noi”). Când îți creezi un cont, ești de acord cu ei și cu <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>.
         Dacă nu ești de acord, te rugăm să nu folosești aplicația.
     </p>
 
@@ -31,7 +32,7 @@
 
     <h2 id="s3">3. Perioada de probă și abonamentul</h2>
     <p>
-        La crearea contului primești o perioadă de probă gratuită, cu acces la tot, fără să ți se ceară un card.
+        La crearea contului primești o perioadă de probă gratuită de {{ trial_days|zile }}, cu acces la tot, fără să ți se ceară un card.
         După ce se termină, ai nevoie de un abonament ca să continui: până atunci accesul la aplicație e pus pe pauză. Datele tale nu se șterg
         și le poți descărca oricând.
     </p>
@@ -53,7 +54,7 @@
         <li>folosești aplicația pentru ceva ilegal sau ca să faci rău altcuiva;</li>
         <li>încerci să intri în conturile altora sau în sistemele noastre;</li>
         <li>încarci aplicația în mod abuziv (de exemplu cu scripturi sau extragere automată de date);</li>
-        <li>notezi la „Oamenii mei" date sensibile despre alte persoane, fără motiv.</li>
+        <li>notezi la „Oamenii mei” date sensibile despre alte persoane, fără motiv.</li>
     </ul>
 
     <h2 id="s6">6. Conținutul tău</h2>

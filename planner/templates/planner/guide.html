@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load planner_extras %}
 
 {% block title %}Cum funcționează{% endblock %}
 
@@ -29,66 +30,70 @@
             <article class="card guide-card">
                 <h2>Zilele tale</h2>
                 <ul>
-                    <li><a href="{% url 'today' %}">Azi</a>: tot ce e important în ziua de azi, într-un singur loc.</li>
-                    <li><a href="{% url 'habits' %}">Obiceiuri</a>: cu o țintă pe zi, o rețea lunară și somnul și energia notate. O zi sărită nu strică nimic.</li>
-                    <li><a href="{% url 'routines' %}">Rutine</a>: pași în ordine, de exemplu „Dimineața” sau „Seara", cu minutele fiecărui pas.</li>
-                    <li><a href="{% url 'week' %}">Săptămâna</a>: de luni până duminică, cu trei priorități și program pe ore.</li>
+                    <li>{% pagelink 'today' 'Azi' %}: tot ce e important în ziua de azi, într-un singur loc.</li>
+                    <li>{% pagelink 'habits' 'Obiceiuri' %}: cu o țintă pe zi, o rețea lunară și somnul și energia notate. O zi sărită nu strică nimic.</li>
+                    <li>{% pagelink 'routines' 'Rutine' %}: pași în ordine, de exemplu „Dimineața” sau „Seara”, cu minutele fiecărui pas.</li>
+                    <li>{% pagelink 'week' 'Săptămâna' %}: de luni până duminică, cu trei priorități și program pe ore.</li>
                 </ul>
             </article>
 
             <article class="card guide-card">
                 <h2>Ce vrei să construiești</h2>
                 <ul>
-                    <li><a href="{% url 'goals' %}">Obiective</a>: cu motivul pentru care contează și pași bifabili. Progresul se calculează singur.</li>
-                    <li><a href="{% url 'challenges' %}">Provocări</a>: de la 7 la 100 de zile, cu idei gata făcute sau ale tale.</li>
-                    <li><a href="{% url 'projects' %}">Proiecte</a>: cu pași și notițe.</li>
-                    <li><a href="{% url 'bucket' %}">Lista de vise</a>: lucrurile pe care vrei să le trăiești, cu o amintire când le bifezi.</li>
-                    <li><a href="{% url 'year' %}">Anul tău</a>: cuvântul anului, o temă pe lună și câteva obiective scurte.</li>
+                    <li>{% pagelink 'goals' 'Obiective' %}: cu motivul pentru care contează și pași bifabili. Progresul se calculează singur.</li>
+                    <li>{% pagelink 'challenges' 'Provocări' %}: de la 7 la 100 de zile, cu idei gata făcute sau ale tale.</li>
+                    <li>{% pagelink 'projects' 'Proiecte' %}: cu pași și notițe.</li>
+                    <li>{% pagelink 'bucket' 'Lista de vise' %}: lucrurile pe care vrei să le trăiești, cu o amintire când le bifezi.</li>
+                    <li>{% pagelink 'year' 'Anul tău' %}: cuvântul anului, o temă pe lună și câteva obiective scurte.</li>
                 </ul>
             </article>
 
             <article class="card guide-card">
                 <h2>Viața de zi cu zi</h2>
                 <ul>
-                    <li><a href="{% url 'meals' %}">Mese și rețete</a>: rețetele tale și planul mesei pe săptămână.</li>
-                    <li><a href="{% url 'shopping' %}">Cumpărături</a>: lista pe secțiuni, cu ingredientele unei rețete adăugate dintr-o apăsare.</li>
-                    <li><a href="{% url 'home_care' %}">Casă</a>: treburile care revin și ce urmează.</li>
-                    <li><a href="{% url 'workouts' %}">Antrenamente</a>: un jurnal simplu, cu rezumat pe săptămână și pe lună.</li>
-                    <li><a href="{% url 'trips' %}">Călătorii</a>: destinații, date și lista de bagaj.</li>
-                    <li><a href="{% url 'courses' %}">Învățare</a> și <a href="{% url 'library' %}">Bibliotecă</a>: cursuri, lecții și cărți.</li>
-                    <li><a href="{% url 'money' %}">Bani</a>: venit, plafoane pe categorii și cheltuieli notate de tine. Nu ne conectăm la nicio bancă.</li>
-                    <li><a href="{% url 'people' %}">Oamenii mei</a>: zile de naștere, cine ți-ar prinde bine să audă de tine, idei de cadouri. Fără telefon sau adresă.</li>
+                    <li>{% pagelink 'meals' 'Mese și rețete' %}: rețetele tale și planul mesei pe săptămână.</li>
+                    <li>{% pagelink 'shopping' 'Cumpărături' %}: lista pe secțiuni, cu ingredientele unei rețete adăugate dintr-o apăsare.</li>
+                    <li>{% pagelink 'home_care' 'Casă' %}: treburile care revin și ce urmează.</li>
+                    <li>{% pagelink 'workouts' 'Antrenamente' %}: un jurnal simplu, cu rezumat pe săptămână și pe lună.</li>
+                    <li>{% pagelink 'trips' 'Călătorii' %}: destinații, date și lista de bagaj.</li>
+                    <li>{% pagelink 'courses' 'Învățare' %} și {% pagelink 'library' 'Bibliotecă' %}: cursuri, lecții și cărți.</li>
+                    <li>{% pagelink 'money' 'Bani' %}: venit, plafoane pe categorii și cheltuieli notate de tine. Nu ne conectăm la nicio bancă.</li>
+                    <li>{% pagelink 'people' 'Oamenii mei' %}: zile de naștere, cine ți-ar prinde bine să audă de tine, idei de cadouri. Fără telefon sau adresă.</li>
                 </ul>
             </article>
 
             <article class="card guide-card">
                 <h2>Scris</h2>
                 <ul>
-                    <li><a href="{% url 'notes' %}">Note</a>: poți fixa sus cele importante.</li>
-                    <li><a href="{% url 'brain_dump' %}">Gânduri</a>: ce îți trece prin cap se sortează în de făcut, dorințe și obiective, note și idei.</li>
-                    <li><a href="{% url 'journal' %}">Jurnal</a>: o întrebare a zilei și zilele trecute la îndemână.</li>
+                    <li>{% pagelink 'notes' 'Note' %}: poți fixa sus cele importante.</li>
+                    <li>{% pagelink 'brain_dump' 'Gânduri' %}: ce îți trece prin cap se sortează în de făcut, dorințe și obiective, note și idei.</li>
+                    <li>{% pagelink 'journal' 'Jurnal' %}: o întrebare a zilei și zilele trecute la îndemână.</li>
                 </ul>
             </article>
 
             <article class="card guide-card">
                 <h2>Privire de ansamblu</h2>
                 <ul>
-                    <li><a href="{% url 'calendar' %}">Luna</a>: calendarul cu dispoziția fiecărei zile. Apeși pe o zi ca să o vezi sau s-o completezi.</li>
-                    <li><a href="{% url 'monthly_overview' %}">Rezumatul lunii</a>: zilele notate și dispozițiile, fără clasamente.</li>
-                    <li><a href="{% url 'search' %}">Căutare</a>: un singur cuvânt, rezultate din notele, jurnalul, proiectele și multe altele. Sumele din Bani nu apar aici.</li>
+                    <li>{% pagelink 'calendar' 'Luna' %}: calendarul cu dispoziția fiecărei zile. Apeși pe o zi ca să o vezi sau s-o completezi.</li>
+                    <li>{% pagelink 'monthly_overview' 'Rezumatul lunii' %}: zilele notate și dispozițiile, fără clasamente.</li>
+                    <li>{% pagelink 'search' 'Căutare' %}: un singur cuvânt, rezultate din notele, jurnalul, proiectele și multe altele. Sumele din Bani nu apar aici.</li>
                 </ul>
             </article>
 
             <article class="card guide-card">
                 <h2>Datele tale</h2>
                 <ul>
-                    <li>Le descarci oricând din <a href="{% url 'profile' %}">profil</a>, ca fișiere CSV pentru foi de calcul.</li>
+                    <li>Le descarci oricând din {% pagelink 'profile' 'profil' %}, ca fișiere CSV pentru foi de calcul.</li>
                     <li>Îți poți șterge contul și tot ce ai scris, tot din profil.</li>
                     <li>Mai multe, în <a href="{% url 'privacy_policy' %}">Politica de confidențialitate</a>.</li>
                 </ul>
             </article>
         </div>
-        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Zori încă se construiește. Dacă ceva e neclar, nu merge sau lipsește, spune-mi pe pagina de <a href="{% url 'feedback' %}">Părerea ta</a>.</p>
+        {% if not user.is_authenticated %}
+        <p style="text-align:center; margin-top:2rem;"><a href="{% url 'register' %}" class="btn btn-primary">Încep gratuit</a></p>
+        <p class="cta-note" style="text-align:center;">{{ trial_days|zile }} gratis, fără card.</p>
+        {% endif %}
+        <p class="cta-note" style="text-align:center; margin-top:1.8rem;">Zori încă se construiește. Dacă ceva e neclar, nu merge sau lipsește, {% if user.is_authenticated %}spune-mi pe pagina <a href="{% url 'feedback' %}">Părerea ta</a>{% else %}scrie-mi la <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}.</p>
     </section>
 </div>
 {% endblock %}

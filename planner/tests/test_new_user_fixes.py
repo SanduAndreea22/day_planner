@@ -99,3 +99,40 @@ def test_trial_days_use_de_from_twenty_up(client, django_user_model, days, expec
     client.force_login(user)
     html = client.get(reverse("subscription")).content.decode()
     assert expected in html and "până pe" not in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["home", "login", "register", "guide", "privacy_policy", "terms"])
+def test_tab_titles_name_zori_once(client, name):
+    import re
+    title = re.search(r"<title>(.*?)</title>", client.get(reverse(name)).content.decode(), re.S).group(1)
+    assert title.count("Zori") == 1, title
+
+
+@pytest.mark.django_db
+def test_visitor_header_footer_and_register_page(client):
+    html = client.get(reverse("home")).content.decode()
+    assert 'class="nav-item nav-cta"' in html                       # sign-up button in the desktop header too
+    assert reverse("login") in html.split("<footer>")[1] and "mailto:" in html.split("<footer>")[1]
+    for name in ("register", "login"):                              # no second sign-up button on these pages
+        page = client.get(reverse(name)).content.decode()
+        assert "nav-cta" not in page and "nav-mobile-cta" not in page
+    assert "30 de zile gratis, fără card" in client.get(reverse("register")).content.decode()
+
+
+@pytest.mark.django_db
+def test_guide_names_pages_as_links_only_for_people_who_can_open_them(client, django_user_model):
+    visitor = client.get(reverse("guide")).content.decode()
+    assert reverse("habits") not in visitor and 'class="pagename">Obiceiuri' in visitor
+    assert reverse("register") in visitor                           # ends with a way to start
+    user = django_user_model.objects.create_user("gl", email="gl@example.com", password="pw-12345-pw")
+    client.force_login(user)
+    member = client.get(reverse("guide")).content.decode()
+    assert f'href="{reverse("habits")}"' in member and reverse("feedback") in member
+
+
+@pytest.mark.django_db
+def test_terms_state_the_trial_length_and_the_demo_date_is_today(client):
+    from planner.ro import date_ro
+    assert "de 30 de zile" in client.get(reverse("terms")).content.decode()
+    assert date_ro(date.today()).split(",")[-1].strip().split()[-1] in client.get(reverse("home")).content.decode()
